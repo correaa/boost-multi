@@ -29,7 +29,7 @@ auto&& Sl = A.sliced(2, 5);   // range along the first dimension
 auto&& E  = A.elements();     // flat range over all elements, any rank
 
 auto [n0, n1, n2] = A.sizes();
-auto [is, js, ks] = A.extensions();   // index ranges, usable in for loops
+auto [is, js, ks] = A.extents();   // index ranges, usable in for loops
 A.num_elements();
 A.base();                    // pointer to the first element (for C APIs)
 
