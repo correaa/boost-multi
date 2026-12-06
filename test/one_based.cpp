@@ -58,10 +58,8 @@ auto main() -> int {
 	// BOOST_AUTO_TEST_CASE(reindex_from_0_to_indexed_from_1)
 	{
 		multi::array<int, 2> A1(
-			{
-				{1, 1 + 10},
-				{1, 1 + 20}
-        },
+			{{1, 1 + 10},
+			 {1, 1 + 20}},
 			0
 		);
 
@@ -86,18 +84,10 @@ auto main() -> int {
 
 	// BOOST_AUTO_TEST_CASE(one_based_2D)
 	{
-		multi::array<int, 2> const Ac({
-										  {0, 10},
-										  {0, 20}
-        },
-									  0);
+		multi::array<int, 2> const Ac({{0, 10}, {0, 20}}, 0);
 		BOOST_TEST( Ac.size() == 10 );
 
-		multi::array<int, 2> Af({
-									{1, 1 + 10},
-									{1, 1 + 20}
-        },
-								0);
+		multi::array<int, 2> Af({{1, 1 + 10}, {1, 1 + 20}}, 0);
 
 		Af[1][1]   = 10;
 		Af[2][2]   = 20;
@@ -113,11 +103,7 @@ auto main() -> int {
 		BOOST_TEST( Af.extent().first()  ==  1 );
 		BOOST_TEST( Af.extent().last() == 11 );
 
-		multi::array<int, 2> BB({
-									{0, 10},
-									{0, 20}
-        },
-								0);
+		multi::array<int, 2> BB({{0, 10}, {0, 20}}, 0);
 		BB[0][0]  = 10;
 		BB[1][1]  = 20;
 		BB[2][2]  = 30;

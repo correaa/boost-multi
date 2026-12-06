@@ -181,9 +181,9 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 	{
 		multi::array<double, 2> const d2D = {
 			{150.0, 16.0, 17.0, 18.0, 19.0},
-			{ 30.0,  1.0,  2.0,  3.0,  4.0},
+			{30.0, 1.0, 2.0, 3.0, 4.0},
 			{100.0, 11.0, 12.0, 13.0, 14.0},
-			{ 50.0,  6.0,  7.0,  8.0,  9.0},
+			{50.0, 6.0, 7.0, 8.0, 9.0},
 		};
 
 		// #if __has_cpp_attribute(no_unique_address) >=201803L and not defined(__NVCC__) and not defined(__PGI)
@@ -1205,10 +1205,7 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 		BOOST_TEST( arrp2.size() == 2 );
 	}
 	{
-		multi::detail::layout_t<2> const lyt(multi::extents_t<2>{
-			{3,  9},
-			{0, 15}
-		});
+		multi::detail::layout_t<2> const lyt(multi::extents_t<2>({3, 9}, {0, 15}));
 
 		BOOST_TEST( lyt.size() == 6 );
 
