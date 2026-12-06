@@ -586,10 +586,11 @@ class extents_t {
 	/// yields a random‐access range with all the elements of the extents cartesian product object
 	constexpr auto elements() const { return elements_t{*this}; }
 
+	/// yields an array interface object (restriction) with of the same dimensionality to which each element is applied a projection function (unary function) (i.e. each element is obtained by applying the function to the tuple of each coordinate)
 	template<class Func>
 	BOOST_MULTI_HD constexpr auto element_transformed(Func fun) const { return [fun](auto const&... idxs) -> decltype(auto) { return fun(detail::mk_tuple(idxs...)); } ^(*this); }
 
-	BOOST_MULTI_HD constexpr auto               extension() const { return this->get<0>(); }  // cppcheck-suppress functionStatic ; bug in cppcheck 2.19.0
+	[[deprecated("use extent")]] BOOST_MULTI_HD constexpr auto extension() const { return this->get<0>(); }  // cppcheck-suppress functionStatic ; bug in cppcheck 2.19.0
 	[[nodiscard]] BOOST_MULTI_HD constexpr auto extent() const { return this->get<0>(); }     // cppcheck-suppress functionStatic ; bug in cppcheck 2.19.0
 
 	BOOST_MULTI_HD constexpr auto size() const noexcept { return this->get<0>().size(); }  // cppcheck-suppress functionStatic ; bug in cppcheck 2.19.0
@@ -597,7 +598,7 @@ class extents_t {
 		return this->apply([](auto const&... exts) -> auto { return multi::detail::mk_tuple(exts.size()...); });
 	}
 
-	[[deprecated]] BOOST_MULTI_HD constexpr auto extensions() const {
+	[[deprecated("use extents")]] BOOST_MULTI_HD constexpr auto extensions() const {
 		using std::apply;
 		return apply([](auto... sizes) -> extents_t { return extents_t(sizes...); }, sizes());
 	}
