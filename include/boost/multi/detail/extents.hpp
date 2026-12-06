@@ -272,6 +272,7 @@ class extents_t {
 		return extents_t<D - 1>{impl_.tail()};
 	}
 
+// private:
 	[[nodiscard]]
 	BOOST_MULTI_HD constexpr auto from_linear(nelems_type const& n) const -> indices_type {
 		auto const sub_num_elements = sub().num_elements();
@@ -281,6 +282,7 @@ class extents_t {
 		return multi::detail::ht_tuple(n / sub_num_elements, sub().from_linear(n % sub_num_elements));
 	}
 
+// public:
 	// Convert linear index to multi-dimensional indices (idx / extents)
 	[[deprecated]] friend constexpr auto operator/(nelems_type idx, extents_t const& exts) { return exts.from_linear(idx); }
 
@@ -414,7 +416,7 @@ class extents_t {
 	/// Range with the elements of an extents (Cartesian product of extent integer ranges)
 	class elements_t {
 		extents_t xs_;
-		explicit constexpr elements_t(extents_t const& exts) : xs_{exts} {}
+		BOOST_MULTI_HD explicit constexpr elements_t(extents_t const& exts) : xs_{exts} {}
 
 		friend class extents_t;
 
@@ -558,7 +560,7 @@ class extents_t {
 			friend BOOST_MULTI_HD constexpr auto operator>=(iterator const& self, iterator const& other) { return !(self  <  other); }
 		};
 
-		constexpr auto begin() const {
+		BOOST_MULTI_HD constexpr auto begin() const {
 			return iterator{
 				xs_.base().head().begin(),
 				extents_t<D - 1>{xs_.base().tail()}.elements().begin(),
@@ -567,7 +569,7 @@ class extents_t {
 			};
 		}
 
-		constexpr auto end() const {
+		BOOST_MULTI_HD constexpr auto end() const {
 			return iterator{
 				xs_.base().head().end(),
 				extents_t<D - 1>{xs_.base().tail()}.elements().begin(),
@@ -584,7 +586,7 @@ class extents_t {
 	};
 
 	/// yields a random‐access range with all the elements of the extents cartesian product object
-	constexpr auto elements() const { return elements_t{*this}; }
+	BOOST_MULTI_HD constexpr auto elements() const { return elements_t{*this}; }
 
 	/// yields an array interface object (restriction) with of the same dimensionality to which each element is applied a projection function (unary function) (i.e. each element is obtained by applying the function to the tuple of each coordinate)
 	template<class Func>
