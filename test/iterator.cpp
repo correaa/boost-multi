@@ -151,9 +151,9 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 	// iterator_interface
 	{
 		multi::array<int, 3> arr = {
-			{ {12, 11},  {24, 10}},
+			{{12, 11}, {24, 10}},
 			{{112, 30}, {344, 40}},
-			{ {12, 11},  {24, 10}},
+			{{12, 11}, {24, 10}},
 		};
 
 		BOOST_TEST( size(arr) == 3 );
@@ -200,9 +200,9 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 	// iterator_semantics
 	{
 		multi::array<double, 3> arr = {
-			{ {1.2, 1.1},  {2.4, 1.0}},
+			{{1.2, 1.1}, {2.4, 1.0}},
 			{{11.2, 3.0}, {34.4, 4.0}},
-			{ {1.2, 1.1},  {2.4, 1.0}},
+			{{1.2, 1.1}, {2.4, 1.0}},
 		};
 
 		multi::array<double, 3>::iterator it;
@@ -304,8 +304,8 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 	// multi_reverse_iterator_2D
 	{
 		multi::array<int, 2> arr = {
-			{  10,   20},
-			{ 100,  200},
+			{10, 20},
+			{100, 200},
 			{1000, 2000},
 		};
 		BOOST_TEST( (*arr.begin())[1] == 20 );

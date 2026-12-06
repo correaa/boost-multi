@@ -962,7 +962,7 @@ template<> class extents_t<1> {
 		: rng_{rng} {}
 	};
 
-	auto elements() const {
+	BOOST_MULTI_HD constexpr auto elements() const {
 		using std::get;
 		// auto rng = get<0>(static_cast<tuple<multi::index_extension> const&>(*this));
 		return elements_t{get<0>(impl_)};
