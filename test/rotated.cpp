@@ -47,7 +47,7 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 					   >
 				buffer = {
 					{0, 1, 2, 3, 4, 5, 6, 7, 8},
-            };  // , 10, 11};
+				};  // , 10, 11};
 
 			multi::array_ref<int, 2> arr({3, 3}, buffer.data());  // // TODO(correaa) think how to handle references to arrays (UB)
 
@@ -66,7 +66,7 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 					   >
 				buffer = {
 					{0, 1, 2, 3, 4, 5, 6, 7, 8},
-            };  // , 10, 11};
+				};  // , 10, 11};
 
 			multi::array_ref<int, 2> arr({3, 3}, buffer.data());  // // TODO(correaa) think how to handle references to arrays (UB)
 
@@ -266,8 +266,8 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 	// BOOST_AUTO_TEST_CASE(multi_transposed)
 	{
 		multi::array<int, 2> const arr0 = {
-			{ 9, 24, 30, 9},
-			{ 4, 10, 12, 7},
+			{9, 24, 30, 9},
+			{4, 10, 12, 7},
 			{14, 16, 36, 1},
 		};
 		multi::array<int, 2> const arr1 = arr0.transposed();
@@ -296,8 +296,8 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 	// BOOST_AUTO_TEST_CASE(multi_transposed)
 	{
 		multi::array<int, 2> const arr0 = {
-			{ 9, 24, 30, 9},
-			{ 4, 10, 12, 7},
+			{9, 24, 30, 9},
+			{4, 10, 12, 7},
 			{14, 16, 36, 1},
 		};
 		multi::array<int, 2> const arr1{arr0.transposed()};
