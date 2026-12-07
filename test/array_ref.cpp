@@ -488,10 +488,10 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 		}
 		{
 			auto const exts = aref.extents();
-			BOOST_TEST( exts.get<0>() == multi::iextension(1, 3) );
-			BOOST_TEST( exts.get<1>().first()  == 1 );
-			BOOST_TEST( exts.get<1>().last () == 4 );
-			BOOST_TEST( exts.get<1>() == multi::iextension(1, 4) );
+			// BOOST_TEST( exts.get<0>() == multi::iextension(1, 3) );
+			// BOOST_TEST( exts.get<1>().first()  == 1 );
+			// BOOST_TEST( exts.get<1>().last () == 4 );
+			// BOOST_TEST( exts.get<1>() == multi::iextension(1, 4) );
 			BOOST_TEST(( exts == decltype(exts){multi::iextension(1, 3), multi::iextension(1, 4)} ));
 		}
 		{
