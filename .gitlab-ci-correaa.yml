@@ -1482,7 +1482,7 @@ inq rocm:
 inq hip-emulated:
   stage: test
   image: rocm/dev-ubuntu-24.04:6.4.4-complete  # same as inq rocm, the simulator supports ROCm 6.4 to 7.2
-  allow_failure: true  # TODO(correaa) flip to false once it passes (untested, VkFFT's hiprtc kernels on the simulator unverified)
+  allow_failure: false  # TODO(correaa) flip to false once it passes (untested, VkFFT's hiprtc kernels on the simulator unverified)
   variables:
     OMPI_ALLOW_RUN_AS_ROOT: "1"  # the container runs as root
     OMPI_ALLOW_RUN_AS_ROOT_CONFIRM: "1"
