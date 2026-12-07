@@ -11,8 +11,8 @@ namespace multi = boost::multi;
 auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugprone-exception-escape)
 	{
 		multi::array<int, 2> const arr = {
-			{ 0,  1,  2,  3,  4},
-			{ 5,  6,  7,  8,  9},
+			{0, 1, 2, 3, 4},
+			{5, 6, 7, 8, 9},
 			{10, 11, 12, 13, 14},
 		};
 
@@ -88,8 +88,8 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 
 	{
 		multi::array<int, 2> arr = {
-			{ 0,  1,  2,  3,  4},
-			{ 5,  6,  7,  8,  9},
+			{0, 1, 2, 3, 4},
+			{5, 6, 7, 8, 9},
 			{10, 11, 12, 13, 14},
 		};
 
@@ -126,8 +126,8 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 	}
 	{
 		multi::array<int, 2> arr_original = {
-			{ 0,  1,  2,  3,  4, 99},
-			{ 5,  6,  7,  8,  9, 99},
+			{0, 1, 2, 3, 4, 99},
+			{5, 6, 7, 8, 9, 99},
 			{10, 11, 12, 13, 14, 99},
 			{99, 99, 99, 99, 99, 99},
 		};
@@ -200,8 +200,8 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 	}
 	{
 		multi::array<int, 2> const arr = {
-			{ 0,  1,  2,  3,  4, 55},
-			{ 5,  6,  7,  8,  9, 99},
+			{0, 1, 2, 3, 4, 55},
+			{5, 6, 7, 8, 9, 99},
 			{10, 11, 12, 13, 14, 44},
 			{44, 55, 66, 77, 88, 99},
 		};
@@ -304,8 +304,8 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 	}
 	{
 		multi::array<int, 2> const arr_original = {
-			{ 0,  1,  2,  3,  4, 99},
-			{ 5,  6,  7,  8,  9, 99},
+			{0, 1, 2, 3, 4, 99},
+			{5, 6, 7, 8, 9, 99},
 			{10, 11, 12, 13, 14, 99},
 			{99, 99, 99, 99, 99, 99},
 		};

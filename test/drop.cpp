@@ -12,11 +12,7 @@ namespace multi = boost::multi;
 auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugprone-exception-escape)
 	/* drop */
 	{
-		multi::array<int, 2> AA({
-									{1, 5},
-									{1, 5}
-        },
-								0);
+		multi::array<int, 2> AA({{1, 5}, {1, 5}}, 0);
 		AA[1][1] = 12;
 		AA[2][1] = 13;
 

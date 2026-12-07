@@ -196,7 +196,7 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 	// BOOST_AUTO_TEST_CASE(multi_tests_initializer_list_2d)
 	{
 		multi::dynamic_array<double, 2> const arr = {
-			{ 1.2,  2.4, 3.6, 8.9},
+			{1.2, 2.4, 3.6, 8.9},
 			{11.2, 34.4, 5.6, 1.1},
 			{15.2, 32.4, 5.6, 3.4},
 		};
@@ -210,7 +210,7 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 	}
 	{
 		multi::array<int, 2> const arr = {
-			{ 12,  24, 36},
+			{12, 24, 36},
 			{112, 344, 56},
 			{152, 324, 56},
 		};
@@ -221,7 +221,7 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 		using multi::operator+;  // cppcheck-suppress [constStatement];
 
 		auto const arr2 = operator+({
-			{ 12,  24, 36},
+			{12, 24, 36},
 			{112, 344, 56},
 			{152, 324, 56},
 		});
@@ -230,7 +230,7 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 	}
 	{
 		multi::array<int, 2> arr = {
-			{ 12,  24, 36},
+			{12, 24, 36},
 			{112, 344, 56},
 			{152, 324, 56},
 		};
@@ -241,7 +241,7 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 		BOOST_TEST( arr[1][1] == 344 );
 
 		arr = {
-			{100,  10,  20},
+			{100, 10, 20},
 			{100, 110, 120},
 			{200, 210, 220},
 		};
@@ -298,10 +298,10 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 	{
 		std::array<std::array<int, 2>, 3> const nested = {
 			{
-             {{10, 20}},
-             {{20, 40}},
-             {{30, 60}},
-			 },
+				{{10, 20}},
+				{{20, 40}},
+				{{30, 60}},
+			},
 		};
 		multi::array<int, 2> arr(begin(nested), end(nested));
 		BOOST_TEST( arr.num_elements() == 6 );
@@ -331,8 +331,8 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 	// BOOST_AUTO_TEST_CASE(multi_tests_initializer_list_3d)
 	{
 		multi::array<int, 3> const arr = {
-			{ {12, 100},  {24, 10}},
-			{ {112, 30}, {344, 40}},
+			{{12, 100}, {24, 10}},
+			{{112, 30}, {344, 40}},
 			{{152, 990}, {324, 20}},
 		};
 		BOOST_TEST( arr[1][1][0] == 344 );

@@ -1,4 +1,4 @@
-// Copyright 2025 Alfredo A. Correa
+// Copyright 2025-2026 Alfredo A. Correa
 // Distributed under the Boost Software License, Version 1.0.
 // https://www.boost.org/LICENSE_1_0.txt
 
@@ -20,7 +20,7 @@ auto main() -> int {
 		{3, 4, 5}
 	};
 	auto const B = multi::array<int, 2>{
-		{ 0, 10, 20},
+		{0, 10, 20},
 		{30, 40, 50}
 	};
 

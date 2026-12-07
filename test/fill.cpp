@@ -124,9 +124,9 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 
 		multi::array<int, 2> d2D = {
 			{1500, 160, 170, 180, 190},
-			{  50,  50,  50,  50,  50},
+			{50, 50, 50, 50, 50},
 			{1000, 110, 120, 130, 140},
-			{ 500,  60,  70,  80,  90},
+			{500, 60, 70, 80, 90},
 		};
 
 		BOOST_TEST(   d2D.elements().size()  == d2D.num_elements()  );
@@ -150,9 +150,9 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 
 		multi::array<int, 2> d2D = {
 			{1500, 160, 170, 180, 190},
-			{  50,  50,  50,  50,  50},
+			{50, 50, 50, 50, 50},
 			{1000, 110, 120, 130, 140},
-			{ 500,  60,  70,  80,  90},
+			{500, 60, 70, 80, 90},
 		};
 
 		BOOST_TEST(   (d2D.elements().end() - 5) - (d2D.elements().begin() + 4) == d2D.elements().size() - 9 );
@@ -173,9 +173,9 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 
 		multi::array<int, 2> d2D = {
 			{1500, 160, 170, 180, 190},
-			{  50,  50,  50,  50,  50},
+			{50, 50, 50, 50, 50},
 			{1000, 110, 120, 130, 140},
-			{ 500,  60,  70,  80,  90},
+			{500, 60, 70, 80, 90},
 		};
 		using std::all_of;
 		BOOST_TEST( all_of(begin(d2D[1]), end(d2D[1]), [](auto const& elem) { return elem == 50;}) );

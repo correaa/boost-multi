@@ -219,7 +219,7 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 
 		// NOLINTBEGIN(misc-include-cleaner,modernize-use-designated-initializers) bug in clang-tidy 18
 		multi::array<employee, 1> d1D = {
-			{ "Al"s, 1430, 35},
+			{"Al"s, 1430, 35},
 			{"Bob"s, 3212, 34},
 		};
 		// NOLINTEND(misc-include-cleaner,modernize-use-designated-initializers) bug in clang-tidy 18
@@ -231,7 +231,7 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 
 		// NOLINTBEGIN(modernize-use-designated-initializers) for C++20
 		multi::array<employee, 2> d2D = {
-			{  {"Al"s, 1430, 35},   {"Bob"s, 3212, 34}},
+			{{"Al"s, 1430, 35}, {"Bob"s, 3212, 34}},
 			{{"Carl"s, 1589, 32}, {"David"s, 2300, 38}},
 		};
 		// NOLINTEND(modernize-use-designated-initializers) for C++20
@@ -300,7 +300,7 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 
 		// NOLINTBEGIN(modernize-use-designated-initializers) for C++20
 		multi::array<employee, 2> d2D = {
-			{  {"Al"s, 1430, 35},   {"Bob"s, 3212, 34}},
+			{{"Al"s, 1430, 35}, {"Bob"s, 3212, 34}},
 			{{"Carl"s, 1589, 32}, {"David"s, 2300, 38}},
 		};
 		// NOLINTEND(modernize-use-designated-initializers) for C++20
