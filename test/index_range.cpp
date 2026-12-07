@@ -126,10 +126,7 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 
 	// test prev canonical 2D
 	{
-		multi::extents_t<2> const  ies({
-            {0, 3},
-            {0, 4}
-        });
+		multi::extents_t<2> const  ies({{0, 3}, {0, 4}});
 		multi::extents_t<2>::index i = 1;
 		multi::extents_t<2>::index j = 0;
 
@@ -152,11 +149,7 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 
 	// test prev canonical 2D
 	{
-		multi::extents_t<3> const  ies({
-            {0, 3},
-            {0, 4},
-            {0, 5}
-        });
+		multi::extents_t<3> const  ies({0, 3}, {0, 4}, {0, 5});
 		multi::extents_t<3>::index i = 1;
 		multi::extents_t<3>::index j = 1;
 		multi::extents_t<3>::index k = 1;
