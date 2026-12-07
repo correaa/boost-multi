@@ -289,7 +289,7 @@ auto main() -> int {      // NOLINT(readability-function-cognitive-complexity,bu
 
 		// NOLINTNEXTLINE(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays) testing legacy types
 		int carr[5][3] = {
-			{ 00,  10,  20},
+			{00, 10, 20},
 			{100, 110, 120},
 			{200, 210, 220},
 			{300, 310, 320},

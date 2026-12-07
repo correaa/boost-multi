@@ -24,7 +24,7 @@ auto main() -> int {
 	};
 	// NOLINTNEXTLINE(readability-identifier-length)
 	auto const B = multi::array<int, 2>{
-		{ 0, 10, 20},
+		{0, 10, 20},
 		{30, 40, 50},
 	};
 

@@ -67,7 +67,7 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 		for(int eye = 0; eye != 4; ++eye) {
 			for(int jay = 0; jay != 5; ++jay) {
 				for(int kay = 0; kay != 3; ++kay) {  // NOLINT(altera-unroll-loops)
-					BOOST_TEST(( exts.from_linear(exts.to_linear(eye, jay, kay)) == decltype(exts.from_linear(exts.to_linear(eye, jay, kay))){eye, jay, kay} ));
+					BOOST_TEST(( exts.elements()[exts.to_linear(eye, jay, kay)] == decltype(exts.elements()[exts.to_linear(eye, jay, kay)]){eye, jay, kay} ));
 				}
 			}
 		}
@@ -75,7 +75,7 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 		BOOST_TEST( exts.to_linear(4, 0, 0) == exts.num_elements() );
 
 		for(int idx = 0; idx != exts.num_elements(); ++idx) {  // NOLINT(altera-unroll-loops)
-			BOOST_TEST( std::apply([&](auto... indices) { return exts.to_linear(indices...);}, exts.from_linear(idx)) == idx );
+			BOOST_TEST( std::apply([&](auto... indices) { return exts.to_linear(indices...);}, exts.elements()[idx]) == idx );
 		}
 	}
 

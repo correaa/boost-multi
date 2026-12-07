@@ -111,8 +111,8 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 
 		// NOLINTNEXTLINE(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays) for test
 		int arr[4][5] = {
-			{  0,  10,  20,  30,  40},
-			{ 50,  60,  70,  80,  90},
+			{0, 10, 20, 30, 40},
+			{50, 60, 70, 80, 90},
 			{100, 110, 120, 130, 140},
 			{150, 160, 170, 180, 190},
 		};
@@ -164,8 +164,8 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 
 		// NOLINTNEXTLINE(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays): test
 		int arr[][4] = {
-			{  0,  10,  20,  30},
-			{ 50,  60,  70,  80},
+			{0, 10, 20, 30},
+			{50, 60, 70, 80},
 			{100, 110, 120, 130},
 			{150, 160, 170, 180},
 		};
@@ -186,8 +186,8 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 	{
 		// NOLINTNEXTLINE(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays): test
 		int arr[5][4] = {
-			{ 00,  10,  20,  30},
-			{ 50,  60,  70,  80},
+			{00, 10, 20, 30},
+			{50, 60, 70, 80},
 			{100, 110, 120, 130},
 			{150, 160, 170, 180},
 		};
@@ -333,8 +333,8 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 
 		// NOLINTNEXTLINE(hicpp-avoid-c-arrays, modernize-avoid-c-arrays, cppcoreguidelines-avoid-c-arrays): test
 		double arr[4][5] = {
-			{ 0.0,  1.0,  2.0,  3.0,  4.0},
-			{ 5.0,  6.0,  7.0,  8.0,  9.0},
+			{0.0, 1.0, 2.0, 3.0, 4.0},
+			{5.0, 6.0, 7.0, 8.0, 9.0},
 			{10.0, 11.0, 12.0, 13.0, 14.0},
 			{15.0, 16.0, 17.0, 18.0, 19.0},
 		};
@@ -384,11 +384,11 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 	{
 		std::array<std::array<double, 5>, 4> arr = {
 			{
-             {{0.0, 1.0, 2.0, 3.0, 4.0}},
-             {{5.0, 6.0, 7.0, 8.0, 9.0}},
-             {{10.0, 11.0, 12.0, 13.0, 14.0}},
-             {{15.0, 16.0, 17.0, 18.0, 19.0}},
-			 },
+				{{0.0, 1.0, 2.0, 3.0, 4.0}},
+				{{5.0, 6.0, 7.0, 8.0, 9.0}},
+				{{10.0, 11.0, 12.0, 13.0, 14.0}},
+				{{15.0, 16.0, 17.0, 18.0, 19.0}},
+			},
 		};
 
 		// NOLINTNEXTLINE(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays) test type
@@ -397,9 +397,9 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 
 		// NOLINTNEXTLINE(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays) test type
 		multi::array<double, 2> const ss = {
-			{ 0.0, +1.0,  0.0},
+			{0.0, +1.0, 0.0},
 			{+1.0, -4.0, +1.0},
-			{ 0.0, +1.0,  0.0},
+			{0.0, +1.0, 0.0},
 		};
 		auto const& stencil = ss.reindexed(-1, -1);
 
@@ -433,9 +433,9 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 		multi::array_ref<std::int64_t, 2> aref({4, 4}, vec.data());
 
 		multi::array<int, 2> barr = {
-			{ 1,  2,  3,  4},
-			{ 5,  6,  7,  8},
-			{ 9, 10, 11, 12},
+			{1, 2, 3, 4},
+			{5, 6, 7, 8},
+			{9, 10, 11, 12},
 			{13, 14, 15, 16},
 		};
 
@@ -598,7 +598,7 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 		// multi::Array<std::string(&)[1]> mar = *multi::Array<std::string(*)[1]>(&a);
 
 		BOOST_TEST(  mar.extent().first() == 0 );  // cppcheck-suppress danglingTempReference
-		BOOST_TEST(  mar.extent().last()  == 5 );  // cppcheck-suppress danglingTempReference
+		BOOST_TEST(  mar.extent().last()  == 5 );   // cppcheck-suppress danglingTempReference
 
 		auto&& mar1 = mar.reindexed(1);  // cppcheck-suppress danglingTempReference
 
@@ -1138,9 +1138,9 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 
 		// NOLINTNEXTLINE(hicpp-avoid-c-arrays, modernize-avoid-c-arrays, cppcoreguidelines-avoid-c-arrays): test
 		int arr[4][3] = {
-			{  0,  10,  20},
-			{ 50,  10,  70},
-			{100, 110,  20},
+			{0, 10, 20},
+			{50, 10, 70},
+			{100, 110, 20},
 			{990, 990, 999},
 		};
 

@@ -494,7 +494,7 @@ libs/boost-multi/test/allocator.cpp:378:18: note: declared here
 
 		{
 			std::vector<std::vector<std::string, multi::detail::static_allocator<std::string, 32>>> const VV = {vv, xx, vv};  // NOLINT(fuchsia-default-arguments-calls)
-			BOOST_TEST( VV.size() == 3 );  // cppcheck-suppress knownConditionTrueFalse
+			BOOST_TEST( VV.size() == 3 );                                                                                         // cppcheck-suppress knownConditionTrueFalse
 		}
 	}
 #endif
@@ -578,7 +578,7 @@ libs/boost-multi/test/allocator.cpp:378:18: note: declared here
 
 		{
 			std::vector<small_array<int, 2, 4UL * 4UL>> VV = {vv, xx, vv};  // NOLINT(fuchsia-default-arguments-calls)
-			BOOST_TEST( VV.size() == 3 );  // cppcheck-suppress knownConditionTrueFalse
+			BOOST_TEST( VV.size() == 3 );                                       // cppcheck-suppress knownConditionTrueFalse
 
 			swap(VV[0], VV[1]);
 			BOOST_TEST( VV[0] == xx );

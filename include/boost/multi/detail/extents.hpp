@@ -273,18 +273,19 @@ class extents_t {
 	}
 
 // private:
-	[[nodiscard]]
+	// [[nodiscard]]
+	[[deprecated("use .elements()[n]")]]
 	BOOST_MULTI_HD constexpr auto from_linear(nelems_type const& n) const -> indices_type {
 		auto const sub_num_elements = sub().num_elements();
 		#if !(defined(__NVCC__) || defined(__HIP_PLATFORM_NVIDIA__) || defined(__HIP_PLATFORM_AMD__) || defined(__HIPCC__))
 		assert(sub_num_elements != 0);  // clang hip doesn't allow assert in host device functions
 		#endif
-		return multi::detail::ht_tuple(n / sub_num_elements, sub().from_linear(n % sub_num_elements));
+		return multi::detail::ht_tuple(n / sub_num_elements, sub().elements()[n % sub_num_elements]);
 	}
 
 // public:
 	// Convert linear index to multi-dimensional indices (idx / extents)
-	[[deprecated]] friend constexpr auto operator/(nelems_type idx, extents_t const& exts) { return exts.from_linear(idx); }
+	[[deprecated]] friend constexpr auto operator/(nelems_type idx, extents_t const& exts) { return exts.elements()[idx]; }
 
 	constexpr explicit operator bool() const { return !detail::layout_t<D>{*this}.empty(); }  // TODO(correaa) simplifty algorithm
 
@@ -730,6 +731,7 @@ template<> class extents_t<0> {
 	using nelems_type = index;
 	using difference_type = index;
 	using size_type = index_extension::size_type;  // TODO(correaa) or void?
+	using indices_type = multi::detail::tuple<>;
 
 	explicit BOOST_MULTI_HD constexpr extents_t(tuple<> const& tup)
 	: impl_{tup} {}
@@ -747,15 +749,13 @@ template<> class extents_t<0> {
 
 	static BOOST_MULTI_HD constexpr auto num_elements() /*const*/ -> multi::ssize_t { return 1; }
 
-	using indices_type = tuple<>;  // TODO(correaa) or boost::multi::detail::tuple<>; ?
-
-	[[nodiscard]] static constexpr auto from_linear(nelems_type const& n) /*const*/ -> indices_type {
+	[[deprecated("use .elements()[n]")]] static constexpr auto from_linear(nelems_type const& n) /*const*/ -> indices_type {
 		assert(n == 0);
 		(void)n;  // NOLINT(cppcoreguidelines-pro-bounds-array-to-pointer-decay,hicpp-no-array-decay) : constexpr function
-		return indices_type{};
+		return {};
 	}
 
-	[[deprecated]] friend constexpr auto operator/(nelems_type const& n, extents_t const& /*s*/) -> tuple<> { return /*s.*/ from_linear(n); }
+	[[deprecated]] friend constexpr auto operator/(nelems_type const& /*n*/, extents_t const& /*s*/) -> indices_type { return {}; }
 
 	static BOOST_MULTI_HD constexpr auto to_linear() /*const*/ -> difference_type { return 0; }
 	BOOST_MULTI_HD constexpr auto        operator()() const { return to_linear(); }
@@ -803,6 +803,7 @@ template<> class extents_t<1> {
 	using element = tuple<multi::index_extension::value_type>;
 	using index = multi::index;
 	using sizes_type = tuple<size_type>;
+	using indices_type = multi::detail::tuple<multi::index>;
 
 	[[deprecated("use .extent()")]] constexpr auto extension() const { using std::get; return get<0>(impl_); }
 	[[nodiscard]] constexpr auto extent() const { using std::get; return get<0>(impl_); }
@@ -898,7 +899,7 @@ template<> class extents_t<1> {
 			BOOST_MULTI_HD constexpr auto base_() -> multi::index_range::iterator& { return *this; }
 
 		 public:
-			using value_type      = std::tuple<multi::index_range::iterator::value_type>;
+			using value_type = indices_type;  // std::tuple<multi::index_range::iterator::value_type>;
 			using multi::index_range::iterator::difference_type;  // using difference_type = multi::index_range::iterator::difference_type;
 			using reference = value_type;
 			using pointer = void;
@@ -1009,17 +1010,10 @@ template<> class extents_t<1> {
 
 	BOOST_MULTI_HD constexpr auto num_elements() const { return size(); }
 
-	using indices_type = multi::detail::tuple<multi::index>;
-
 	// cppcheck-suppress functionStatic
-	[[nodiscard]] BOOST_MULTI_HD constexpr auto from_linear(nelems_type const& n) const -> indices_type {  // NOLINT(readability-convert-member-functions-to-static) TODO(correaa)
+	[[deprecated("use .elements()[n]")]] BOOST_MULTI_HD constexpr auto from_linear(nelems_type const& n) const -> indices_type {  // NOLINT(readability-convert-member-functions-to-static) TODO(correaa)
 		return indices_type{n};
 	}
-
-	// friend constexpr auto operator/(nelems_type idx, extents_t const& extensions)
-	// 	-> multi::detail::tuple<multi::index> {
-	// 	return extensions.from_linear(idx);
-	// }
 
 	static BOOST_MULTI_HD constexpr auto to_linear(index const& idx) -> difference_type { return idx; }
 

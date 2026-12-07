@@ -55,9 +55,9 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 	// BOOST_AUTO_TEST_CASE(multi_comparisons_swap)
 	{
 		multi::array<double, 3> arr = {
-			{ {1.2, 1.1},  {2.4, 1.0}},
+			{{1.2, 1.1}, {2.4, 1.0}},
 			{{11.2, 3.0}, {34.4, 4.0}},
-			{ {1.2, 1.1},  {2.4, 1.0}},
+			{{1.2, 1.1}, {2.4, 1.0}},
 		};
 		BOOST_TEST( arr[0] < arr[1] );
 
@@ -71,9 +71,9 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 	// BOOST_AUTO_TEST_CASE(comparisons_equality)
 	{
 		multi::array<double, 3> arr = {
-			{ {1.2, 1.1},  {2.4, 1.0}},
+			{{1.2, 1.1}, {2.4, 1.0}},
 			{{11.2, 3.0}, {34.4, 4.0}},
-			{ {1.2, 1.1},  {2.4, 1.0}},
+			{{1.2, 1.1}, {2.4, 1.0}},
 		};
 
 		multi::array_ref<double, 3>  ref(arr.data_elements(), extents(arr));
@@ -100,9 +100,9 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 	// BOOST_AUTO_TEST_CASE(comparisons_ordering)
 	{
 		multi::array<int, 3> arr = {
-			{ {12, 11},  {24, 10}},
+			{{12, 11}, {24, 10}},
 			{{112, 30}, {344, 40}},
-			{ {12, 11},  {24, 10}},
+			{{12, 11}, {24, 10}},
 		};
 
 		multi::array_ref<int, 3> ref(arr.data_elements(), extents(arr));
