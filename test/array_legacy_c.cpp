@@ -25,7 +25,7 @@ namespace {
 void fftw_plan_dft(int rank, int const* n, fftw_complex const* in, fftw_complex* out, int sign, unsigned flags);  // NOLINT(misc-const-correctness)
 
 void fftw_plan_dft(int rank, int const* n, fftw_complex const* in, fftw_complex* out, int sign, unsigned flags) {  // NOLINT(misc-const-correctness)
-	(void)rank, (void)n, (void)in, (void)out, (void)sign, (void)flags;  // cppcheck-suppress constStatement
+	(void)rank, (void)n, (void)in, (void)out, (void)sign, (void)flags;                                             // cppcheck-suppress constStatement
 }
 
 }  // end unnamed namespace
@@ -43,9 +43,9 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 
 		multi::array<complex, 2> const in = {
 			{{150.0, 0.0}, {16.0, 0.0}, {17.0, 0.0}, {18.0, 0.0}, {19.0, 0.0}},
-			{  {5.0, 0.0},  {5.0, 0.0},  {5.0, 0.0},  {5.0, 0.0},  {5.0, 0.0}},
+			{{5.0, 0.0}, {5.0, 0.0}, {5.0, 0.0}, {5.0, 0.0}, {5.0, 0.0}},
 			{{100.0, 0.0}, {11.0, 0.0}, {12.0, 0.0}, {13.0, 0.0}, {14.0, 0.0}},
-			{ {50.0, 0.0},  {6.0, 0.0},  {7.0, 0.0},  {8.0, 0.0},  {9.0, 0.0}},
+			{{50.0, 0.0}, {6.0, 0.0}, {7.0, 0.0}, {8.0, 0.0}, {9.0, 0.0}},
 		};
 
 		multi::array<std::complex<double>, 2> out(in.extents());

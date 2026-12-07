@@ -31,7 +31,8 @@ struct device : Fun {
 };
 #endif
 
-template<class Fun> struct function_system {
+template<class Fun>
+struct function_system {
 	using type = void;
 };
 
@@ -108,7 +109,7 @@ template<class Proj>
 struct bind_front_t {
 	multi::index idx_;
 	// cppcheck-suppress uninitMemberVarNoCtor
-	Proj         proj_;  // NOLINT(cppcoreguidelines-avoid-const-or-ref-data-members)
+	Proj proj_;  // NOLINT(cppcoreguidelines-avoid-const-or-ref-data-members)
 
 	// bind_front_t(multi::index idx, Proj& proj) : idx_{idx}, proj_{proj} {}
 	template<class... Args>
@@ -611,7 +612,8 @@ class restriction : std::conditional_t<std::is_reference_v<Proj>, detail::non_co
 		ProjStorage proj_;  // NOLINT(cppcoreguidelines-avoid-const-or-ref-data-members)
 		Cursor      cur_;
 		friend class restriction;
-		template<class, dimensionality_type, class> friend class cursor_t;
+		template<class, dimensionality_type, class>
+		friend class cursor_t;
 		explicit constexpr cursor_t(ProjStorage proj, Cursor cur) : proj_{std::forward<ProjStorage>(proj)}, cur_{cur} {}
 
 	 public:
