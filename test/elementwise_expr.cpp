@@ -20,7 +20,7 @@ auto main() -> int {
 		{3, 4, 5}
 	};
 	auto const B = multi::array<int, 2>{
-		{ 0, 10, 20},
+		{0, 10, 20},
 		{30, 40, 50}
 	};
 
