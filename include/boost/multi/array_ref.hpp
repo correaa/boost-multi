@@ -1071,7 +1071,7 @@ struct elements_iterator_t
 	friend struct multi::detail::elements_range_t;
 
 	BOOST_MULTI_HD constexpr elements_iterator_t(pointer ptr, layout_type const& lyt, difference_type n)
-	: base_{std::move(ptr)}, l_{lyt}, n_{n}, xs_{l_.extents()}, ns_{lyt.is_empty() ? indices_type{} : xs_.from_linear(n)} {}
+	: base_{std::move(ptr)}, l_{lyt}, n_{n}, xs_{l_.extents()}, ns_{lyt.is_empty() ? indices_type{} : xs_.elements()[n] /*from_linear(n)*/} {}
 
  public:
 	elements_iterator_t() = default;  // cppcheck-suppress uninitMemberVar
@@ -1123,7 +1123,7 @@ struct elements_iterator_t
 
 	BOOST_MULTI_HD constexpr auto operator+=(difference_type n) -> elements_iterator_t& {
 		auto const linear_n = apply(xs_, ns_);
-		ns_                 = xs_.from_linear(linear_n + n);
+		ns_                 = xs_.elements()[linear_n + n];  // from_linear(linear_n + n);
 		n_ += n;
 		return *this;
 	}
@@ -1278,7 +1278,7 @@ struct elements_range_t {
 
 	constexpr auto at_aux_(difference_type n) const -> reference {
 		BOOST_MULTI_ASSERT(!is_empty());
-		return base_[std::apply(l_, l_.extents().from_linear(n))];  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+		return base_[std::apply(l_, l_.extents().elements()[n])];  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 	}
 
 #if defined(__clang__) && (__clang_major__ >= 16) && !defined(__INTEL_LLVM_COMPILER)
