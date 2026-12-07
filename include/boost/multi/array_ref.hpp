@@ -1165,7 +1165,7 @@ struct elements_iterator_t
 	/// Subscript operator, refers to the `n`th element after or before this iterator position of positive or negative `n` respectively (same as `*(it + n)`)
 	BOOST_MULTI_HD constexpr auto operator[](difference_type const& n) const -> reference {
 		auto const linear_n = apply(xs_, ns_);
-		return base_[apply(l_, xs_.from_linear(linear_n + n))];
+		return base_[apply(l_, xs_.elements()[linear_n + n])];
 	}
 
 #if defined(__clang__) && (__clang_major__ >= 16) && !defined(__INTEL_LLVM_COMPILER)
