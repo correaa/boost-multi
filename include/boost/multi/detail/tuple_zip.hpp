@@ -393,11 +393,12 @@ BOOST_MULTI_HD constexpr auto get(tuple<T0, Ts...>& tup) -> auto& {
 }
 
 template<std::size_t N, class T0, class... Ts>
-BOOST_MULTI_HD constexpr auto get(tuple<T0, Ts...>&& tup) -> auto&& {  //-V::659 overload for move
+BOOST_MULTI_HD constexpr auto get(tuple<T0, Ts...>&& tup) -> decltype(auto) {  //-V::659 overload for move
 	if constexpr(N == 0) {
 		return std::move(std::move(tup)).head();
 	} else {
-		return get<N - 1>(std::move(std::move(tup).tail()));
+		using std::get;
+		return std::move(get<N - 1>(std::move(std::move(tup).tail())));
 	}
 }
 

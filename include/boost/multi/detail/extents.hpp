@@ -109,6 +109,7 @@ class extents_t {
 
 	/// A type to hold the size of the Cartesian product in the leading dimension
 	using size_type = index_extension::size_type;
+	using extent_type = index_extension;
 
 	/// Element type of the Cartesian product (a `D`-tuple of indices)
 	using element = boost::multi::detail::tuple_prepend_t<index_extension::value_type, typename extents_t<D - 1>::element>;
@@ -593,11 +594,11 @@ class extents_t {
 	template<class Func>
 	BOOST_MULTI_HD constexpr auto element_transformed(Func fun) const { return [fun](auto const&... idxs) -> decltype(auto) { return fun(detail::mk_tuple(idxs...)); } ^(*this); }
 
-	[[deprecated("use extent")]] BOOST_MULTI_HD constexpr auto extension() const { return this->get<0>(); }  // cppcheck-suppress functionStatic ; bug in cppcheck 2.19.0
+	[[deprecated("use extent")]] BOOST_MULTI_HD constexpr auto extension() const { using std::get; return get<0>(*this); }  // cppcheck-suppress functionStatic ; bug in cppcheck 2.19.0
 	/// returns the extent of valid indices in the leading dimension.
-	[[nodiscard]] BOOST_MULTI_HD constexpr auto extent() const { return this->get<0>(); }     // cppcheck-suppress functionStatic ; bug in cppcheck 2.19.0
+	[[nodiscard]] BOOST_MULTI_HD constexpr auto extent() const -> extent_type { return this->get_<0>(); }     // cppcheck-suppress functionStatic ; bug in cppcheck 2.19.0
 
-	BOOST_MULTI_HD constexpr auto size() const noexcept { return this->get<0>().size(); }  // cppcheck-suppress functionStatic ; bug in cppcheck 2.19.0
+	BOOST_MULTI_HD constexpr auto size() const noexcept -> size_type { return extent().size(); }  // cppcheck-suppress functionStatic ; bug in cppcheck 2.19.0
 	BOOST_MULTI_HD constexpr auto sizes() const {
 		return this->apply([](auto const&... exts) -> auto { return multi::detail::mk_tuple(exts.size()...); });
 	}
@@ -652,48 +653,53 @@ class extents_t {
 
 	friend constexpr auto intersection(extents_t const& self, extents_t const& other) -> extents_t {
 		return extents_t(
-			index_extension(intersection(self.template get<0>(), other.template get<0>())),
+			index_extension(intersection(self.extent(), other.extent())),
 			intersection(self.sub(), other.sub())
 		);
 	}
 
 	/// extracts the Ith extension from multidimensional extents.
-	template<std::size_t Index, std::enable_if_t<(Index < D), int> = 0>  // NOLINT(modernize-use-constraints) TODO(correaa)
+	template<std::size_t Index>  // NOLINT(modernize-use-constraints) TODO(correaa)
 	friend constexpr auto get(extents_t const& self) -> multi::index_extension {  // by value (== tuple_element_t<Index, base_>), spelled without a library-trait alias so the signature has no built-in trait (g++-15 / nvcc)
+		static_assert(Index < D);
 		using boost::multi::detail::get;
 		return get<Index>(self.base());
 	}
 
-	template<std::size_t Index, std::enable_if_t<(Index < D), int> = 0>  // NOLINT(modernize-use-constraints) TODO(correaa)
+	template<std::size_t Index>  // NOLINT(modernize-use-constraints) TODO(correaa)
 	friend constexpr auto get(extents_t& self) -> multi::index_extension {  // by value (== tuple_element_t<Index, base_>), spelled without a library-trait alias so the signature has no built-in trait (g++-15 / nvcc)
+		static_assert(Index < D);
 		using boost::multi::detail::get;
 		return get<Index>(self.base());
 	}
 
-	template<std::size_t Index, std::enable_if_t<(Index < D), int> = 0>  // NOLINT(modernize-use-constraints) TODO(correaa)
+	template<std::size_t Index>  // NOLINT(modernize-use-constraints) TODO(correaa)
 	friend constexpr auto get(extents_t&& self) -> multi::index_extension {  // by value (== tuple_element_t<Index, base_>), spelled without a library-trait alias so the signature has no built-in trait (g++-15 / nvcc)
+		static_assert(Index < D);
 		using boost::multi::detail::get;
 		return get<Index>(std::move(self).base());
 	}
 
+ private:
 	template<std::size_t Index, std::enable_if_t<(Index < D), int> = 0>  // NOLINT(modernize-use-constraints) TODO(correaa)
-	constexpr auto get() const& -> multi::index_extension {  // by value (== tuple_element_t<Index, base_>), spelled without a library-trait alias so the signature has no built-in trait (g++-15 / nvcc)
+	constexpr auto get_() const& -> multi::index_extension {  // by value (== tuple_element_t<Index, base_>), spelled without a library-trait alias so the signature has no built-in trait (g++-15 / nvcc)
 		using boost::multi::detail::get;
 		return get<Index>(this->base());
 	}
 
 	template<std::size_t Index, std::enable_if_t<(Index < D), int> = 0>  // NOLINT(modernize-use-constraints) TODO(correaa)
-	constexpr auto get() & -> multi::index_extension {  // by value (== tuple_element_t<Index, base_>), spelled without a library-trait alias so the signature has no built-in trait (g++-15 / nvcc)
+	constexpr auto get_() & -> multi::index_extension {  // by value (== tuple_element_t<Index, base_>), spelled without a library-trait alias so the signature has no built-in trait (g++-15 / nvcc)
 		using boost::multi::detail::get;
 		return get<Index>(this->base());
 	}
 
 	template<std::size_t Index, std::enable_if_t<(Index < D), int> = 0>  // NOLINT(modernize-use-constraints) TODO(correaa)
-	constexpr auto get() && -> multi::index_extension {  // by value (== tuple_element_t<Index, base_>), spelled without a library-trait alias so the signature has no built-in trait (g++-15 / nvcc)
+	constexpr auto get_() && -> multi::index_extension {  // by value (== tuple_element_t<Index, base_>), spelled without a library-trait alias so the signature has no built-in trait (g++-15 / nvcc)
 		using boost::multi::detail::get;
 		return get<Index>(std::move(this->base()));
 	}
 
+ public:
 	/// applies a function to an the tuple of extents
 	template<class F>
 	friend constexpr auto apply(F&& fun, extents_t const& self) -> decltype(auto) {
@@ -1161,23 +1167,23 @@ namespace boost::multi {
 //    and in C++17, unlike the `using std::get; get<N>(exts)` two-step;
 //  - `std::get` cannot serve this role: adding `get` overloads to namespace std is UB and
 //    collides with the libc++ tuple machinery.
-template<std::size_t N, ::boost::multi::dimensionality_type D>
-constexpr auto get(::boost::multi::extents_t<D> const& tp)
-	-> decltype(tp.template get<N>()) {
-	return tp.template get<N>();
-}
+// template<std::size_t N, ::boost::multi::dimensionality_type D>
+// constexpr auto get(::boost::multi::extents_t<D> const& tp)
+// 	-> decltype(tp.template get_<N>()) {
+// 	return tp.template get_<N>();
+// }
 
-template<std::size_t N, ::boost::multi::dimensionality_type D>
-constexpr auto get(::boost::multi::extents_t<D>& tp)
-	-> decltype(tp.template get<N>()) {
-	return tp.template get<N>();
-}
+// template<std::size_t N, ::boost::multi::dimensionality_type D>
+// constexpr auto get(::boost::multi::extents_t<D>& tp)
+// 	-> decltype(tp.template get_<N>()) {
+// 	return tp.template get_<N>();
+// }
 
-template<std::size_t N, boost::multi::dimensionality_type D>
-constexpr auto get(::boost::multi::extents_t<D>&& tp)
-	-> decltype(std::move(tp).template get<N>()) {
-	return std::move(tp).template get<N>();
-}
+// template<std::size_t N, boost::multi::dimensionality_type D>
+// constexpr auto get(::boost::multi::extents_t<D>&& tp)
+// 	-> decltype(std::move(tp).template get_<N>()) {
+// 	return std::move(tp).template get_<N>();
+// }
 
 }  // end namespace boost::multi
 #endif

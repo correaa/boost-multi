@@ -2,8 +2,6 @@ cmake_minimum_required(VERSION 3.11)
 
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
-add_library(multi_fftw3 INTERFACE)
-
 find_package(PkgConfig)
 if(PKG_CONFIG_FOUND)
 	pkg_search_module(
@@ -14,6 +12,7 @@ if(PKG_CONFIG_FOUND)
 	if(FFTW_FOUND)
 		# include_directories(PkgConfig::FFTW) this seems to be always incorrect
 		link_libraries(PkgConfig::FFTW)
+		add_library(multi_fftw3 INTERFACE)
 		target_link_libraries(multi_fftw3 INTERFACE PkgConfig::FFTW)
 
 		include_directories(${CMAKE_BINARY_DIR})
@@ -36,6 +35,7 @@ else()
 
 	if(FFTW3_FOUND)
 		message(WARNING "Found FFTW3")
+		add_library(multi_fftw3 INTERFACE)
 		target_link_libraries(multi_fftw3 INTERFACE FFTW3::fftw3)
 		add_subdirectory(test)
 
