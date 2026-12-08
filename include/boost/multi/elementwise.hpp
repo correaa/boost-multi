@@ -23,7 +23,8 @@ namespace boost::multi {
 
 namespace detail {  // TODO(correaa) remove
 // TODO(correaa) put this in ::elementwise
-template<class A> struct bind_category {
+template<class A>
+struct bind_category {
 	using type = A;
 };
 
@@ -76,7 +77,7 @@ class identity_bind {
 
  public:
 	template<class TT, std::enable_if_t<!std::is_base_of_v<identity_bind, std::decay_t<TT>>, int> = 0>  // NOLINT(modernize-use-constraints) for C++20
-	explicit constexpr identity_bind(TT&& valu) : val_{std::forward<TT>(valu)} {}                         // NOLINT(bugprone-forwarding-reference-overload)
+	explicit constexpr identity_bind(TT&& valu) : val_{std::forward<TT>(valu)} {}                       // NOLINT(bugprone-forwarding-reference-overload)
 
 	BOOST_MULTI_HD constexpr auto operator()() const -> auto& { return val_; }
 };
@@ -236,7 +237,8 @@ class exp_bind_t {
 	}
 };
 
-template<class A> exp_bind_t(A) -> exp_bind_t<A>;
+template<class A>
+exp_bind_t(A) -> exp_bind_t<A>;
 }  // namespace detail
 
 /// yields a array expression with the function `exp` applied lazily elementwise.
@@ -263,7 +265,8 @@ class log_bind_t {
 	}
 };
 
-template<class A> log_bind_t(A) -> log_bind_t<A>;
+template<class A>
+log_bind_t(A) -> log_bind_t<A>;
 }  // namespace detail
 
 /// yields an array expression with the function `log` applied lazily elementwise.
@@ -293,7 +296,8 @@ class pow_bind_t {
 	}
 };
 
-template<class A, class B> pow_bind_t(A, B) -> pow_bind_t<A, B>;
+template<class A, class B>
+pow_bind_t(A, B) -> pow_bind_t<A, B>;
 }  // namespace detail
 
 /// yields an array expression with the function `pow` applied lazily elementwise.
@@ -325,7 +329,8 @@ class hypot_bind_t {
 	}
 };
 
-template<class A, class B> hypot_bind_t(A, B) -> hypot_bind_t<A, B>;
+template<class A, class B>
+hypot_bind_t(A, B) -> hypot_bind_t<A, B>;
 }  // namespace detail
 
 /// yields an array expression with the function `hypot` applied lazily elementwise.
@@ -355,7 +360,8 @@ class sqrt_bind_t {
 	}
 };
 
-template<class A> sqrt_bind_t(A) -> sqrt_bind_t<A>;
+template<class A>
+sqrt_bind_t(A) -> sqrt_bind_t<A>;
 }  // namespace detail
 
 /// yields an array expression with the function `sqrt` applied lazily elementwise.
@@ -385,7 +391,8 @@ class sin_bind_t {
 	}
 };
 
-template<class A> sin_bind_t(A) -> sin_bind_t<A>;
+template<class A>
+sin_bind_t(A) -> sin_bind_t<A>;
 }  // namespace detail
 
 /// yields an array expression with the function `sin` applied lazily elementwise.
@@ -416,7 +423,8 @@ BOOST_MULTI_HD constexpr auto sin(A&& alpha) {
 		}                                                                                                                                                       \
 	};                                                                                                                                                          \
                                                                                                                                                                 \
-	template<class A> NamE##_bind_t(A)->NamE##_bind_t<A>;                                                                                                       \
+	template<class A>                                                                                                                                           \
+	NamE##_bind_t(A)->NamE##_bind_t<A>;                                                                                                                         \
 	} /* namespace detail */
 
 DEFINE_BIND_UNARY_STD(cos)
@@ -613,7 +621,8 @@ class cbrt_bind_t {
 	}
 };
 
-template<class A> cbrt_bind_t(A) -> cbrt_bind_t<A>;
+template<class A>
+cbrt_bind_t(A) -> cbrt_bind_t<A>;
 }  // namespace detail
 
 /// yields an array expression with the function `cbrt` applied lazily elementwise.
@@ -642,8 +651,11 @@ struct abs_bind_t {
 template<class A>
 constexpr auto abs(A const& a) { return detail::abs_bind_t<decltype(a.home())>{a.home()} ^ a.extents(); }
 
-template<class T> constexpr auto abs(std::initializer_list<T> il) { return abs(multi::array<T, 1>{il}); }
-template<class T> constexpr auto abs(std::initializer_list<std::initializer_list<T>> il) { return abs(multi::array<T, 2>{il}); }
+template<class T>
+constexpr auto abs(std::initializer_list<T> il) { return abs(multi::array<T, 1>{il}); }
+
+template<class T>
+constexpr auto abs(std::initializer_list<std::initializer_list<T>> il) { return abs(multi::array<T, 2>{il}); }
 
 // #endif
 }  // end namespace elementwise

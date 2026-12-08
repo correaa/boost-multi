@@ -109,7 +109,14 @@ class extents_t {
 
 	/// A type to hold the size of the Cartesian product in the leading dimension
 	using size_type = index_extension::size_type;
+
+	/// A type to hold the extent of the Cartesian product in the leading dimension
+#if !defined(__NVCC__) || !(__CUDACC_VER_MAJOR__ < 12)
 	using extent_type = index_extension;
+#else
+	// workaround for nvcc < 12: a plain alias makes cudafe++ respell index_extension as extents_t<N>::extent_type in the host code, so g++ instantiates an incomplete extents_t; an alias that depends on D avoids it
+	using extent_type = typename std::enable_if<(D >= 0), index_extension>::type;  // NOLINT(modernize-type-traits) for nvcc < 12
+#endif
 
 	/// Element type of the Cartesian product (a `D`-tuple of indices)
 	using element = boost::multi::detail::tuple_prepend_t<index_extension::value_type, typename extents_t<D - 1>::element>;
