@@ -454,7 +454,13 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 
 			BOOST_TEST( exts == decltype(exts)(multi::iextension(1, 3), multi::iextension(1, 4)) );
 
+			using std::get;
+			auto const [exts0_gold, exts1_gold] = std::make_tuple(get<0>(exts), get<1>(exts));
+
 			auto const [exts0, exts1] = exts;
+
+			BOOST_TEST( exts0_gold == exts0);
+			BOOST_TEST( exts1_gold == exts1);
 
 			BOOST_TEST( exts0 == multi::iextension(1, 3) );
 
