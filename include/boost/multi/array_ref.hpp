@@ -4394,14 +4394,7 @@ using array_cptr = array_ptr<T, D, typename std::pointer_traits<Ptr>::template r
 template<
 	typename T, dimensionality_type D, typename ElementPtr = T*,
 	class Layout =
-		multi::detail::layout_t<D, typename std::pointer_traits<ElementPtr>::difference_type>
-		// std::conditional_t<
-		// 	(D == 1),
-		// 	// contiguous_layout<>,  // 1, typename std::pointer_traits<ElementPtr>::difference_type>,
-		// 	multi::detail::layout_t<D, typename std::pointer_traits<ElementPtr>::difference_type>,
-		// 	multi::detail::layout_t<D, typename std::pointer_traits<ElementPtr>::difference_type>
-		// >
->
+		multi::detail::layout_t<D, typename std::pointer_traits<ElementPtr>::difference_type>>
 class array_ref : public subarray<T, D, ElementPtr, Layout> {
 	using subarray_layout = Layout;
 
