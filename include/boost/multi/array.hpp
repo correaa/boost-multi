@@ -2020,17 +2020,23 @@ template<class T> array(T[]) -> array<T, static_cast<dimensionality_type>(1U)>; 
 
 //  vvv these are necessary to catch {n, m, ...} notation (or single integer notation)
 /// deduces an `array` of 0-D from a 0-D extents specification and a fill value `T`, enabling the braced `{}` extents notation.
-template<class T, class = std::enable_if_t<!multi::is_allocator_v<T>>> array(extents_t<0>, T) -> array<T, static_cast<dimensionality_type>(0U)>;  // TODO(correaa) use some std::allocator_traits instead of is_allocator
+template<class T, class = std::enable_if_t<!multi::is_allocator_v<T>>>
+array(extents_t<0>, T) -> array<T, static_cast<dimensionality_type>(0U)>;  // TODO(correaa) use some std::allocator_traits instead of is_allocator
 /// deduces an `array` of 1-D from a 1-D extents specification and a fill value `T`, enabling the braced `{n0}` extents notation.
-template<class T, class = std::enable_if_t<!multi::is_allocator_v<T>>> array(extents_t<1>, T) -> array<T, static_cast<dimensionality_type>(1U)>;
+template<class T, class = std::enable_if_t<!multi::is_allocator_v<T>>>
+array(extents_t<1>, T) -> array<T, static_cast<dimensionality_type>(1U)>;
 /// deduces an `array` of 2-D from a 2-D extents specification and a fill value `T`, enabling the braced `{n0, n1}` extents notation.
-template<class T, class = std::enable_if_t<!multi::is_allocator_v<T>>> array(extents_t<2>, T) -> array<T, static_cast<dimensionality_type>(2U)>;
+template<class T, class = std::enable_if_t<!multi::is_allocator_v<T>>>
+array(extents_t<2>, T) -> array<T, static_cast<dimensionality_type>(2U)>;
 /// deduces an `array` of 3-D from a 3-D extents specification and a fill value `T`, enabling the braced `{n0, n1, n2}` extents notation.
-template<class T, class = std::enable_if_t<!multi::is_allocator_v<T>>> array(extents_t<3>, T) -> array<T, static_cast<dimensionality_type>(3U)>;
+template<class T, class = std::enable_if_t<!multi::is_allocator_v<T>>>
+array(extents_t<3>, T) -> array<T, static_cast<dimensionality_type>(3U)>;
 /// deduces an `array` of 4-D from a 4-D extents specification and a fill value `T`, enabling the braced `{n0, n1, n2, n3}` extents notation.
-template<class T, class = std::enable_if_t<!multi::is_allocator_v<T>>> array(extents_t<4>, T) -> array<T, static_cast<dimensionality_type>(4U)>;
+template<class T, class = std::enable_if_t<!multi::is_allocator_v<T>>>
+array(extents_t<4>, T) -> array<T, static_cast<dimensionality_type>(4U)>;
 /// deduces an `array` of 5-D from a 5-D extents specification and a fill value `T`, enabling the braced `{n0, n1, n2, n3, n4}` extents notation.
-template<class T, class = std::enable_if_t<!multi::is_allocator_v<T>>> array(extents_t<5>, T) -> array<T, static_cast<dimensionality_type>(5U)>;
+template<class T, class = std::enable_if_t<!multi::is_allocator_v<T>>>
+array(extents_t<5>, T) -> array<T, static_cast<dimensionality_type>(5U)>;
 
 // generalization, will not work with naked {n, m, ...} notation (or single integer notation)
 // template<dimensionality_type D, class T, class = std::enable_if_t<!boost::multi::is_allocator_v<T>>>
