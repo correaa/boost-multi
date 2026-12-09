@@ -79,6 +79,43 @@ template<typename T, dimensionality_type D, class Alloc = std::allocator<T> > st
 
 template<dimensionality_type D> class extents_t;
 
+namespace detail {
+
+	template<class... Indices>
+	BOOST_MULTI_HD constexpr auto next_canonical(extents_t<0> const& /*self*/, Indices&... /*rest*/) -> bool {  // NOLINT(google-runtime-references) idx is mutated
+		return true;
+	}
+
+	template<dimensionality_type D, class... Indices>
+	BOOST_MULTI_HD constexpr auto next_canonical(extents_t<D> const& self, index& idx, Indices&... rest) -> bool {  // NOLINT(google-runtime-references) idx is mutated
+		if(detail::next_canonical(self.sub(), rest...)) {
+			++idx;
+		}
+		if(idx == self.extent().last()) {
+			idx = self.extent().first();
+			return true;
+		}
+		return false;
+	}
+
+	template<class... Indices>
+	BOOST_MULTI_HD constexpr auto prev_canonical(extents_t<0> const& /*self*/, Indices&... /*rest*/) -> bool {  // NOLINT(google-runtime-references) idx is mutated
+		return true;
+	}
+
+	template<dimensionality_type D, class... Indices>
+	BOOST_MULTI_HD constexpr auto prev_canonical(extents_t<D> const& self, index& idx, Indices&... rest) -> bool {  // NOLINT(google-runtime-references) idx is mutated
+		if(detail::prev_canonical(self.sub(), rest...)) {
+			--idx;
+		}
+		if(idx < self.extent().first()) {
+			idx = self.extent().back();
+			return true;
+		}
+		return false;
+	}
+}
+
 /// A structured cartesian product of extensions, it can be decomposed as a tuple-like into its cartesian factors. Used to determine the extents of array.
 template<dimensionality_type D>
 class extents_t {
@@ -399,28 +436,14 @@ class extents_t {
 		return impl_[idx];
 	}
 
-	template<class... Indices>
-	BOOST_MULTI_HD constexpr auto next_canonical(index& idx, Indices&... rest) const -> bool {  // NOLINT(google-runtime-references) idx is mutated
-		if(extents_t<D - 1>{this->base().tail()}.next_canonical(rest...)) {
-			++idx;
-		}
-		if(idx == this->base().head().last()) {
-			idx = this->base().head().first();
-			return true;
-		}
-		return false;
-	}
+	// template<class... Indices>
+	// [[deprecated]] BOOST_MULTI_HD constexpr auto next_canonical(index& idx, Indices&... rest) const -> bool {  // NOLINT(google-runtime-references) idx is mutated
+	// 	return detail::next_canonical(*this, idx, rest...);
+	// }
 
 	template<class... Indices>
-	BOOST_MULTI_HD constexpr auto prev_canonical(index& idx, Indices&... rest) const -> bool {  // NOLINT(google-runtime-references) idx is mutated
-		if(extents_t<D - 1>{this->base().tail()}.prev_canonical(rest...)) {
-			--idx;
-		}
-		if(idx < static_cast<index>(this->base().head().first())) {
-			idx = static_cast<index>(this->base().head().back());
-			return true;
-		}
-		return false;
+	[[deprecated]] BOOST_MULTI_HD constexpr auto prev_canonical(index& idx, Indices&... rest) const -> bool {  // NOLINT(google-runtime-references) idx is mutated
+		return detail::prev_canonical(*this, idx, rest...);
 	}
 
  private:
@@ -481,7 +504,7 @@ class extents_t {
 			BOOST_MULTI_HD constexpr auto operator++() -> iterator& {
 				using std::apply;
 				// odometer: the trailing indices wrap around, the leading index is not wrapped so that it can reach the end
-				apply([sub_xs = extents_t<D - 1>{xs_.base().tail()}](index& idx, auto&... rest) -> void { if(sub_xs.next_canonical(rest...)) { ++idx; } }, ns_);
+				apply([sub_xs = extents_t<D - 1>{xs_.base().tail()}](index& idx, auto&... rest) -> void { if(detail::next_canonical(sub_xs, rest...)) { ++idx; } }, ns_);
 				return *this;
 			}
 			BOOST_MULTI_HD constexpr auto operator++(int) -> iterator { iterator ret{*this}; ++(*this); return ret; }  // NOLINT(cert-dcl21-cpp) required by std::weakly_incrementable
@@ -757,11 +780,7 @@ template<> class extents_t<1> {
 
 	constexpr auto sizes() const { return sizes_type{this->size()}; }  // using std::get; return get<0>(static_cast<base_ const&>(*this)); }
 
-	constexpr auto sub() const { return extents_t<0>{this->base().tail()}; }
-
-	// operator base_ const&() const& { return impl_; }
-	// operator base_ &&() && { return std::move(impl_); }
-	// operator base_ &() & { return impl_; }
+	BOOST_MULTI_HD constexpr auto sub() const { return extents_t<0>{this->base().tail()}; }
 
 	class cursor_t {
 		index idx_;
@@ -995,8 +1014,15 @@ template<> class extents_t<1> {
 		return false;
 	}
 
-	BOOST_MULTI_HD constexpr auto position_(index idx) const -> difference_type { using boost::multi::detail::get; return idx - get<0>(this->base()).first(); }
-	BOOST_MULTI_HD constexpr auto at_position_(difference_type pos) const -> indices_type { using boost::multi::detail::get; return indices_type{get<0>(this->base()).first() + pos}; }
+	BOOST_MULTI_HD constexpr auto position_(index idx) const -> difference_type {  // NOLINT(readability-identifier-naming)
+		using boost::multi::detail::get;
+		return idx - get<0>(this->base()).first();
+	}
+
+	BOOST_MULTI_HD constexpr auto at_position_(difference_type pos) const -> indices_type {  // NOLINT(readability-identifier-naming)
+		using boost::multi::detail::get;
+		return indices_type{get<0>(this->base()).first() + pos};
+	}
 
 	friend auto intersection(extents_t const& self, extents_t const& other) {
 		return extents_t{
