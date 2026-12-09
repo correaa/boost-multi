@@ -410,8 +410,9 @@ class extents_t {
 		}
 		return false;
 	}
+
 	template<class... Indices>
-	constexpr auto prev_canonical(index& idx, Indices&... rest) const -> bool {  // NOLINT(google-runtime-references) idx is mutated
+	BOOST_MULTI_HD constexpr auto prev_canonical(index& idx, Indices&... rest) const -> bool {  // NOLINT(google-runtime-references) idx is mutated
 		if(extents_t<D - 1>{this->base().tail()}.prev_canonical(rest...)) {
 			--idx;
 		}
@@ -421,6 +422,26 @@ class extents_t {
 		}
 		return false;
 	}
+
+ private:
+	// position of an indices tuple relative to the first element, in canonical order (respects non-zero first indices)
+	template<class... Indices>
+	BOOST_MULTI_HD constexpr auto position_(index idx, Indices... rest) const -> difference_type {
+		auto const sub_xs = extents_t<D - 1>{this->base().tail()};
+		return ((idx - this->base().head().first()) * sub_xs.num_elements()) + sub_xs.position_(rest...);
+	}
+
+	// indices tuple at a canonical position, inverse of position_; position num_elements() gives the past-the-end tuple (last, first, first, ...)
+	BOOST_MULTI_HD constexpr auto at_position_(difference_type pos) const -> indices_type {
+		auto const sub_xs = extents_t<D - 1>{this->base().tail()};
+		auto const sub_n  = sub_xs.num_elements();
+		if(sub_n == 0) {
+			return multi::detail::ht_tuple(this->base().head().first(), sub_xs.at_position_(0));
+		}
+		return multi::detail::ht_tuple(this->base().head().first() + (pos / sub_n), sub_xs.at_position_(pos % sub_n));
+	}
+
+ public:
 
 	/// Range with the elements of an extents (Cartesian product of extent integer ranges)
 	class elements_t {
@@ -432,27 +453,21 @@ class extents_t {
 	 public:
 		using difference_type = extents_t::difference_type;
 
-		/// Random-access iterator in the leading dimension, resulting from `begin()/end()`
+		/// Random-access iterator over the elements (indices tuples) in canonical order, resulting from `begin()/end()`
 		class iterator {  // NOLINT(cppcoreguidelines-pro-type-member-init,hicpp-member-init) TODO(correaa) investigate
-			index_extension::iterator curr_;
+			extents_t    xs_;
+			indices_type ns_;
 
-			static_assert( std::is_default_constructible_v<index_extension::iterator> );
-
-			typename extents_t<D - 1>::elements_t::iterator rest_it_;
-			typename extents_t<D - 1>::elements_t::iterator rest_begin_;
-			typename extents_t<D - 1>::elements_t::iterator rest_end_;
-
-			BOOST_MULTI_HD constexpr iterator(
-				index_extension::iterator curr,
-				typename extents_t<D - 1>::elements_t::iterator rest_it,
-				typename extents_t<D - 1>::elements_t::iterator rest_begin,
-				typename extents_t<D - 1>::elements_t::iterator rest_end
-			)
-			: curr_{curr}, rest_it_{rest_it}, rest_begin_{rest_begin}, rest_end_{rest_end} {}
+			BOOST_MULTI_HD constexpr iterator(extents_t const& exts, indices_type const& idxs) : xs_{exts}, ns_{idxs} {}
 
 			friend class elements_t;
 
-		 public:		
+			BOOST_MULTI_HD constexpr auto position_() const -> difference_type {
+				using std::apply;
+				return apply([&exts = xs_](auto... idxs) -> difference_type { return exts.position_(idxs...); }, ns_);
+			}
+
+		 public:
 			using difference_type   = elements_t::difference_type;
 			using value_type        = indices_type;
 			using pointer           = void;
@@ -461,131 +476,48 @@ class extents_t {
 
 			iterator() = default;
 
-		 private:
-			template<class CUT>
-			class mk_tup {
-				CUT cu_;
+			BOOST_MULTI_HD constexpr auto operator*() const -> reference { return ns_; }
 
-			 public:
-				constexpr explicit mk_tup(CUT current) : cu_{current} {}
-				template<class... Ts>
-				constexpr auto operator()(Ts... idxs) const { return detail::mk_tuple(cu_, idxs...); }
-			};
-
-		 public:
-			BOOST_MULTI_HD constexpr auto operator*() const {
-				// printf("op* %ld ...\n", *curr_);
+			BOOST_MULTI_HD constexpr auto operator++() -> iterator& {
 				using std::apply;
-				return apply(mk_tup<decltype(*curr_)>{*curr_}, *rest_it_);
-				// return apply([cu = *curr_] BOOST_MULTI_HD (auto... es) {return detail::mk_tuple(cu, es...);}, *rest_it_); 
-			}
-
-			BOOST_MULTI_HD constexpr auto operator+=(difference_type n) -> iterator& {
-				auto len = rest_end_ - rest_begin_;
-				auto off = rest_it_ - rest_begin_;
-				auto const tot = off + n;
-
-				auto quo = tot / len;
-				auto res = tot % len;
-
-				if(res < 0) {
-					res += len;
-					--quo;
-				}
-
-				curr_ += quo;
-				rest_it_ = rest_begin_ + res;
-
-				// if(n >= 0) {
-				// 	curr_ += (rest_it_ - rest_begin_ + n) / (rest_end_ - rest_begin_);
-				// 	rest_it_ = rest_begin_ + ((rest_it_ - rest_begin_ + n) % (rest_end_ - rest_begin_));
-				// } else {
-				// 	curr_ -= (rest_end_ - rest_it_ - n) / (rest_end_ - rest_begin_);
-				// 	rest_it_ = rest_end_ - ((rest_end_ - rest_it_ - n) % (rest_end_ - rest_begin_));
-				// 	if(rest_it_ == rest_end_) {
-				// 		rest_it_ = rest_begin_;
-				// 		++curr_;
-				// 	}
-				// }
-				return *this;
-			}
-
-			BOOST_MULTI_HD constexpr auto operator-=(difference_type n) -> iterator& {
-				if(n > 0) {  // TODO(correaa) I don't know how to overcome this mutation:  // mull-ignore: cxx_gt_to_ge
-					curr_ -= (rest_end_ - rest_it_ + n) / (rest_end_ - rest_begin_);
-					rest_it_ = rest_end_ - ((rest_end_ - rest_it_ + n) % (rest_end_ - rest_begin_));
-					if(rest_it_ == rest_end_) {
-						rest_it_ = rest_begin_;
-						++curr_;
-					}
-				} else if(n < 0) {  // TODO(correaa) I don't know how to overcome this mutation:  // mull-ignore: cxx_lt_to_le
-					curr_ += (rest_it_ - rest_begin_ - n) / (rest_end_ - rest_begin_);
-					rest_it_ = rest_begin_ + ((rest_it_ - rest_begin_ - n) % (rest_end_ - rest_begin_));
-				}
-				return *this;
-			}
-
-			friend BOOST_MULTI_HD constexpr auto operator-(iterator const& self, iterator const& other) -> difference_type {
-				return ((self.curr_ - other.curr_) * (self.rest_end_ - self.rest_begin_)) + (self.rest_it_ - self.rest_begin_) - (other.rest_it_ - other.rest_begin_);
-			}
-
-			BOOST_MULTI_HD constexpr auto operator-(difference_type n) const {
-				return iterator{*this} -= n;
-			}
-
-			BOOST_MULTI_HD constexpr auto operator+(difference_type n) const {
-				return iterator{*this} += n;
-			}
-			friend BOOST_MULTI_HD constexpr auto operator+(difference_type n, iterator const& self) -> iterator { return self + n; }  // `n + it` form, required by std::random_access_iterator
-
-			BOOST_MULTI_HD constexpr auto operator++() -> auto& {
-				++rest_it_;
-				if( rest_it_ == rest_end_ ) {
-					rest_it_ = rest_begin_;
-					++curr_;
-				}
+				// odometer: the trailing indices wrap around, the leading index is not wrapped so that it can reach the end
+				apply([sub_xs = extents_t<D - 1>{xs_.base().tail()}](index& idx, auto&... rest) -> void { if(sub_xs.next_canonical(rest...)) { ++idx; } }, ns_);
 				return *this;
 			}
 			BOOST_MULTI_HD constexpr auto operator++(int) -> iterator { iterator ret{*this}; ++(*this); return ret; }  // NOLINT(cert-dcl21-cpp) required by std::weakly_incrementable
 
-			BOOST_MULTI_HD constexpr auto operator--() -> auto& {
-				if( rest_it_ == rest_begin_ ) {
-					rest_it_ = rest_end_;
-					--curr_;
-				}
-				--rest_it_;
+			BOOST_MULTI_HD constexpr auto operator--() -> iterator& {
+				using std::apply;
+				apply([sub_xs = extents_t<D - 1>{xs_.base().tail()}](index& idx, auto&... rest) -> void { if(sub_xs.prev_canonical(rest...)) { --idx; } }, ns_);
 				return *this;
 			}
 			BOOST_MULTI_HD constexpr auto operator--(int) -> iterator { iterator ret{*this}; --(*this); return ret; }  // NOLINT(cert-dcl21-cpp)
 
+			BOOST_MULTI_HD constexpr auto operator+=(difference_type n) -> iterator& {
+				ns_ = xs_.at_position_(position_() + n);
+				return *this;
+			}
+			BOOST_MULTI_HD constexpr auto operator-=(difference_type n) -> iterator& { return (*this) += -n; }
+
+			BOOST_MULTI_HD constexpr auto operator+(difference_type n) const { return iterator{*this} += n; }
+			BOOST_MULTI_HD constexpr auto operator-(difference_type n) const { return iterator{*this} -= n; }
+			friend BOOST_MULTI_HD constexpr auto operator+(difference_type n, iterator const& self) -> iterator { return self + n; }  // `n + it` form, required by std::random_access_iterator
+
+			friend BOOST_MULTI_HD constexpr auto operator-(iterator const& self, iterator const& other) -> difference_type { return self.position_() - other.position_(); }
+
 			BOOST_MULTI_HD constexpr auto operator[](difference_type n) const { return *((*this) + n); }
 
-			friend BOOST_MULTI_HD constexpr auto operator==(iterator const& self, iterator const& other) { return (self.curr_ == other.curr_) && (self.rest_it_ == other.rest_it_); }
-			friend BOOST_MULTI_HD constexpr auto operator!=(iterator const& self, iterator const& other) { return (self.curr_ != other.curr_) || (self.rest_it_ != other.rest_it_); }
+			friend BOOST_MULTI_HD constexpr auto operator==(iterator const& self, iterator const& other) { return self.ns_ == other.ns_; }
+			friend BOOST_MULTI_HD constexpr auto operator!=(iterator const& self, iterator const& other) { return !(self.ns_ == other.ns_); }
 
-			friend BOOST_MULTI_HD constexpr auto operator< (iterator const& self, iterator const& other) { return (self.curr_ <  other.curr_) || ((self.curr_ == other.curr_) && (self.rest_it_ < other.rest_it_)); }
-			friend BOOST_MULTI_HD constexpr auto operator<=(iterator const& self, iterator const& other) { return (self < other) || (self == other); }
+			friend BOOST_MULTI_HD constexpr auto operator< (iterator const& self, iterator const& other) { return self.position_() < other.position_(); }
+			friend BOOST_MULTI_HD constexpr auto operator<=(iterator const& self, iterator const& other) { return !(other < self); }
 			friend BOOST_MULTI_HD constexpr auto operator> (iterator const& self, iterator const& other) { return  other <  self; }  // for std::totally_ordered
 			friend BOOST_MULTI_HD constexpr auto operator>=(iterator const& self, iterator const& other) { return !(self  <  other); }
 		};
 
-		BOOST_MULTI_HD constexpr auto begin() const {
-			return iterator{
-				xs_.base().head().begin(),
-				extents_t<D - 1>{xs_.base().tail()}.elements().begin(),
-				extents_t<D - 1>{xs_.base().tail()}.elements().begin(),
-				extents_t<D - 1>{xs_.base().tail()}.elements().end(),
-			};
-		}
-
-		BOOST_MULTI_HD constexpr auto end() const {
-			return iterator{
-				xs_.base().head().end(),
-				extents_t<D - 1>{xs_.base().tail()}.elements().begin(),
-				extents_t<D - 1>{xs_.base().tail()}.elements().begin(),
-				extents_t<D - 1>{xs_.base().tail()}.elements().end(),
-			};
-		}
+		BOOST_MULTI_HD constexpr auto begin() const { return iterator{xs_, xs_.at_position_(0)}; }
+		BOOST_MULTI_HD constexpr auto end()   const { return iterator{xs_, xs_.at_position_(xs_.num_elements())}; }
 
 		BOOST_MULTI_HD constexpr auto operator[](index idx) const { return begin()[idx]; }
 
@@ -777,6 +709,8 @@ template<> class extents_t<0> {
 
 	static BOOST_MULTI_HD constexpr auto next_canonical() /*const*/ -> bool { return true; }
 	static BOOST_MULTI_HD constexpr auto prev_canonical() /*const*/ -> bool { return true; }
+	static BOOST_MULTI_HD constexpr auto position_() /*const*/ -> multi::index { return 0; }
+	static BOOST_MULTI_HD constexpr auto at_position_(multi::index /*pos*/) /*const*/ -> indices_type { return {}; }
 
 	friend constexpr auto intersection(extents_t const& /*x1*/, extents_t const& /*x2*/) -> extents_t { return {}; }
 
@@ -1050,7 +984,7 @@ template<> class extents_t<1> {
 		}
 		return false;
 	}
-	constexpr auto prev_canonical(index& idx) const -> bool {  // NOLINT(google-runtime-references) idx is mutated
+	BOOST_MULTI_HD constexpr auto prev_canonical(index& idx) const -> bool {  // NOLINT(google-runtime-references) idx is mutated
 		using boost::multi::detail::get;
 		if(idx == get<0>(this->base()).first()) {
 			// idx = 42;  // TODO(correaa) implement and test
@@ -1060,6 +994,9 @@ template<> class extents_t<1> {
 		--idx;
 		return false;
 	}
+
+	BOOST_MULTI_HD constexpr auto position_(index idx) const -> difference_type { using boost::multi::detail::get; return idx - get<0>(this->base()).first(); }
+	BOOST_MULTI_HD constexpr auto at_position_(difference_type pos) const -> indices_type { using boost::multi::detail::get; return indices_type{get<0>(this->base()).first() + pos}; }
 
 	friend auto intersection(extents_t const& self, extents_t const& other) {
 		return extents_t{
