@@ -480,10 +480,10 @@ class extents_t {
 	// 	return detail::next_canonical(*this, idx, rest...);
 	// }
 
-	template<class... Indices>
-	[[deprecated]] BOOST_MULTI_HD constexpr auto prev_canonical(index& idx, Indices&... rest) const -> bool {  // NOLINT(google-runtime-references) idx is mutated
-		return detail::prev_canonical(*this, idx, rest...);
-	}
+	// template<class... Indices>
+	// [[deprecated]] BOOST_MULTI_HD constexpr auto prev_canonical(index& idx, Indices&... rest) const -> bool {  // NOLINT(google-runtime-references) idx is mutated
+	// 	return detail::prev_canonical(*this, idx, rest...);
+	// }
 
  private:
 	// position of an indices tuple relative to the first element, in canonical order (respects non-zero first indices)

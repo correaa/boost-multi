@@ -827,27 +827,6 @@ nvhpc-26.5:
     - OMPI_ALLOW_RUN_AS_ROOT=1 OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1 OMPI_MCA_pml=ob1 OMPI_MCA_btl=self,sm OMPI_MCA_coll=^ucc,hcoll,cuda OMPI_MCA_osc=^ucx CUDA_VISIBLE_DEVICES= ctest --output-on-failure --timeout 300  # bypass all of HPC-X's UCX paths (pml, coll ucc/hcoll/cuda, osc) and hide GPUs, mpi.cpp.x hangs in them on multi-GPU runners (jgpu)
   needs: ["nvhpc"]
 
-cunvhpc:  # CUDA device compilation through nvhpc (nvhpc's nvcc driver + nvc++ as host/CXX), like the new pre-push CUDA 13 line. g++ as host fails because CUDA 13.1's crt/math_functions.h declares rsqrt/rsqrtf without noexcept while glibc 2.41+ declares them noexcept(true); only nvc++'s front-end tolerates it. Compile-only: the nvidia-gpu runner is Pascal sm_61 which CUDA 13 dropped, so device binaries can't be executed here.
-  stage: build
-  # image: nvcr.io/nvidia/nvhpc:23.11-devel-cuda12.3-ubuntu22.04  # nvcr.io/nvidia/nvhpc:23.11-devel-cuda12.3-ubuntu22.04
-  image: nvcr.io/nvidia/nvhpc:26.3-devel-cuda13.1-ubuntu24.04  # https://catalog.ngc.nvidia.com/orgs/nvidia/containers/nvhpc/tags
-  tags:
-    - non-shared
-    - large-disk-space
-    - x86_64
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "develop"'
-  script:
-    - apt-get install --no-install-recommends -y cmake ninja-build make libboost-serialization-dev libfftw3-dev pkg-config  # libblas-dev
-    - which nvcc
-    - which nvc++
-    - nvcc --version
-    - nvc++ --version
-    - mkdir build && cd build
-    - cmake .. -DCMAKE_BUILD_TYPE=Release -DENABLE_CUDA=1 -DCMAKE_CUDA_COMPILER=nvcc -DCMAKE_CUDA_HOST_COMPILER=nvc++ -DCMAKE_CXX_COMPILER=nvc++ -DCMAKE_CUDA_FLAGS="--extended-lambda --threads 2" -DCMAKE_CUDA_ARCHITECTURES=75
-    - cmake --build . || cmake --build . --parallel 1 --verbose
-  needs: ["cuda", "nvhpc"]
-
 cuda:
   stage: build
   allow_failure: false
@@ -917,6 +896,27 @@ cuda-11.6.1:
     - cmake --build . || cmake --build . --parallel 1 --verbose
     - ctest --output-on-failure
   needs: ["cuda"]
+
+cunvhpc:  # CUDA device compilation through nvhpc (nvhpc's nvcc driver + nvc++ as host/CXX), like the new pre-push CUDA 13 line. g++ as host fails because CUDA 13.1's crt/math_functions.h declares rsqrt/rsqrtf without noexcept while glibc 2.41+ declares them noexcept(true); only nvc++'s front-end tolerates it. Compile-only: the nvidia-gpu runner is Pascal sm_61 which CUDA 13 dropped, so device binaries can't be executed here.
+  stage: build
+  image: nvcr.io/nvidia/nvhpc:26.3-devel-cuda13.1-ubuntu24.04  # https://catalog.ngc.nvidia.com/orgs/nvidia/containers/nvhpc/tags
+  tags:
+    - non-shared
+    - large-disk-space
+    - x86_64
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop"'
+  script:
+    - apt-get install --no-install-recommends -y cmake ninja-build make libboost-serialization-dev libfftw3-dev pkg-config  # libblas-dev
+    - which nvcc
+    - which nvc++
+    - nvcc --version
+    - nvc++ --version
+    - mkdir build && cd build
+    - cmake .. -DCMAKE_BUILD_TYPE=Release -DENABLE_CUDA=1 -DCMAKE_CUDA_COMPILER=nvcc -DCMAKE_CUDA_HOST_COMPILER=nvc++ -DCMAKE_CXX_COMPILER=nvc++ -DCMAKE_CUDA_FLAGS="--extended-lambda --threads 2" -DCMAKE_CUDA_ARCHITECTURES=75
+    - cmake --build . || cmake --build . --parallel 1 --verbose
+    - ctest --output-on-failure
+  needs: ["cuda", "nvhpc"]
 
 culang++-16 cuda-11.4.3:
   stage: build
