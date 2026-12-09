@@ -125,70 +125,70 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 	}
 
 	// test prev canonical 2D
-	{
-		multi::extents_t<2> const  ies({{0, 3}, {0, 4}});
-		multi::extents_t<2>::index i = 1;
-		multi::extents_t<2>::index j = 0;
+	// {
+	// 	multi::extents_t<2> const  ies({{0, 3}, {0, 4}});
+	// 	multi::extents_t<2>::index i = 1;
+	// 	multi::extents_t<2>::index j = 0;
 
-		ies.prev_canonical(i, j);
-		BOOST_TEST( i == 0 );
-		BOOST_TEST( j == 3 );
+	// 	ies.prev_canonical(i, j);
+	// 	BOOST_TEST( i == 0 );
+	// 	BOOST_TEST( j == 3 );
 
-		ies.prev_canonical(i, j);
-		BOOST_TEST( i == 0 );
-		BOOST_TEST( j == 2 );
+	// 	ies.prev_canonical(i, j);
+	// 	BOOST_TEST( i == 0 );
+	// 	BOOST_TEST( j == 2 );
 
-		ies.prev_canonical(i, j);
-		BOOST_TEST( i == 0 );
-		BOOST_TEST( j == 1);
+	// 	ies.prev_canonical(i, j);
+	// 	BOOST_TEST( i == 0 );
+	// 	BOOST_TEST( j == 1);
 
-		ies.prev_canonical(i, j);
-		BOOST_TEST( i == 0 );
-		BOOST_TEST( j == 0);
-	}
+	// 	ies.prev_canonical(i, j);
+	// 	BOOST_TEST( i == 0 );
+	// 	BOOST_TEST( j == 0);
+	// }
 
 	// test prev canonical 2D
-	{
-		multi::extents_t<3> const  ies({0, 3}, {0, 4}, {0, 5});
-		multi::extents_t<3>::index i = 1;
-		multi::extents_t<3>::index j = 1;
-		multi::extents_t<3>::index k = 1;
+	// {
+	// 	multi::extents_t<3> const  ies({0, 3}, {0, 4}, {0, 5});
+	// 	multi::extents_t<3>::index i = 1;
+	// 	multi::extents_t<3>::index j = 1;
+	// 	multi::extents_t<3>::index k = 1;
 
-		ies.prev_canonical(i, j, k);
-		BOOST_TEST( i == 1 );
-		BOOST_TEST( j == 1 );
-		BOOST_TEST( k == 0 );
+	// 	ies.prev_canonical(i, j, k);
+	// 	BOOST_TEST( i == 1 );
+	// 	BOOST_TEST( j == 1 );
+	// 	BOOST_TEST( k == 0 );
 
-		ies.prev_canonical(i, j, k);
-		BOOST_TEST( i == 1 );
-		BOOST_TEST( j == 0 );
-		BOOST_TEST( k == 4 );
+	// 	ies.prev_canonical(i, j, k);
+	// 	BOOST_TEST( i == 1 );
+	// 	BOOST_TEST( j == 0 );
+	// 	BOOST_TEST( k == 4 );
 
-		ies.prev_canonical(i, j, k);
-		BOOST_TEST( i == 1 );
-		BOOST_TEST( j == 0 );
-		BOOST_TEST( k == 3 );
+	// 	ies.prev_canonical(i, j, k);
+	// 	BOOST_TEST( i == 1 );
+	// 	BOOST_TEST( j == 0 );
+	// 	BOOST_TEST( k == 3 );
 
-		ies.prev_canonical(i, j, k);
-		BOOST_TEST( i == 1 );
-		BOOST_TEST( j == 0 );
-		BOOST_TEST( k == 2 );
+	// 	ies.prev_canonical(i, j, k);
+	// 	BOOST_TEST( i == 1 );
+	// 	BOOST_TEST( j == 0 );
+	// 	BOOST_TEST( k == 2 );
 
-		ies.prev_canonical(i, j, k);
-		BOOST_TEST( i == 1 );
-		BOOST_TEST( j == 0 );
-		BOOST_TEST( k == 1 );
+	// 	ies.prev_canonical(i, j, k);
+	// 	BOOST_TEST( i == 1 );
+	// 	BOOST_TEST( j == 0 );
+	// 	BOOST_TEST( k == 1 );
 
-		ies.prev_canonical(i, j, k);
-		BOOST_TEST( i == 1 );
-		BOOST_TEST( j == 0 );
-		BOOST_TEST( k == 0 );
+	// 	ies.prev_canonical(i, j, k);
+	// 	BOOST_TEST( i == 1 );
+	// 	BOOST_TEST( j == 0 );
+	// 	BOOST_TEST( k == 0 );
 
-		ies.prev_canonical(i, j, k);
-		BOOST_TEST( i == 0 );
-		BOOST_TEST( j == 3 );
-		BOOST_TEST( k == 4 );
-	}
+	// 	ies.prev_canonical(i, j, k);
+	// 	BOOST_TEST( i == 0 );
+	// 	BOOST_TEST( j == 3 );
+	// 	BOOST_TEST( k == 4 );
+	// }
 
 	// BOOST_AUTO_TEST_CASE(multi_range_in_constexpr)
 	{

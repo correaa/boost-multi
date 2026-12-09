@@ -8,16 +8,15 @@
 
 #include "boost/multi/detail/config/NODISCARD.hpp"
 #include "boost/multi/detail/config/NO_UNIQUE_ADDRESS.hpp"
-
 #include "boost/multi/detail/index_range.hpp"    // IWYU pragma: export  // for index_extension, extension_t, tuple, intersection, range, operator!=, operator==
 #include "boost/multi/detail/operators.hpp"      // IWYU pragma: export  // for equality_comparable
 #include "boost/multi/detail/serialization.hpp"  // IWYU pragma: export  // for archive_traits
 #include "boost/multi/detail/tuple_zip.hpp"      // IWYU pragma: export  // for get, tuple, tuple_prepend, tail, tuple_prepend_t, ht_tuple
 #include "boost/multi/detail/types.hpp"          // IWYU pragma: export  // for dimensionality_type, index, size_type, difference_type, size_t
 
-#include <algorithm>         // for max
-#include <array>             // for array
-#include <cassert>           // for assert
+#include <algorithm>  // for max
+#include <array>      // for array
+#include <cassert>    // for assert
 
 #ifdef __HIP_PLATFORM_AMD__
 #include <hip/hip_runtime.h>  // it seems that AMD, HIP, ROCM 6.4, clang 21 needs this to have a working assert in host device functions
@@ -34,7 +33,7 @@
 
 #if (__cplusplus >= 202002L || (defined(_MSVC_LANG) && _MSVC_LANG >= 202002L)) && __has_include(<ranges>)
 #if !defined(__clang_major__) || !(__clang_major__ == 16)
-#include <ranges>    // IWYU pragma: keep
+#include <ranges>  // IWYU pragma: keep
 #endif
 #endif
 
@@ -69,15 +68,56 @@ using sizes_t = typename extents_t<D>::sizes_type;
 /// @tparam T Element type
 /// @tparam D Dimensionality (non-negative)
 /// @tparam Alloc Allocator type
-template<typename T, dimensionality_type D, class Alloc = std::allocator<T> > struct array;  // TODO(correaa) why the declaration is in this header
+template<typename T, dimensionality_type D, class Alloc = std::allocator<T>>
+struct array;  // TODO(correaa) why the declaration is in this header
 
 /// A multidimensional array (fix to a managed memory buffer)
 /// @tparam T Element type
 /// @tparam D Dimensionality (non-negative)
 /// @tparam Alloc Allocator type
-template<typename T, dimensionality_type D, class Alloc = std::allocator<T> > struct dynamic_array;  // TODO(correaa) why the declaration is in this header
+template<typename T, dimensionality_type D, class Alloc = std::allocator<T>>
+struct dynamic_array;  // TODO(correaa) why the declaration is in this header
 
-template<dimensionality_type D> class extents_t;
+template<dimensionality_type D>
+class extents_t;
+
+namespace detail {
+
+template<class... Indices>
+BOOST_MULTI_HD constexpr auto next_canonical(extents_t<0> const& /*self*/, Indices&... /*rest*/) -> bool {  // NOLINT(google-runtime-references) idx is mutated
+	return true;
+}
+
+template<dimensionality_type D, class... Indices>
+BOOST_MULTI_HD constexpr auto next_canonical(extents_t<D> const& self, index& idx, Indices&... rest) -> bool {  // NOLINT(google-runtime-references) idx is mutated
+	if(detail::next_canonical(self.sub(), rest...)) {
+		++idx;
+	}
+	if(idx == self.extent().last()) {
+		idx = self.extent().first();
+		return true;
+	}
+	return false;
+}
+
+template<class... Indices>
+BOOST_MULTI_HD constexpr auto prev_canonical(extents_t<0> const& /*self*/, Indices&... /*rest*/) -> bool {  // NOLINT(google-runtime-references) idx is mutated
+	return true;
+}
+
+template<dimensionality_type D, class... Indices>
+BOOST_MULTI_HD constexpr auto prev_canonical(extents_t<D> const& self, index& idx, Indices&... rest) -> bool {  // NOLINT(google-runtime-references) idx is mutated
+	if(detail::prev_canonical(self.sub(), rest...)) {
+		--idx;
+	}
+	if(idx < self.extent().first()) {
+		idx = self.extent().back();
+		return true;
+	}
+	return false;
+}
+
+}  // end namespace detail
 
 /// A structured cartesian product of extensions, it can be decomposed as a tuple-like into its cartesian factors. Used to determine the extents of array.
 template<dimensionality_type D>
@@ -91,10 +131,11 @@ class extents_t {
 	template<::boost::multi::dimensionality_type DD>
 	using projection_type = std::tuple_element_t<static_cast<std::size_t>(DD), base_>;
 
-	template<dimensionality_type> friend class extents_t;
+	template<dimensionality_type>
+	friend class extents_t;
 
 	static constexpr dimensionality_type dimensionality = D;
-	constexpr static dimensionality_type rank_v = D;
+	constexpr static dimensionality_type rank_v         = D;
 
 	/// Signed integer type to represent difference between indices (usually std::ptrdiff_t)
 	using difference_type = index_extension::difference_type;
@@ -158,43 +199,35 @@ class extents_t {
 	BOOST_MULTI_HD constexpr extents_t(detail::tuple<Ts...> const& exts)  // NOLINT(google-explicit-constructor,hicpp-explicit-conversions,cppcoreguidelines-explicit-constructor,misc-explicit-constructor)
 	: extents_t(exts, std::make_index_sequence<std::size_t{D}>()) {}
 
-	template<class... Ts, std::enable_if_t<sizeof...(Ts) == static_cast<std::size_t>(D), int> = 0, class = decltype(base_{std::declval<::std::tuple<Ts...> >()})>  // NOLINT(modernize-use-constraints) TODO(correaa)
+	template<class... Ts, std::enable_if_t<sizeof...(Ts) == static_cast<std::size_t>(D), int> = 0, class = decltype(base_{std::declval<::std::tuple<Ts...>>()})>  // NOLINT(modernize-use-constraints) TODO(correaa)
 	// cppcheck-suppress noExplicitConstructor ; allow terse syntax // NOLINTNEXTLINE(runtime/explicit)
 	BOOST_MULTI_HD constexpr extents_t(::std::tuple<Ts...> exts)  // NOLINT(google-explicit-constructor,hicpp-explicit-conversions,cppcoreguidelines-explicit-constructor,misc-explicit-constructor)
 	: impl_{std::move(exts)} {}
 
 	template<
 		class... Exts,
-		std::enable_if_t<  // NOLINT(modernize-use-constraints) TODO(correaa)
-			(sizeof...(Exts) >= 2) && (sizeof...(Exts) == static_cast<std::size_t>(D))
-			&& std::conjunction_v<std::is_convertible<Exts, index_extension>...>  // NOLINT(modernize-type-traits) not a fold-expr: MSVC 19.21 (VS2019 16.1) miscompiles `(... && ...)` here with C2059
-			&& !std::conjunction_v<std::is_integral<Exts>...>,  // NOLINT(modernize-type-traits) for C++20
-			int> = 0
-	>
+		std::enable_if_t<                                                                                                                                    // NOLINT(modernize-use-constraints) TODO(correaa)
+			(sizeof...(Exts) >= 2) && (sizeof...(Exts) == static_cast<std::size_t>(D)) && std::conjunction_v<std::is_convertible<Exts, index_extension>...>  // NOLINT(modernize-type-traits) not a fold-expr: MSVC 19.21 (VS2019 16.1) miscompiles `(... && ...)` here with C2059
+				&& !std::conjunction_v<std::is_integral<Exts>...>,                                                                                           // NOLINT(modernize-type-traits) for C++20
+			int> = 0>
 	BOOST_MULTI_HD constexpr extents_t(Exts... exts)  // NOLINT(google-explicit-constructor,hicpp-explicit-conversions,cppcoreguidelines-explicit-constructor,misc-explicit-constructor) allow terse syntax
 	: impl_{index_extension(exts)...} {}
 
 	template<
 		class... Exts,
-		std::enable_if_t<  // NOLINT(modernize-use-constraints) TODO(correaa)
-			(sizeof...(Exts) >= 2) && (sizeof...(Exts) == static_cast<std::size_t>(D))
-			&& std::conjunction_v<std::is_convertible<Exts, index_extension>...>  // NOLINT(modernize-type-traits) not a fold-expr: MSVC 19.21 (VS2019 16.1) miscompiles `(... && ...)` here with C2059
-			&& std::conjunction_v<std::is_integral<Exts>...>
-			&& std::conjunction_v<std::is_unsigned<Exts>...>,
-			int> = 0
-	>
+		std::enable_if_t<                                                                                                                                    // NOLINT(modernize-use-constraints) TODO(correaa)
+			(sizeof...(Exts) >= 2) && (sizeof...(Exts) == static_cast<std::size_t>(D)) && std::conjunction_v<std::is_convertible<Exts, index_extension>...>  // NOLINT(modernize-type-traits) not a fold-expr: MSVC 19.21 (VS2019 16.1) miscompiles `(... && ...)` here with C2059
+				&& std::conjunction_v<std::is_integral<Exts>...> && std::conjunction_v<std::is_unsigned<Exts>...>,
+			int> = 0>
 	BOOST_MULTI_HD explicit constexpr extents_t(Exts... exts)  // NOLINT(google-explicit-constructor,hicpp-explicit-conversions,cppcoreguidelines-explicit-constructor,misc-explicit-constructor) allow terse syntax
 	: impl_{index_extension(static_cast<index_extension::size_type>(exts))...} {}
 
 	template<
 		class... Exts,
-		std::enable_if_t<  // NOLINT(modernize-use-constraints) TODO(correaa)
-			(sizeof...(Exts) >= 2) && (sizeof...(Exts) == static_cast<std::size_t>(D))
-			&& std::conjunction_v<std::is_convertible<Exts, index_extension>...>  // NOLINT(modernize-type-traits) not a fold-expr: MSVC 19.21 (VS2019 16.1) miscompiles `(... && ...)` here with C2059
-			&& std::conjunction_v<std::is_integral<Exts>...>
-			&& std::conjunction_v<std::is_signed<Exts>...>,  // NOLINT(modernize-type-traits) for C++20
-			int> = 0	
-	>
+		std::enable_if_t<                                                                                                                                    // NOLINT(modernize-use-constraints) TODO(correaa)
+			(sizeof...(Exts) >= 2) && (sizeof...(Exts) == static_cast<std::size_t>(D)) && std::conjunction_v<std::is_convertible<Exts, index_extension>...>  // NOLINT(modernize-type-traits) not a fold-expr: MSVC 19.21 (VS2019 16.1) miscompiles `(... && ...)` here with C2059
+				&& std::conjunction_v<std::is_integral<Exts>...> && std::conjunction_v<std::is_signed<Exts>...>,                                             // NOLINT(modernize-type-traits) for C++20
+			int> = 0>
 	BOOST_MULTI_HD constexpr extents_t(Exts... exts)  // NOLINT(google-explicit-constructor,hicpp-explicit-conversions,cppcoreguidelines-explicit-constructor,misc-explicit-constructor) allow terse syntax
 	: impl_{index_extension(exts)...} {}
 
@@ -252,7 +285,8 @@ class extents_t {
 
 	template<dimensionality_type, typename>
 	friend struct ::boost::multi::detail::layout_t;
-	public:
+
+ public:
 	[[deprecated]]
 	friend constexpr auto operator*(index_extension const& ext, extents_t const& self) -> extents_t<D + 1> {
 		// return extents_t<D + 1>(tuple(extension, self.base()));
@@ -280,18 +314,18 @@ class extents_t {
 		return extents_t<D - 1>{impl_.tail()};
 	}
 
-// private:
+	// private:
 	// [[nodiscard]]
 	[[deprecated("use .elements()[n]")]]
 	BOOST_MULTI_HD constexpr auto from_linear(nelems_type const& n) const -> indices_type {
 		auto const sub_num_elements = sub().num_elements();
-		#if !(defined(__NVCC__) || defined(__HIP_PLATFORM_NVIDIA__) || defined(__HIP_PLATFORM_AMD__) || defined(__HIPCC__))
+#if !(defined(__NVCC__) || defined(__HIP_PLATFORM_NVIDIA__) || defined(__HIP_PLATFORM_AMD__) || defined(__HIPCC__))
 		assert(sub_num_elements != 0);  // clang hip doesn't allow assert in host device functions
-		#endif
+#endif
 		return multi::detail::ht_tuple(n / sub_num_elements, sub().elements()[n % sub_num_elements]);
 	}
 
-// public:
+	// public:
 	// Convert linear index to multi-dimensional indices (idx / extents)
 	[[deprecated]] friend constexpr auto operator/(nelems_type idx, extents_t const& exts) { return exts.elements()[idx]; }
 
@@ -311,23 +345,24 @@ class extents_t {
 	class cursor_t {
 		Before bef_;
 		// missing start indices information
-		template<class, dimensionality_type> friend class cursor_t;
+		template<class, dimensionality_type>
+		friend class cursor_t;
 		friend extents_t;
 
 	 public:
 		cursor_t() = default;
 		explicit cursor_t(Before const& bef) : bef_{bef} {}
-		
+
 		static constexpr dimensionality_type dimensionality = DD;
 
 		constexpr auto operator[](difference_type n) const {
 			using std::apply;
 			if constexpr(DD != 1) {
-				return cursor_t<typename multi::detail::layout_t<std::tuple_size_v<Before> + 1>::indexes, DD - 1> (
-					apply([n] (auto... idxs) -> auto {return detail::mk_tuple(idxs..., n);}, bef_)
+				return cursor_t<typename multi::detail::layout_t<std::tuple_size_v<Before> + 1>::indexes, DD - 1>(
+					apply([n](auto... idxs) -> auto { return detail::mk_tuple(idxs..., n); }, bef_)
 				);
 			} else {
-				return apply([n] (auto... idxs) -> auto {return detail::mk_tuple(idxs..., n);}, bef_);
+				return apply([n](auto... idxs) -> auto { return detail::mk_tuple(idxs..., n); }, bef_);
 			}
 		}
 	};
@@ -341,37 +376,60 @@ class extents_t {
 
 	/// Random-access iterator in the leading dimension of the extents object, in general they dereference an extents of lower dimension, for D == 1 to an index value
 	class iterator {  // NOLINT(cppcoreguidelines-pro-type-member-init,hicpp-member-init) constructor does not initialize these fields: idx_
-		index idx_;
+		index            idx_;
 		extents_t<D - 1> rest_;
 		friend extents_t;
-	
+
 		constexpr iterator(index idx, extents_t<D - 1> rest) : idx_{idx}, rest_{rest} {}
 
 	 public:
 		iterator() = default;
 
-		using difference_type = index;
-		using value_type = decltype(ht_tuple(std::declval<index>(), std::declval<extents_t<D - 1>>().base()));
-		using pointer = void;
-		using reference = value_type;
+		using difference_type   = index;
+		using value_type        = decltype(ht_tuple(std::declval<index>(), std::declval<extents_t<D - 1>>().base()));
+		using pointer           = void;
+		using reference         = value_type;
 		using iterator_category = std::random_access_iterator_tag;
 
-		constexpr auto operator+=(difference_type n) -> iterator& { idx_ += n; return *this; }
-		constexpr auto operator-=(difference_type n) -> iterator& { idx_ -= n; return *this; }
+		constexpr auto operator+=(difference_type n) -> iterator& {
+			idx_ += n;
+			return *this;
+		}
+		constexpr auto operator-=(difference_type n) -> iterator& {
+			idx_ -= n;
+			return *this;
+		}
 
 		constexpr auto operator+(difference_type n) const { return iterator{idx_ + n, rest_}; }
 		constexpr auto operator-(difference_type n) const { return iterator{idx_ - n, rest_}; }
 
 		/// Substract operator for iterators
-		friend constexpr auto operator-(iterator const& self, iterator const& other) -> difference_type { assert( self.rest_ == other.rest_ ); return self.idx_ - other.idx_; }
+		friend constexpr auto operator-(iterator const& self, iterator const& other) -> difference_type {
+			assert(self.rest_ == other.rest_);
+			return self.idx_ - other.idx_;
+		}
 
 		friend constexpr auto operator+(difference_type n, iterator const& self) { return self + n; }
 
-		constexpr auto operator++() -> auto& { ++idx_; return *this; }
-		constexpr auto operator--() -> auto& { --idx_; return *this; }
+		constexpr auto operator++() -> auto& {
+			++idx_;
+			return *this;
+		}
+		constexpr auto operator--() -> auto& {
+			--idx_;
+			return *this;
+		}
 
-		constexpr auto operator++(int) -> iterator { iterator ret{*this}; ++idx_; return ret; }
-		constexpr auto operator--(int) -> iterator { iterator ret{*this}; --idx_; return ret; }
+		constexpr auto operator++(int) -> iterator {
+			iterator ret{*this};
+			++idx_;
+			return ret;
+		}
+		constexpr auto operator--(int) -> iterator {
+			iterator ret{*this};
+			--idx_;
+			return ret;
+		}
 
 		constexpr auto operator*() const {
 			// multi::detail::what(rest_);
@@ -380,48 +438,72 @@ class extents_t {
 
 		BOOST_MULTI_HD constexpr auto operator[](difference_type const& n) const -> reference { return *((*this) + n); }
 
-		friend constexpr auto operator==(iterator const& self, iterator const& other) { assert( self.rest_ == other.rest_ ); return self.idx_ == other.idx_; }
-		friend constexpr auto operator!=(iterator const& self, iterator const& other) { assert( self.rest_ == other.rest_ ); return self.idx_ != other.idx_; }
+		friend constexpr auto operator==(iterator const& self, iterator const& other) {
+			assert(self.rest_ == other.rest_);
+			return self.idx_ == other.idx_;
+		}
+		friend constexpr auto operator!=(iterator const& self, iterator const& other) {
+			assert(self.rest_ == other.rest_);
+			return self.idx_ != other.idx_;
+		}
 
-		friend constexpr auto operator<(iterator const& self, iterator const& other) { assert( self.rest_ == other.rest_ ); return self.idx_ < other.idx_; }
-		friend constexpr auto operator>(iterator const& self, iterator const& other) { assert( self.rest_ == other.rest_ ); return self.idx_ > other.idx_; }
+		friend constexpr auto operator<(iterator const& self, iterator const& other) {
+			assert(self.rest_ == other.rest_);
+			return self.idx_ < other.idx_;
+		}
+		friend constexpr auto operator>(iterator const& self, iterator const& other) {
+			assert(self.rest_ == other.rest_);
+			return self.idx_ > other.idx_;
+		}
 
-		friend constexpr auto operator<=(iterator const& self, iterator const& other) { assert( self.rest_ == other.rest_ ); return self.idx_ <= other.idx_; }
-		friend constexpr auto operator>=(iterator const& self, iterator const& other) { assert( self.rest_ == other.rest_ ); return self.idx_ >= other.idx_; }
+		friend constexpr auto operator<=(iterator const& self, iterator const& other) {
+			assert(self.rest_ == other.rest_);
+			return self.idx_ <= other.idx_;
+		}
+		friend constexpr auto operator>=(iterator const& self, iterator const& other) {
+			assert(self.rest_ == other.rest_);
+			return self.idx_ >= other.idx_;
+		}
 	};
 
 	/// returns an iterator to the beginning of the structured Cartesian product (in the leading dimension)
 	constexpr auto begin() const { return iterator{this->base().head().first(), this->base().tail()}; }
 	/// returns an iterator to the end of the structured Cartesian product (in the leading dimension)
-	constexpr auto end()   const { return iterator{this->base().head().last() , this->base().tail()}; }
+	constexpr auto end() const { return iterator{this->base().head().last(), this->base().tail()}; }
 
 	BOOST_MULTI_HD constexpr auto operator[](index idx) const {
 		return impl_[idx];
 	}
 
+	// template<class... Indices>
+	// [[deprecated]] BOOST_MULTI_HD constexpr auto next_canonical(index& idx, Indices&... rest) const -> bool {  // NOLINT(google-runtime-references) idx is mutated
+	// 	return detail::next_canonical(*this, idx, rest...);
+	// }
+
 	template<class... Indices>
-	BOOST_MULTI_HD constexpr auto next_canonical(index& idx, Indices&... rest) const -> bool {  // NOLINT(google-runtime-references) idx is mutated
-		if(extents_t<D - 1>{this->base().tail()}.next_canonical(rest...)) {
-			++idx;
-		}
-		if(idx == this->base().head().last()) {
-			idx = this->base().head().first();
-			return true;
-		}
-		return false;
-	}
-	template<class... Indices>
-	constexpr auto prev_canonical(index& idx, Indices&... rest) const -> bool {  // NOLINT(google-runtime-references) idx is mutated
-		if(extents_t<D - 1>{this->base().tail()}.prev_canonical(rest...)) {
-			--idx;
-		}
-		if(idx < static_cast<index>(this->base().head().first())) {
-			idx = static_cast<index>(this->base().head().back());
-			return true;
-		}
-		return false;
+	[[deprecated]] BOOST_MULTI_HD constexpr auto prev_canonical(index& idx, Indices&... rest) const -> bool {  // NOLINT(google-runtime-references) idx is mutated
+		return detail::prev_canonical(*this, idx, rest...);
 	}
 
+ private:
+	// position of an indices tuple relative to the first element, in canonical order (respects non-zero first indices)
+	template<class... Indices>
+	BOOST_MULTI_HD constexpr auto position_(index idx, Indices... rest) const -> difference_type {
+		auto const sub_xs = extents_t<D - 1>{this->base().tail()};
+		return ((idx - this->base().head().first()) * sub_xs.num_elements()) + sub_xs.position_(rest...);
+	}
+
+	// indices tuple at a canonical position, inverse of position_; position num_elements() gives the past-the-end tuple (last, first, first, ...)
+	BOOST_MULTI_HD constexpr auto at_position_(difference_type pos) const -> indices_type {
+		auto const sub_xs = extents_t<D - 1>{this->base().tail()};
+		auto const sub_n  = sub_xs.num_elements();
+		if(sub_n == 0) {
+			return multi::detail::ht_tuple(this->base().head().first(), sub_xs.at_position_(0));
+		}
+		return multi::detail::ht_tuple(this->base().head().first() + (pos / sub_n), sub_xs.at_position_(pos % sub_n));
+	}
+
+ public:
 	/// Range with the elements of an extents (Cartesian product of extent integer ranges)
 	class elements_t {
 		extents_t xs_;
@@ -432,27 +514,21 @@ class extents_t {
 	 public:
 		using difference_type = extents_t::difference_type;
 
-		/// Random-access iterator in the leading dimension, resulting from `begin()/end()`
+		/// Random-access iterator over the elements (indices tuples) in canonical order, resulting from `begin()/end()`
 		class iterator {  // NOLINT(cppcoreguidelines-pro-type-member-init,hicpp-member-init) TODO(correaa) investigate
-			index_extension::iterator curr_;
+			extents_t    xs_;
+			indices_type ns_;
 
-			static_assert( std::is_default_constructible_v<index_extension::iterator> );
-
-			typename extents_t<D - 1>::elements_t::iterator rest_it_;
-			typename extents_t<D - 1>::elements_t::iterator rest_begin_;
-			typename extents_t<D - 1>::elements_t::iterator rest_end_;
-
-			BOOST_MULTI_HD constexpr iterator(
-				index_extension::iterator curr,
-				typename extents_t<D - 1>::elements_t::iterator rest_it,
-				typename extents_t<D - 1>::elements_t::iterator rest_begin,
-				typename extents_t<D - 1>::elements_t::iterator rest_end
-			)
-			: curr_{curr}, rest_it_{rest_it}, rest_begin_{rest_begin}, rest_end_{rest_end} {}
+			BOOST_MULTI_HD constexpr iterator(extents_t const& exts, indices_type const& idxs) : xs_{exts}, ns_{idxs} {}
 
 			friend class elements_t;
 
-		 public:		
+			BOOST_MULTI_HD constexpr auto position_() const -> difference_type {
+				using std::apply;
+				return apply([&exts = xs_](auto... idxs) -> difference_type { return exts.position_(idxs...); }, ns_);
+			}
+
+		 public:
 			using difference_type   = elements_t::difference_type;
 			using value_type        = indices_type;
 			using pointer           = void;
@@ -461,135 +537,60 @@ class extents_t {
 
 			iterator() = default;
 
-		 private:
-			template<class CUT>
-			class mk_tup {
-				CUT cu_;
+			BOOST_MULTI_HD constexpr auto operator*() const -> reference { return ns_; }
 
-			 public:
-				constexpr explicit mk_tup(CUT current) : cu_{current} {}
-				template<class... Ts>
-				constexpr auto operator()(Ts... idxs) const { return detail::mk_tuple(cu_, idxs...); }
-			};
-
-		 public:
-			BOOST_MULTI_HD constexpr auto operator*() const {
-				// printf("op* %ld ...\n", *curr_);
+			BOOST_MULTI_HD constexpr auto operator++() -> iterator& {
 				using std::apply;
-				return apply(mk_tup<decltype(*curr_)>{*curr_}, *rest_it_);
-				// return apply([cu = *curr_] BOOST_MULTI_HD (auto... es) {return detail::mk_tuple(cu, es...);}, *rest_it_); 
+				// odometer: the trailing indices wrap around, the leading index is not wrapped so that it can reach the end
+				apply([sub_xs = extents_t<D - 1>{xs_.base().tail()}](index& idx, auto&... rest) -> void { if(detail::next_canonical(sub_xs, rest...)) { ++idx; } }, ns_);
+				return *this;
 			}
+			BOOST_MULTI_HD constexpr auto operator++(int) -> iterator {
+				iterator ret{*this};
+				++(*this);
+				return ret;
+			}  // NOLINT(cert-dcl21-cpp) required by std::weakly_incrementable
+
+			BOOST_MULTI_HD constexpr auto operator--() -> iterator& {
+				using std::apply;
+				apply([sub_xs = extents_t<D - 1>{xs_.base().tail()}](index& idx, auto&... rest) -> void { if(sub_xs.prev_canonical(rest...)) { --idx; } }, ns_);
+				return *this;
+			}
+			BOOST_MULTI_HD constexpr auto operator--(int) -> iterator {
+				iterator ret{*this};
+				--(*this);
+				return ret;
+			}  // NOLINT(cert-dcl21-cpp)
 
 			BOOST_MULTI_HD constexpr auto operator+=(difference_type n) -> iterator& {
-				auto len = rest_end_ - rest_begin_;
-				auto off = rest_it_ - rest_begin_;
-				auto const tot = off + n;
-
-				auto quo = tot / len;
-				auto res = tot % len;
-
-				if(res < 0) {
-					res += len;
-					--quo;
-				}
-
-				curr_ += quo;
-				rest_it_ = rest_begin_ + res;
-
-				// if(n >= 0) {
-				// 	curr_ += (rest_it_ - rest_begin_ + n) / (rest_end_ - rest_begin_);
-				// 	rest_it_ = rest_begin_ + ((rest_it_ - rest_begin_ + n) % (rest_end_ - rest_begin_));
-				// } else {
-				// 	curr_ -= (rest_end_ - rest_it_ - n) / (rest_end_ - rest_begin_);
-				// 	rest_it_ = rest_end_ - ((rest_end_ - rest_it_ - n) % (rest_end_ - rest_begin_));
-				// 	if(rest_it_ == rest_end_) {
-				// 		rest_it_ = rest_begin_;
-				// 		++curr_;
-				// 	}
-				// }
+				ns_ = xs_.at_position_(position_() + n);
 				return *this;
 			}
+			BOOST_MULTI_HD constexpr auto operator-=(difference_type n) -> iterator& { return (*this) += -n; }
 
-			BOOST_MULTI_HD constexpr auto operator-=(difference_type n) -> iterator& {
-				if(n > 0) {  // TODO(correaa) I don't know how to overcome this mutation:  // mull-ignore: cxx_gt_to_ge
-					curr_ -= (rest_end_ - rest_it_ + n) / (rest_end_ - rest_begin_);
-					rest_it_ = rest_end_ - ((rest_end_ - rest_it_ + n) % (rest_end_ - rest_begin_));
-					if(rest_it_ == rest_end_) {
-						rest_it_ = rest_begin_;
-						++curr_;
-					}
-				} else if(n < 0) {  // TODO(correaa) I don't know how to overcome this mutation:  // mull-ignore: cxx_lt_to_le
-					curr_ += (rest_it_ - rest_begin_ - n) / (rest_end_ - rest_begin_);
-					rest_it_ = rest_begin_ + ((rest_it_ - rest_begin_ - n) % (rest_end_ - rest_begin_));
-				}
-				return *this;
-			}
-
-			friend BOOST_MULTI_HD constexpr auto operator-(iterator const& self, iterator const& other) -> difference_type {
-				return ((self.curr_ - other.curr_) * (self.rest_end_ - self.rest_begin_)) + (self.rest_it_ - self.rest_begin_) - (other.rest_it_ - other.rest_begin_);
-			}
-
-			BOOST_MULTI_HD constexpr auto operator-(difference_type n) const {
-				return iterator{*this} -= n;
-			}
-
-			BOOST_MULTI_HD constexpr auto operator+(difference_type n) const {
-				return iterator{*this} += n;
-			}
+			BOOST_MULTI_HD constexpr auto        operator+(difference_type n) const { return iterator{*this} += n; }
+			BOOST_MULTI_HD constexpr auto        operator-(difference_type n) const { return iterator{*this} -= n; }
 			friend BOOST_MULTI_HD constexpr auto operator+(difference_type n, iterator const& self) -> iterator { return self + n; }  // `n + it` form, required by std::random_access_iterator
 
-			BOOST_MULTI_HD constexpr auto operator++() -> auto& {
-				++rest_it_;
-				if( rest_it_ == rest_end_ ) {
-					rest_it_ = rest_begin_;
-					++curr_;
-				}
-				return *this;
-			}
-			BOOST_MULTI_HD constexpr auto operator++(int) -> iterator { iterator ret{*this}; ++(*this); return ret; }  // NOLINT(cert-dcl21-cpp) required by std::weakly_incrementable
-
-			BOOST_MULTI_HD constexpr auto operator--() -> auto& {
-				if( rest_it_ == rest_begin_ ) {
-					rest_it_ = rest_end_;
-					--curr_;
-				}
-				--rest_it_;
-				return *this;
-			}
-			BOOST_MULTI_HD constexpr auto operator--(int) -> iterator { iterator ret{*this}; --(*this); return ret; }  // NOLINT(cert-dcl21-cpp)
+			friend BOOST_MULTI_HD constexpr auto operator-(iterator const& self, iterator const& other) -> difference_type { return self.position_() - other.position_(); }
 
 			BOOST_MULTI_HD constexpr auto operator[](difference_type n) const { return *((*this) + n); }
 
-			friend BOOST_MULTI_HD constexpr auto operator==(iterator const& self, iterator const& other) { return (self.curr_ == other.curr_) && (self.rest_it_ == other.rest_it_); }
-			friend BOOST_MULTI_HD constexpr auto operator!=(iterator const& self, iterator const& other) { return (self.curr_ != other.curr_) || (self.rest_it_ != other.rest_it_); }
+			friend BOOST_MULTI_HD constexpr auto operator==(iterator const& self, iterator const& other) { return self.ns_ == other.ns_; }
+			friend BOOST_MULTI_HD constexpr auto operator!=(iterator const& self, iterator const& other) { return !(self.ns_ == other.ns_); }
 
-			friend BOOST_MULTI_HD constexpr auto operator< (iterator const& self, iterator const& other) { return (self.curr_ <  other.curr_) || ((self.curr_ == other.curr_) && (self.rest_it_ < other.rest_it_)); }
-			friend BOOST_MULTI_HD constexpr auto operator<=(iterator const& self, iterator const& other) { return (self < other) || (self == other); }
-			friend BOOST_MULTI_HD constexpr auto operator> (iterator const& self, iterator const& other) { return  other <  self; }  // for std::totally_ordered
-			friend BOOST_MULTI_HD constexpr auto operator>=(iterator const& self, iterator const& other) { return !(self  <  other); }
+			friend BOOST_MULTI_HD constexpr auto operator<(iterator const& self, iterator const& other) { return self.position_() < other.position_(); }
+			friend BOOST_MULTI_HD constexpr auto operator<=(iterator const& self, iterator const& other) { return !(other < self); }
+			friend BOOST_MULTI_HD constexpr auto operator>(iterator const& self, iterator const& other) { return other < self; }  // for std::totally_ordered
+			friend BOOST_MULTI_HD constexpr auto operator>=(iterator const& self, iterator const& other) { return !(self < other); }
 		};
 
-		BOOST_MULTI_HD constexpr auto begin() const {
-			return iterator{
-				xs_.base().head().begin(),
-				extents_t<D - 1>{xs_.base().tail()}.elements().begin(),
-				extents_t<D - 1>{xs_.base().tail()}.elements().begin(),
-				extents_t<D - 1>{xs_.base().tail()}.elements().end(),
-			};
-		}
-
-		BOOST_MULTI_HD constexpr auto end() const {
-			return iterator{
-				xs_.base().head().end(),
-				extents_t<D - 1>{xs_.base().tail()}.elements().begin(),
-				extents_t<D - 1>{xs_.base().tail()}.elements().begin(),
-				extents_t<D - 1>{xs_.base().tail()}.elements().end(),
-			};
-		}
+		BOOST_MULTI_HD constexpr auto begin() const { return iterator{xs_, xs_.at_position_(0)}; }
+		BOOST_MULTI_HD constexpr auto end() const { return iterator{xs_, xs_.at_position_(xs_.num_elements())}; }
 
 		BOOST_MULTI_HD constexpr auto operator[](index idx) const { return begin()[idx]; }
 
-		BOOST_MULTI_HD constexpr auto  size() const noexcept { return xs_.num_elements(); }
+		BOOST_MULTI_HD constexpr auto size() const noexcept { return xs_.num_elements(); }
 		BOOST_MULTI_HD constexpr auto ssize() const noexcept { return this->size(); }
 		BOOST_MULTI_HD constexpr auto usize() const noexcept { return static_cast<std::size_t>(xs_.num_elements()); }
 	};
@@ -599,11 +600,16 @@ class extents_t {
 
 	/// yields an array interface object (restriction) with of the same dimensionality to which each element is applied a projection function (unary function) (i.e. each element is obtained by applying the function to the tuple of each coordinate)
 	template<class Func>
-	BOOST_MULTI_HD constexpr auto element_transformed(Func fun) const { return [fun](auto const&... idxs) -> decltype(auto) { return fun(detail::mk_tuple(idxs...)); } ^(*this); }
+	BOOST_MULTI_HD constexpr auto element_transformed(Func fun) const {
+		return [fun](auto const&... idxs) -> decltype(auto) { return fun(detail::mk_tuple(idxs...)); } ^ (*this);
+	}
 
-	[[deprecated("use extent")]] BOOST_MULTI_HD constexpr auto extension() const { using std::get; return get<0>(*this); }  // cppcheck-suppress functionStatic ; bug in cppcheck 2.19.0
+	[[deprecated("use extent")]] BOOST_MULTI_HD constexpr auto extension() const {
+		using std::get;
+		return get<0>(*this);
+	}  // cppcheck-suppress functionStatic ; bug in cppcheck 2.19.0
 	/// returns the extent of valid indices in the leading dimension.
-	[[nodiscard]] BOOST_MULTI_HD constexpr auto extent() const -> extent_type { return this->get_<0>(); }     // cppcheck-suppress functionStatic ; bug in cppcheck 2.19.0
+	[[nodiscard]] BOOST_MULTI_HD constexpr auto extent() const -> extent_type { return this->get_<0>(); }  // cppcheck-suppress functionStatic ; bug in cppcheck 2.19.0
 
 	BOOST_MULTI_HD constexpr auto size() const noexcept -> size_type { return extent().size(); }  // cppcheck-suppress functionStatic ; bug in cppcheck 2.19.0
 	BOOST_MULTI_HD constexpr auto sizes() const {
@@ -666,21 +672,21 @@ class extents_t {
 	}
 
 	/// extracts the Ith extension from multidimensional extents.
-	template<std::size_t Index>  // NOLINT(modernize-use-constraints) TODO(correaa)
+	template<std::size_t Index>                                                   // NOLINT(modernize-use-constraints) TODO(correaa)
 	friend constexpr auto get(extents_t const& self) -> multi::index_extension {  // by value (== tuple_element_t<Index, base_>), spelled without a library-trait alias so the signature has no built-in trait (g++-15 / nvcc)
 		static_assert(Index < D);
 		using boost::multi::detail::get;
 		return get<Index>(self.base());
 	}
 
-	template<std::size_t Index>  // NOLINT(modernize-use-constraints) TODO(correaa)
+	template<std::size_t Index>                                             // NOLINT(modernize-use-constraints) TODO(correaa)
 	friend constexpr auto get(extents_t& self) -> multi::index_extension {  // by value (== tuple_element_t<Index, base_>), spelled without a library-trait alias so the signature has no built-in trait (g++-15 / nvcc)
 		static_assert(Index < D);
 		using boost::multi::detail::get;
 		return get<Index>(self.base());
 	}
 
-	template<std::size_t Index>  // NOLINT(modernize-use-constraints) TODO(correaa)
+	template<std::size_t Index>                                              // NOLINT(modernize-use-constraints) TODO(correaa)
 	friend constexpr auto get(extents_t&& self) -> multi::index_extension {  // by value (== tuple_element_t<Index, base_>), spelled without a library-trait alias so the signature has no built-in trait (g++-15 / nvcc)
 		static_assert(Index < D);
 		using boost::multi::detail::get;
@@ -689,19 +695,19 @@ class extents_t {
 
  private:
 	template<std::size_t Index, std::enable_if_t<(Index < D), int> = 0>  // NOLINT(modernize-use-constraints) TODO(correaa)
-	constexpr auto get_() const& -> multi::index_extension {  // by value (== tuple_element_t<Index, base_>), spelled without a library-trait alias so the signature has no built-in trait (g++-15 / nvcc)
+	constexpr auto get_() const& -> multi::index_extension {             // by value (== tuple_element_t<Index, base_>), spelled without a library-trait alias so the signature has no built-in trait (g++-15 / nvcc)
 		using boost::multi::detail::get;
 		return get<Index>(this->base());
 	}
 
 	template<std::size_t Index, std::enable_if_t<(Index < D), int> = 0>  // NOLINT(modernize-use-constraints) TODO(correaa)
-	constexpr auto get_() & -> multi::index_extension {  // by value (== tuple_element_t<Index, base_>), spelled without a library-trait alias so the signature has no built-in trait (g++-15 / nvcc)
+	constexpr auto get_() & -> multi::index_extension {                  // by value (== tuple_element_t<Index, base_>), spelled without a library-trait alias so the signature has no built-in trait (g++-15 / nvcc)
 		using boost::multi::detail::get;
 		return get<Index>(this->base());
 	}
 
 	template<std::size_t Index, std::enable_if_t<(Index < D), int> = 0>  // NOLINT(modernize-use-constraints) TODO(correaa)
-	constexpr auto get_() && -> multi::index_extension {  // by value (== tuple_element_t<Index, base_>), spelled without a library-trait alias so the signature has no built-in trait (g++-15 / nvcc)
+	constexpr auto get_() && -> multi::index_extension {                 // by value (== tuple_element_t<Index, base_>), spelled without a library-trait alias so the signature has no built-in trait (g++-15 / nvcc)
 		using boost::multi::detail::get;
 		return get<Index>(std::move(this->base()));
 	}
@@ -720,7 +726,8 @@ class extents_t {
 	}
 };
 
-template<> class extents_t<0> {
+template<>
+class extents_t<0> {
 	tuple<> impl_;  // NOLINT(misc-non-private-member-variables-in-classes) make private
 	using base_ = tuple<>;
 
@@ -728,7 +735,8 @@ template<> class extents_t<0> {
 	template<::boost::multi::dimensionality_type DD>
 	using projection_type = std::tuple_element_t<static_cast<std::size_t>(DD), base_>;
 
-	template<dimensionality_type> friend class extents_t;
+	template<dimensionality_type>
+	friend class extents_t;
 
  private:
 	// base_ impl_;
@@ -736,15 +744,15 @@ template<> class extents_t<0> {
  public:
 	static constexpr dimensionality_type dimensionality = 0;  // TODO(correaa): consider deprecation
 
-	using rank = std::integral_constant<dimensionality_type, 0>;
+	using rank    = std::integral_constant<dimensionality_type, 0>;
 	using element = tuple<>;
 
 	using index = multi::index;
 
-	using nelems_type = index;
+	using nelems_type     = index;
 	using difference_type = index;
-	using size_type = index_extension::size_type;  // TODO(correaa) or void?
-	using indices_type = multi::detail::tuple<>;
+	using size_type       = index_extension::size_type;  // TODO(correaa) or void?
+	using indices_type    = multi::detail::tuple<>;
 
 	explicit BOOST_MULTI_HD constexpr extents_t(tuple<> const& tup)
 	: impl_{tup} {}
@@ -758,7 +766,8 @@ template<> class extents_t<0> {
 	// operator base_ &&() && { return std::move(impl_); }
 	// operator base_ &() & { return impl_; }
 
-	template<class Archive> static void serialize(Archive& /*ar*/, unsigned /*version*/) { /*noop*/ }
+	template<class Archive>
+	static void serialize(Archive& /*ar*/, unsigned /*version*/) { /*noop*/ }
 
 	static BOOST_MULTI_HD constexpr auto num_elements() /*const*/ -> multi::ssize_t { return 1; }
 
@@ -775,8 +784,10 @@ template<> class extents_t<0> {
 
 	constexpr auto operator[](index) const -> element = delete;
 
-	static BOOST_MULTI_HD constexpr auto next_canonical() /*const*/ -> bool { return true; }
-	static BOOST_MULTI_HD constexpr auto prev_canonical() /*const*/ -> bool { return true; }
+	// static BOOST_MULTI_HD constexpr auto next_canonical() /*const*/ -> bool { return true; }
+	// static BOOST_MULTI_HD constexpr auto prev_canonical() /*const*/ -> bool { return true; }
+	static BOOST_MULTI_HD constexpr auto position_() /*const*/ -> multi::index { return 0; }                          // NOLINT(readability-identifier-naming)
+	static BOOST_MULTI_HD constexpr auto at_position_(multi::index /*pos*/) /*const*/ -> indices_type { return {}; }  // NOLINT(readability-identifier-naming)
 
 	friend constexpr auto intersection(extents_t const& /*x1*/, extents_t const& /*x2*/) -> extents_t { return {}; }
 
@@ -797,7 +808,8 @@ template<> class extents_t<0> {
 	}
 };
 
-template<> class extents_t<1> {
+template<>
+class extents_t<1> {
 	tuple<multi::index_extension> impl_;  // NOLINT(misc-non-private-member-variables-in-classes) make private
 	using base_ = tuple<multi::index_extension>;
 
@@ -805,41 +817,44 @@ template<> class extents_t<1> {
 	template<::boost::multi::dimensionality_type DD>
 	using projection_type = std::tuple_element_t<static_cast<std::size_t>(DD), base_>;
 
-	template<dimensionality_type> friend class extents_t;
+	template<dimensionality_type>
+	friend class extents_t;
 
 	static constexpr auto dimensionality = 1;  // TODO(correaa): consider deprecation
 
 	constexpr static dimensionality_type rank_v = 1;
 
-	using size_type = multi::index_extension::size_type;
+	using size_type       = multi::index_extension::size_type;
 	using difference_type = multi::index_extension::difference_type;
-	using element = tuple<multi::index_extension::value_type>;
-	using index = multi::index;
-	using sizes_type = tuple<size_type>;
-	using indices_type = multi::detail::tuple<multi::index>;
+	using element         = tuple<multi::index_extension::value_type>;
+	using index           = multi::index;
+	using sizes_type      = tuple<size_type>;
+	using indices_type    = multi::detail::tuple<multi::index>;
 
-	[[deprecated("use .extent()")]] constexpr auto extension() const { using std::get; return get<0>(impl_); }
-	[[nodiscard]] constexpr auto extent() const { using std::get; return get<0>(impl_); }
+	[[deprecated("use .extent()")]] constexpr auto extension() const {
+		using std::get;
+		return get<0>(impl_);
+	}
+	[[nodiscard]] constexpr auto extent() const {
+		using std::get;
+		return get<0>(impl_);
+	}
 
 	constexpr auto sizes() const { return sizes_type{this->size()}; }  // using std::get; return get<0>(static_cast<base_ const&>(*this)); }
 
-	constexpr auto sub() const { return extents_t<0>{this->base().tail()}; }
-
-	// operator base_ const&() const& { return impl_; }
-	// operator base_ &&() && { return std::move(impl_); }
-	// operator base_ &() & { return impl_; }
+	BOOST_MULTI_HD constexpr auto sub() const { return extents_t<0>{this->base().tail()}; }
 
 	class cursor_t {
-		index idx_;
+		index        idx_;
 		extents_t<0> rest_;
 		friend extents_t;
 
 		constexpr cursor_t(index idx, extents_t<0> rest) : idx_{idx}, rest_{rest} {}
 
 	 public:
-		cursor_t() = default;
+		cursor_t()       = default;
 		using value_type = decltype(ht_tuple(std::declval<index>(), std::declval<extents_t<0>>().base()));
-		using reference = value_type;
+		using reference  = value_type;
 
 		BOOST_MULTI_HD constexpr auto operator[](difference_type n) const -> reference { return ht_tuple(idx_ + n, rest_.base()); }
 	};
@@ -849,19 +864,19 @@ template<> class extents_t<1> {
 	}
 
 	class iterator {  // : public weakly_incrementable<iterator> {
-		index idx_;
+		index        idx_;
 		extents_t<0> rest_;
 		friend extents_t;
-	
+
 		constexpr iterator(index idx, extents_t<0> rest) : idx_{idx}, rest_{rest} {}
 
 	 public:
 		iterator() = default;
 
-		using difference_type = index;
-		using value_type = decltype(ht_tuple(std::declval<index>(), std::declval<extents_t<0>>().base()));
-		using pointer = void;
-		using reference = value_type;
+		using difference_type   = index;
+		using value_type        = decltype(ht_tuple(std::declval<index>(), std::declval<extents_t<0>>().base()));
+		using pointer           = void;
+		using reference         = value_type;
 		using iterator_category = std::random_access_iterator_tag;
 
 		constexpr auto operator+(difference_type n) const { return iterator{idx_ + n, rest_}; }
@@ -870,34 +885,72 @@ template<> class extents_t<1> {
 		friend BOOST_MULTI_HD constexpr auto operator-(iterator const& self, iterator const& other) -> difference_type { return self.idx_ - other.idx_; }
 		friend BOOST_MULTI_HD constexpr auto operator+(difference_type n, iterator const& self) { return self + n; }
 
-		constexpr auto operator+=(difference_type n) -> iterator& { idx_ += n; return *this; }
-		constexpr auto operator-=(difference_type n) -> iterator& { idx_ -= n; return *this; }
+		constexpr auto operator+=(difference_type n) -> iterator& {
+			idx_ += n;
+			return *this;
+		}
+		constexpr auto operator-=(difference_type n) -> iterator& {
+			idx_ -= n;
+			return *this;
+		}
 
-		constexpr auto operator++() -> iterator& { ++idx_; return *this; }
-		constexpr auto operator--() -> iterator& { --idx_; return *this; }
+		constexpr auto operator++() -> iterator& {
+			++idx_;
+			return *this;
+		}
+		constexpr auto operator--() -> iterator& {
+			--idx_;
+			return *this;
+		}
 
-		constexpr auto operator++(int) -> iterator { iterator ret{*this}; operator++(); return ret; }  // NOLINT(cert-dcl21-cpp)
-		constexpr auto operator--(int) -> iterator { iterator ret{*this}; operator--(); return ret; }  // NOLINT(cert-dcl21-cpp)
+		constexpr auto operator++(int) -> iterator {
+			iterator ret{*this};
+			operator++();
+			return ret;
+		}  // NOLINT(cert-dcl21-cpp)
+		constexpr auto operator--(int) -> iterator {
+			iterator ret{*this};
+			operator--();
+			return ret;
+		}  // NOLINT(cert-dcl21-cpp)
 
 		constexpr auto operator*() const {
 			// multi::detail::what(rest_);
 			return ht_tuple(idx_, rest_.base());
-			}
+		}
 
 		BOOST_MULTI_HD constexpr auto operator[](difference_type n) const -> reference { return *(*this + n); }  // NOLINT(readability-redundant-parentheses) bug in clang-tidy trunk
 
-		friend constexpr auto operator==(iterator const& self, iterator const& other) { assert( self.rest_ == other.rest_ ); return self.idx_ == other.idx_; }
-		friend constexpr auto operator!=(iterator const& self, iterator const& other) { assert( self.rest_ == other.rest_ ); return self.idx_ != other.idx_; }
+		friend constexpr auto operator==(iterator const& self, iterator const& other) {
+			assert(self.rest_ == other.rest_);
+			return self.idx_ == other.idx_;
+		}
+		friend constexpr auto operator!=(iterator const& self, iterator const& other) {
+			assert(self.rest_ == other.rest_);
+			return self.idx_ != other.idx_;
+		}
 
-		friend constexpr auto operator<(iterator const& self, iterator const& other) { assert( self.rest_ == other.rest_ ); return self.idx_ < other.idx_; }
-		friend constexpr auto operator>(iterator const& self, iterator const& other) { assert( self.rest_ == other.rest_ ); return self.idx_ > other.idx_; }
+		friend constexpr auto operator<(iterator const& self, iterator const& other) {
+			assert(self.rest_ == other.rest_);
+			return self.idx_ < other.idx_;
+		}
+		friend constexpr auto operator>(iterator const& self, iterator const& other) {
+			assert(self.rest_ == other.rest_);
+			return self.idx_ > other.idx_;
+		}
 
-		friend constexpr auto operator<=(iterator const& self, iterator const& other) { assert( self.rest_ == other.rest_ ); return self.idx_ <= other.idx_; }
-		friend constexpr auto operator>=(iterator const& self, iterator const& other) { assert( self.rest_ == other.rest_ ); return self.idx_ >= other.idx_; }
+		friend constexpr auto operator<=(iterator const& self, iterator const& other) {
+			assert(self.rest_ == other.rest_);
+			return self.idx_ <= other.idx_;
+		}
+		friend constexpr auto operator>=(iterator const& self, iterator const& other) {
+			assert(self.rest_ == other.rest_);
+			return self.idx_ >= other.idx_;
+		}
 	};
 
 	constexpr auto begin() const { return iterator{this->base().head().first(), extents_t<0>{this->base().tail()}}; }
-	constexpr auto end()   const { return iterator{this->base().head().last() , extents_t<0>{this->base().tail()}}; }
+	constexpr auto end() const { return iterator{this->base().head().last(), extents_t<0>{this->base().tail()}}; }
 
 	class elements_t {
 		multi::index_range rng_;
@@ -912,10 +965,10 @@ template<> class extents_t<1> {
 			BOOST_MULTI_HD constexpr auto base_() -> multi::index_range::iterator& { return *this; }
 
 		 public:
-			using value_type = indices_type;  // std::tuple<multi::index_range::iterator::value_type>;
+			using value_type = indices_type;                      // std::tuple<multi::index_range::iterator::value_type>;
 			using multi::index_range::iterator::difference_type;  // using difference_type = multi::index_range::iterator::difference_type;
 			using reference = value_type;
-			using pointer = void;
+			using pointer   = void;
 
 			iterator() = default;
 
@@ -931,8 +984,16 @@ template<> class extents_t<1> {
 				return *this;
 			}
 
-			BOOST_MULTI_HD constexpr auto operator++(int) { iterator ret{*this}; ++(*this); return ret; }
-			BOOST_MULTI_HD constexpr auto operator--(int) { iterator ret{*this}; --(*this); return ret; }
+			BOOST_MULTI_HD constexpr auto operator++(int) {
+				iterator ret{*this};
+				++(*this);
+				return ret;
+			}
+			BOOST_MULTI_HD constexpr auto operator--(int) {
+				iterator ret{*this};
+				--(*this);
+				return ret;
+			}
 
 			BOOST_MULTI_HD constexpr auto operator+=(difference_type n) -> iterator& {
 				base_() += n;
@@ -944,8 +1005,14 @@ template<> class extents_t<1> {
 				return *this;
 			}
 
-			BOOST_MULTI_HD constexpr auto operator+(difference_type n) const -> iterator { iterator ret{*this}; return ret += n; }  // mull-ignore: cxx_init_const
-			BOOST_MULTI_HD constexpr auto operator-(difference_type n) const -> iterator { iterator ret{*this}; return ret -= n; }  // mull-ignore: cxx_init_const
+			BOOST_MULTI_HD constexpr auto operator+(difference_type n) const -> iterator {
+				iterator ret{*this};
+				return ret += n;
+			}  // mull-ignore: cxx_init_const
+			BOOST_MULTI_HD constexpr auto operator-(difference_type n) const -> iterator {
+				iterator ret{*this};
+				return ret -= n;
+			}  // mull-ignore: cxx_init_const
 
 			friend BOOST_MULTI_HD constexpr auto operator-(iterator const& self, iterator const& other) -> difference_type {
 				return self.base_() - other.base_();
@@ -957,13 +1024,13 @@ template<> class extents_t<1> {
 			BOOST_MULTI_HD constexpr auto operator<(iterator const& other) const { return base_() < other.base_(); }
 			BOOST_MULTI_HD constexpr auto operator<=(iterator const& other) const { return base_() <= other.base_(); }
 
-			BOOST_MULTI_HD auto operator[](difference_type n) const { return *(*this + n); }  // NOLINT(readability-redundant-parentheses) bug in clang-tidy trunk
+			BOOST_MULTI_HD constexpr auto operator[](difference_type n) const { return *(*this + n); }  // NOLINT(readability-redundant-parentheses) bug in clang-tidy trunk
 		};
 
 		BOOST_MULTI_HD constexpr auto begin() const noexcept -> iterator { return iterator{rng_.begin()}; }
 		BOOST_MULTI_HD constexpr auto end() const noexcept -> iterator { return iterator{rng_.end()}; }
 
-		using size_type = multi::index_extension::size_type;
+		using size_type       = multi::index_extension::size_type;
 		using difference_type = multi::index_extension::difference_type;
 		using value_type      = iterator::value_type;
 		using reference       = iterator::reference;
@@ -1004,9 +1071,7 @@ template<> class extents_t<1> {
 	BOOST_MULTI_HD constexpr extents_t(index_extension const& ext, extents_t<0> const& /*other*/)
 	: impl_{ext} {}
 
-	template<class OtherExtents,
-		decltype( multi::detail::implicit_cast<multi::index_extension>(OtherExtents{}.extent()) )* = nullptr
-	>
+	template<class OtherExtents, decltype(multi::detail::implicit_cast<multi::index_extension>(OtherExtents{}.extent()))* = nullptr>
 	// cppcheck-suppress noExplicitConstructor ;  // NOLINTNEXTLINE(runtime/explicit)
 	BOOST_MULTI_HD constexpr extents_t(OtherExtents const& other)  // NOLINT(google-explicit-constructor,hicpp-explicit-conversions,cppcoreguidelines-explicit-constructor,misc-explicit-constructor)
 	: impl_{other.extent()} {}
@@ -1050,7 +1115,7 @@ template<> class extents_t<1> {
 		}
 		return false;
 	}
-	constexpr auto prev_canonical(index& idx) const -> bool {  // NOLINT(google-runtime-references) idx is mutated
+	BOOST_MULTI_HD constexpr auto prev_canonical(index& idx) const -> bool {  // NOLINT(google-runtime-references) idx is mutated
 		using boost::multi::detail::get;
 		if(idx == get<0>(this->base()).first()) {
 			// idx = 42;  // TODO(correaa) implement and test
@@ -1059,6 +1124,16 @@ template<> class extents_t<1> {
 		}
 		--idx;
 		return false;
+	}
+
+	BOOST_MULTI_HD constexpr auto position_(index idx) const -> difference_type {  // NOLINT(readability-identifier-naming)
+		using boost::multi::detail::get;
+		return idx - get<0>(this->base()).first();
+	}
+
+	BOOST_MULTI_HD constexpr auto at_position_(difference_type pos) const -> indices_type {  // NOLINT(readability-identifier-naming)
+		using boost::multi::detail::get;
+		return indices_type{get<0>(this->base()).first() + pos};
 	}
 
 	friend auto intersection(extents_t const& self, extents_t const& other) {
@@ -1084,7 +1159,7 @@ template<> class extents_t<1> {
 		return get<Index>(this->base());
 	}
 
-	template<std::size_t Index, std::enable_if_t<(Index < 1), int> = 0>                       // NOLINT(modernize-use-constraints) TODO(correaa)
+	template<std::size_t Index, std::enable_if_t<(Index < 1), int> = 0>  // NOLINT(modernize-use-constraints) TODO(correaa)
 	// friend constexpr auto get(extents_t const& self) -> std::tuple_element_t<Index, base_> {  // by value, to match the other extents_t<D> specializations (structured bindings)
 	friend constexpr auto get(extents_t const& self) -> multi::index_extension {  // by value (== tuple_element_t<Index, base_>), spelled without a library-trait alias so the signature has no built-in trait (g++-15 / nvcc)
 		using boost::multi::detail::get;
@@ -1094,7 +1169,8 @@ template<> class extents_t<1> {
 
 // template<dimensionality_type D> using iextensions = extents_t<D>;
 
-template<dimensionality_type D> using extensions_t [[deprecated("use extents_t")]] = extents_t<D>;
+template<dimensionality_type D>
+using extensions_t [[deprecated("use extents_t")]] = extents_t<D>;
 
 extents_t(multi::ssize_t) -> extents_t<1>;
 /// deduces an extents dimension from the number of size arguments
@@ -1123,7 +1199,7 @@ struct std::tuple_size<boost::multi::extents_t<D>>  // NOLINT(cert-dcl58-cpp,bug
 
 template<>
 struct std::tuple_element<0, boost::multi::extents_t<0>> {  // NOLINT(cert-dcl58-cpp,bugprone-std-namespace-modification) to implement structured binding
-	using type = void;  // TODO(correaa) should be undefined!
+	using type = void;                                      // TODO(correaa) should be undefined!
 };
 
 template<std::size_t Index, boost::multi::dimensionality_type D>
@@ -1136,19 +1212,31 @@ namespace std {  // NOLINT(cert-dcl58-cpp,bugprone-std-namespace-modification)
 
 // clang wants tuple_size to be a class, not a struct with -Wmismatched-tags
 #if !defined(__GLIBCXX__) || (__GLIBCXX__ <= 20190406)
-template<> struct tuple_size<boost::multi::extents_t<0>> : std::integral_constant<boost::multi::dimensionality_type, 0> {};
-template<> struct tuple_size<boost::multi::extents_t<1>> : std::integral_constant<boost::multi::dimensionality_type, 1> {};
-template<> struct tuple_size<boost::multi::extents_t<2>> : std::integral_constant<boost::multi::dimensionality_type, 2> {};
-template<> struct tuple_size<boost::multi::extents_t<3>> : std::integral_constant<boost::multi::dimensionality_type, 3> {};
-template<> struct tuple_size<boost::multi::extents_t<4>> : std::integral_constant<boost::multi::dimensionality_type, 4> {};
-template<> struct tuple_size<boost::multi::extents_t<5>> : std::integral_constant<boost::multi::dimensionality_type, 5> {};
+template<>
+struct tuple_size<boost::multi::extents_t<0>> : std::integral_constant<boost::multi::dimensionality_type, 0> {};
+template<>
+struct tuple_size<boost::multi::extents_t<1>> : std::integral_constant<boost::multi::dimensionality_type, 1> {};
+template<>
+struct tuple_size<boost::multi::extents_t<2>> : std::integral_constant<boost::multi::dimensionality_type, 2> {};
+template<>
+struct tuple_size<boost::multi::extents_t<3>> : std::integral_constant<boost::multi::dimensionality_type, 3> {};
+template<>
+struct tuple_size<boost::multi::extents_t<4>> : std::integral_constant<boost::multi::dimensionality_type, 4> {};
+template<>
+struct tuple_size<boost::multi::extents_t<5>> : std::integral_constant<boost::multi::dimensionality_type, 5> {};
 #else
-template<> class tuple_size<boost::multi::extents_t<0>> : public std::integral_constant<boost::multi::dimensionality_type, 0> {};
-template<> class tuple_size<boost::multi::extents_t<1>> : public std::integral_constant<boost::multi::dimensionality_type, 1> {};
-template<> class tuple_size<boost::multi::extents_t<2>> : public std::integral_constant<boost::multi::dimensionality_type, 2> {};
-template<> class tuple_size<boost::multi::extents_t<3>> : public std::integral_constant<boost::multi::dimensionality_type, 3> {};
-template<> class tuple_size<boost::multi::extents_t<4>> : public std::integral_constant<boost::multi::dimensionality_type, 4> {};
-template<> class tuple_size<boost::multi::extents_t<5>> : public std::integral_constant<boost::multi::dimensionality_type, 5> {};
+template<>
+class tuple_size<boost::multi::extents_t<0>> : public std::integral_constant<boost::multi::dimensionality_type, 0> {};
+template<>
+class tuple_size<boost::multi::extents_t<1>> : public std::integral_constant<boost::multi::dimensionality_type, 1> {};
+template<>
+class tuple_size<boost::multi::extents_t<2>> : public std::integral_constant<boost::multi::dimensionality_type, 2> {};
+template<>
+class tuple_size<boost::multi::extents_t<3>> : public std::integral_constant<boost::multi::dimensionality_type, 3> {};
+template<>
+class tuple_size<boost::multi::extents_t<4>> : public std::integral_constant<boost::multi::dimensionality_type, 4> {};
+template<>
+class tuple_size<boost::multi::extents_t<5>> : public std::integral_constant<boost::multi::dimensionality_type, 5> {};
 #endif
 
 #ifdef __clang__

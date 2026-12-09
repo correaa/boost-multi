@@ -1057,13 +1057,12 @@ struct elements_iterator_t
 	/// Layout type of the iterator
 	using layout_type = LayoutType;
 
-	pointer                                base_;
-	layout_type                            l_;
-	difference_type                        n_ = 0;
-	extents_t<layout_type::dimensionality> xs_;
+	pointer         base_;
+	layout_type     l_;
+	difference_type n_ = 0;
 
-	using indices_type = typename extents_t<layout_type::dimensionality>::indices_type;
-	indices_type ns_   = {};
+	using indices_iterator = decltype(std::declval<extents_t<layout_type::dimensionality> const&>().elements().begin());
+	indices_iterator it_   = {};
 
 	template<typename, class>
 	friend struct elements_iterator_t;
@@ -1071,7 +1070,7 @@ struct elements_iterator_t
 	friend struct multi::detail::elements_range_t;
 
 	BOOST_MULTI_HD constexpr elements_iterator_t(pointer ptr, layout_type const& lyt, difference_type n)
-	: base_{std::move(ptr)}, l_{lyt}, n_{n}, xs_{l_.extents()}, ns_{lyt.is_empty() ? indices_type{} : xs_.elements()[n] /*from_linear(n)*/} {}
+	: base_{std::move(ptr)}, l_{lyt}, n_{n}, it_{l_.extents().elements().begin() + n} {}
 
  public:
 	elements_iterator_t() = default;  // cppcheck-suppress uninitMemberVar
@@ -1096,13 +1095,12 @@ struct elements_iterator_t
 	auto operator=(elements_iterator_t const&) -> elements_iterator_t& = default;
 
 	BOOST_MULTI_HD constexpr auto operator++() -> elements_iterator_t& {
-		apply([&exts = this->xs_](auto&... idxs) -> auto { return exts.next_canonical(idxs...); }, ns_);
-		// std::apply([&xs = this->xs_](auto&... idxs) { return xs.next_canonical(idxs...); }, ns_);
+		++it_;
 		++n_;
 		return *this;
 	}
 	BOOST_MULTI_HD constexpr auto operator--() -> elements_iterator_t& {
-		std::apply([&exts = this->xs_](auto&... idxs) -> auto { return exts.prev_canonical(idxs...); }, ns_);
+		--it_;
 		--n_;
 		return *this;
 	}
@@ -1122,15 +1120,13 @@ struct elements_iterator_t
 	}
 
 	BOOST_MULTI_HD constexpr auto operator+=(difference_type n) -> elements_iterator_t& {
-		auto const linear_n = apply(xs_, ns_);
-		ns_                 = xs_.elements()[linear_n + n];  // from_linear(linear_n + n);
+		it_ += n;
 		n_ += n;
 		return *this;
 	}
 
 	BOOST_MULTI_HD constexpr auto operator-=(difference_type n) -> elements_iterator_t& {
-		// auto const nn = std::apply(xs_, ns_);
-		// ns_ = xs_.from_linear(nn - n);
+		it_ -= n;
 		n_ -= n;
 		return *this;
 	}
@@ -1155,17 +1151,16 @@ struct elements_iterator_t
 #pragma clang diagnostic ignored "-Wunsafe-buffer-usage"  // TODO(correaa) use checked span
 #endif
 
-	BOOST_MULTI_HD constexpr auto current() const -> pointer { return base_ + std::apply(l_, ns_); }
+	BOOST_MULTI_HD constexpr auto current() const -> pointer { return base_ + std::apply(l_, *it_); }
 
 	/// Dereference operator, gets a reference to the element pointed by this iterator
 	BOOST_MULTI_HD constexpr auto operator*() const -> reference {  // cppcheck-suppress duplInheritedMember ; to overwrite
-		return base_[apply(l_, ns_)];                               // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+		return base_[apply(l_, *it_)];                              // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 	}
 
 	/// Subscript operator, refers to the `n`th element after or before this iterator position of positive or negative `n` respectively (same as `*(it + n)`)
 	BOOST_MULTI_HD constexpr auto operator[](difference_type const& n) const -> reference {
-		auto const linear_n = apply(xs_, ns_);
-		return base_[apply(l_, xs_.elements()[linear_n + n])];
+		return base_[apply(l_, it_[n])];
 	}
 
 #if defined(__clang__) && (__clang_major__ >= 16) && !defined(__INTEL_LLVM_COMPILER)
@@ -3581,8 +3576,8 @@ class const_subarray<T, 1, ElementPtr, Layout>  // NOLINT(misc-multiple-inherita
 	  ) {
 	}
 
-#if !(defined(__GNUC__) && !defined(__clang__) && (__GNUC__ < 9))  // gcc 8 bug
-	template<class TT, std::enable_if_t<std::is_same_v<ElementPtr, TT const*>, int> = 0>      // NOLINT(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays,modernize-use-constraints) for C++20
+#if !(defined(__GNUC__) && !defined(__clang__) && (__GNUC__ < 9))                                  // gcc 8 bug
+	template<class TT, std::enable_if_t<std::is_same_v<ElementPtr, TT const*>, int> = 0>           // NOLINT(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays,modernize-use-constraints) for C++20
 	explicit BOOST_MULTI_HD constexpr const_subarray(std::initializer_list<TT>&& il_1d) = delete;  // would dangle: reference to a temporary initializer list
 #endif
 
@@ -3629,7 +3624,6 @@ class const_subarray<T, 1, ElementPtr, Layout>  // NOLINT(misc-multiple-inherita
 	template<typename, ::boost::multi::dimensionality_type, typename, class> friend struct detail::array_types;
 
  public:
-
 	using rank        = std::integral_constant<dimensionality_type, rank_v>;
 	using layout_type = Layout;
 	using ref_        = const_subarray;
@@ -4399,14 +4393,7 @@ using array_cptr = array_ptr<T, D, typename std::pointer_traits<Ptr>::template r
 template<
 	typename T, dimensionality_type D, typename ElementPtr = T*,
 	class Layout =
-		multi::detail::layout_t<D, typename std::pointer_traits<ElementPtr>::difference_type>
-		// std::conditional_t<
-		// 	(D == 1),
-		// 	// contiguous_layout<>,  // 1, typename std::pointer_traits<ElementPtr>::difference_type>,
-		// 	multi::detail::layout_t<D, typename std::pointer_traits<ElementPtr>::difference_type>,
-		// 	multi::detail::layout_t<D, typename std::pointer_traits<ElementPtr>::difference_type>
-		// >
->
+		multi::detail::layout_t<D, typename std::pointer_traits<ElementPtr>::difference_type>>
 class array_ref : public subarray<T, D, ElementPtr, Layout> {
 	using subarray_layout = Layout;
 
