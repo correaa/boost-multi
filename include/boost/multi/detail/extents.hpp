@@ -110,8 +110,8 @@ class extents_t {
 	/// A type to hold the size of the Cartesian product in the leading dimension
 	using size_type = index_extension::size_type;
 
-	/// A type to hold the extent of the Cartesian product in the leading dimension
 #if !defined(__NVCC__) || !(__CUDACC_VER_MAJOR__ < 12)
+	/// A type to hold the extent of the Cartesian product in the leading dimension
 	using extent_type = index_extension;
 #else
 	// workaround for nvcc < 12: a plain alias makes cudafe++ respell index_extension as extents_t<N>::extent_type in the host code, so g++ instantiates an incomplete extents_t; an alias that depends on D avoids it
@@ -242,9 +242,9 @@ class extents_t {
 	BOOST_MULTI_HD constexpr extents_t(index_extension const& ext, typename detail::layout_t<D - 1>::extents_type const& other)
 	: extents_t(multi::detail::ht_tuple(ext, other.base())) {}
 
-	auto lead() const {
-		boost::multi::detail::get<0>(this->impl_);
-	}
+	// auto lead() const {
+	// 	boost::multi::detail::get<0>(this->impl_);
+	// }
 
  private:
 	BOOST_MULTI_HD constexpr auto base() const& -> base_ const& { return impl_; }  // NOLINT(readability-identifier-naming)
