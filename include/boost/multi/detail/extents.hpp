@@ -730,10 +730,10 @@ template<> class extents_t<0> {
 
 	constexpr auto operator[](index) const -> element = delete;
 
-	static BOOST_MULTI_HD constexpr auto next_canonical() /*const*/ -> bool { return true; }
-	static BOOST_MULTI_HD constexpr auto prev_canonical() /*const*/ -> bool { return true; }
-	static BOOST_MULTI_HD constexpr auto position_() /*const*/ -> multi::index { return 0; }
-	static BOOST_MULTI_HD constexpr auto at_position_(multi::index /*pos*/) /*const*/ -> indices_type { return {}; }
+	// static BOOST_MULTI_HD constexpr auto next_canonical() /*const*/ -> bool { return true; }
+	// static BOOST_MULTI_HD constexpr auto prev_canonical() /*const*/ -> bool { return true; }
+	static BOOST_MULTI_HD constexpr auto position_() /*const*/ -> multi::index { return 0; }                          // NOLINT(readability-identifier-naming)
+	static BOOST_MULTI_HD constexpr auto at_position_(multi::index /*pos*/) /*const*/ -> indices_type { return {}; }  // NOLINT(readability-identifier-naming)
 
 	friend constexpr auto intersection(extents_t const& /*x1*/, extents_t const& /*x2*/) -> extents_t { return {}; }
 
