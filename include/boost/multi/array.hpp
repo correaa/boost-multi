@@ -2016,7 +2016,8 @@ struct array : /*detail::*/ unique_array<T, D, Alloc> {  // NOLINT(cppcoreguidel
 #undef BOOST_MULTI_IL
 
 /// deduces an array of dimension 1 from a C-array
-template<class T> array(T[]) -> array<T, static_cast<dimensionality_type>(1U)>;  // NOSONAR(cpp:S5945) NOLINT(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays)
+template<class T>
+array(T[]) -> array<T, static_cast<dimensionality_type>(1U)>;  // NOSONAR(cpp:S5945) NOLINT(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays)
 
 //  vvv these are necessary to catch {n, m, ...} notation (or single integer notation)
 /// deduces an `array` of 0-D from a 0-D extents specification and a fill value `T`, enabling the braced `{}` extents notation.
@@ -2106,7 +2107,8 @@ struct [[deprecated("no PMR allocator")]] dynamic_array;  // your version of C++
 
 namespace boost::serialization {
 
-template<typename T> struct version;  // in case serialization was not included before
+template<typename T>
+struct version;  // in case serialization was not included before
 
 template<typename T, boost::multi::dimensionality_type D, class A>
 struct version<boost::multi::array<T, D, A>> {
