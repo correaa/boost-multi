@@ -904,6 +904,8 @@ cunvhpc:  # CUDA device compilation through nvhpc (nvhpc's nvcc driver + nvc++ a
     - non-shared
     - large-disk-space
     - x86_64
+    - nvidia-gpu
+    - arch75
   rules:
     - if: '$CI_COMMIT_BRANCH == "develop"'
   script:
