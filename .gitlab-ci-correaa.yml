@@ -1737,7 +1737,7 @@ mrdocs:
       - doc/modules/reference/pages
     expire_in: 1 week
   needs: ["clang++"]
-# see result of MrDocs here: https://correaa.gitlab.io/boost-multi/multi/reference/index.html
+# see result of MrDocs here: https://correaa.gitlab.io/boost-multi/multi/reference/boost/multi.html
 
 antora:
   image:

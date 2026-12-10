@@ -1,2 +1,5 @@
 reference/pages/*
 !reference/pages/index.adoc
+!reference/pages/boost/
+reference/pages/boost/*
+!reference/pages/boost/multi.adoc

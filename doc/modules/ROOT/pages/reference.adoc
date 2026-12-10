@@ -8,7 +8,7 @@ The library interface presents several closely related types (pass:[C++] classes
 The fundamental types represent multidimensional containers (called `array`), references that can refer to subsets of these containers (called `subarray`), and iterators.
 In addition, there are other classes for advanced uses, such as multidimensional views of existing buffers (called `array_ref`) and non-resizable owning containers (called `dynamic_array`).
 
-This section is a conceptual overview of the system of types; if you want to read the API interface as coded, please visit the xref:reference:index.adoc[API documentation page].
+This section is a conceptual overview of the system of types; if you want to read the API interface as coded, please visit the xref:reference:boost/multi.adoc[API documentation page].
 
 == Summary (Cheat Sheet)
 
