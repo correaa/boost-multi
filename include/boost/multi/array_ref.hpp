@@ -1459,7 +1459,10 @@ class const_subarray : BOOST_MULTI_ARRAY_TYPES_ACCESS detail::array_types<T, D, 
 	using detail::array_types<T, D, ElementPtr, Layout>::sizes;
 	using detail::array_types<T, D, ElementPtr, Layout>::extents;
 	using detail::array_types<T, D, ElementPtr, Layout>::extent;
+
+	/// returns the total number of elements in the array
 	using detail::array_types<T, D, ElementPtr, Layout>::num_elements;
+
 	using detail::array_types<T, D, ElementPtr, Layout>::dimensionality;
 	using detail::array_types<T, D, ElementPtr, Layout>::stride;
 	using detail::array_types<T, D, ElementPtr, Layout>::nelems;
