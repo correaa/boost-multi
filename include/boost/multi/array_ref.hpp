@@ -1539,7 +1539,8 @@ class const_subarray : BOOST_MULTI_ARRAY_TYPES_ACCESS detail::array_types<T, D, 
 	using detail::array_types<T, D, ElementPtr, Layout>::base_;
 	using detail::array_types<T, D, ElementPtr, Layout>::layout_mutable;
 
-	template<typename, ::boost::multi::dimensionality_type, typename, class> friend struct detail::array_types;
+	template<typename, ::boost::multi::dimensionality_type, typename, class>
+	friend struct detail::array_types;
 
 	// using types::types;
 	BOOST_MULTI_HD constexpr explicit const_subarray(std::nullptr_t nil) : types{nil} {}
