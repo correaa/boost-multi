@@ -766,5 +766,20 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape,readability-function-c
 		BOOST_TEST( intersection(xs1, xs2).num_elements() == 0 );
 	}
 
+	// random access on elements of non-zero-based extents (positions are relative to the first indices)
+	{
+		multi::extents_t<2> const x2d(multi::index_extension(1, 3), multi::index_extension(2, 5));  // indices {1, 2} x {2, 3, 4}
+
+		using std::get;
+		auto const it = x2d.elements().begin() + 4;
+		BOOST_TEST( get<0>(*it) == 2 );
+		BOOST_TEST( get<1>(*it) == 3 );
+
+		multi::extents_t<1> const x1d(multi::index_extension(10, 20));
+
+		auto const it1 = x1d.elements().begin() + 2;
+		BOOST_TEST( get<0>(*it1) == 12 );
+	}
+
 	return boost::report_errors();
 }

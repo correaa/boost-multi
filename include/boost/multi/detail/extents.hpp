@@ -1006,14 +1006,8 @@ class extents_t<1> {
 				return *this;
 			}
 
-			BOOST_MULTI_HD constexpr auto operator+(difference_type n) const -> iterator {
-				iterator ret{*this};
-				return ret += n;
-			}  // mull-ignore: cxx_init_const
-			BOOST_MULTI_HD constexpr auto operator-(difference_type n) const -> iterator {
-				iterator ret{*this};
-				return ret -= n;
-			}  // mull-ignore: cxx_init_const
+			BOOST_MULTI_HD constexpr auto operator+(difference_type n) const -> iterator { return iterator{*this} += n; }
+			BOOST_MULTI_HD constexpr auto operator-(difference_type n) const -> iterator { return iterator{*this} -= n; }
 
 			friend BOOST_MULTI_HD constexpr auto operator-(iterator const& self, iterator const& other) -> difference_type {
 				return self.base_() - other.base_();
