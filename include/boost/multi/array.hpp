@@ -68,9 +68,12 @@ struct array_allocator {
 	constexpr auto alloc() & -> auto& { return alloc_; }                       // NOLINT(readability-identifier-naming) TODO(correaa) rename
 	constexpr auto alloc() const& -> allocator_type const& { return alloc_; }  // NOLINT(readability-identifier-naming) TODO(correaa) rename
 
-	template<typename, dimensionality_type, class> friend struct ::boost::multi::dynamic_array;
-	template<typename, dimensionality_type, class> friend struct ::boost::multi::array;
-	template<typename, dimensionality_type, class> friend class ::boost::multi::unique_array;
+	template<typename, dimensionality_type, class>
+	friend struct ::boost::multi::dynamic_array;
+	template<typename, dimensionality_type, class>
+	friend struct ::boost::multi::array;
+	template<typename, dimensionality_type, class>
+	friend class ::boost::multi::unique_array;
 
 	[[nodiscard]] constexpr auto allocate(size_type_ n) -> pointer_ {  // NOLINT(readability-identifier-naming) TODO(correaa) rename
 		return n ? allocator_traits::allocate(alloc_, n) : pointer_{nullptr};
@@ -135,7 +138,7 @@ struct array_allocator {
 #endif
 
 template<class T, dimensionality_type D, class Alloc /*= std::allocator<T>*/>  // DummyAlloc mechanism allows using the convention array<T, an_allocator<>>, is an_allocator supports void template argument
-struct                                                                              // NOLINT(misc-multiple-inheritance) : used for composition
+struct                                                                         // NOLINT(misc-multiple-inheritance) : used for composition
 	dynamic_array
 : private detail::array_allocator<
 	  Alloc>
@@ -154,8 +157,10 @@ struct                                                                          
  private:
 	using array_alloc = detail::array_allocator<Alloc>;
 
-	template<class, dimensionality_type, class> friend struct array;
-	template<class, dimensionality_type, class> friend class unique_array;
+	template<class, dimensionality_type, class>
+	friend struct array;
+	template<class, dimensionality_type, class>
+	friend class unique_array;
 
  public:
 	/// Allocator type (returned by `get_allocator()`)
@@ -199,12 +204,14 @@ struct                                                                          
 	}
 
 	// NOLINTNEXTLINE(readability-identifier-naming) make private name
-	template<typename It> constexpr auto uninitialized_copy_elements(It first) {
+	template<typename It>
+	constexpr auto uninitialized_copy_elements(It first) {
 		return array_alloc::uninitialized_copy_n(first, this->num_elements(), this->data_elements());
 	}
 
 	// NOLINTNEXTLINE(readability-identifier-naming) make private name
-	template<class ExecutionPolicy, typename It> auto uninitialized_copy_elements(ExecutionPolicy&& policy, It first) {
+	template<class ExecutionPolicy, typename It>
+	auto uninitialized_copy_elements(ExecutionPolicy&& policy, It first) {
 		return array_alloc::uninitialized_copy_n(std::forward<ExecutionPolicy>(policy), first, this->num_elements(), this->data_elements());
 	}
 
@@ -253,7 +260,7 @@ struct                                                                          
 	constexpr dynamic_array(dynamic_array&& other) /*noexcept(false)*/  // NOLINT(cppcoreguidelines-noexcept-move-operations,hicpp-noexcept-move,performance-noexcept-move-constructor,bugprone-exception-escape)
 	: array_alloc{other.alloc()},
 	  ref_(
-		  array_alloc::allocate(static_cast<typename multi::allocator_traits<allocator_type>::size_type>(other.num_elements()), /*hint =*/ other.data_elements()),  // NOLINT(readability-redundant-typename) needed for C++17
+		  array_alloc::allocate(static_cast<typename multi::allocator_traits<allocator_type>::size_type>(other.num_elements()), /*hint =*/other.data_elements()),  // NOLINT(readability-redundant-typename) needed for C++17
 		  other.extents()
 	  ) {
 		static_assert(std::is_nothrow_move_constructible_v<typename dynamic_array::element>,
@@ -284,11 +291,12 @@ struct                                                                          
 	: array_alloc{alloc},
 	  ref_(
 		  array_alloc::allocate(static_cast<typename multi::allocator_traits<allocator_type>::size_type>(layout_type{
-				extents_t<D>(index_extension(adl_distance(first, last)), multi::extents(*first))
-				// index_extension(adl_distance(first, last)) * multi::extents(*first)
-			}.num_elements())),  // NOLINT(readability-redundant-typename) needed for C++17
-			extents_t<D>(index_extension(adl_distance(first, last)), multi::extents(*first))
-			// index_extension(adl_distance(first, last)) * multi::extents(*first)
+			  extents_t<D>(index_extension(adl_distance(first, last)), multi::extents(*first))
+			  // index_extension(adl_distance(first, last)) * multi::extents(*first)
+		  }
+																											 .num_elements())),  // NOLINT(readability-redundant-typename) needed for C++17
+		  extents_t<D>(index_extension(adl_distance(first, last)), multi::extents(*first))
+		  // index_extension(adl_distance(first, last)) * multi::extents(*first)
 	  ) {
 #if defined(__clang__) && defined(__CUDACC__)
 		// TODO(correaa) add workaround for non-default constructible type and use adl_alloc_uninitialized_default_construct_n
@@ -502,11 +510,11 @@ struct                                                                          
 #endif
 	}
 
-	template<class ValueType, class = decltype(std::declval<ValueType>().extents()), std::enable_if_t<std::is_convertible_v<ValueType, typename dynamic_array::value_type>, int> = 0>                                                            // NOLINT(modernize-use-constraints) TODO(correaa) for C++20
-	explicit dynamic_array(typename dynamic_array::index_extension const& ext, ValueType const& value, allocator_type const& alloc)                                                                                                        // fill constructor
+	template<class ValueType, class = decltype(std::declval<ValueType>().extents()), std::enable_if_t<std::is_convertible_v<ValueType, typename dynamic_array::value_type>, int> = 0>                                                // NOLINT(modernize-use-constraints) TODO(correaa) for C++20
+	explicit dynamic_array(typename dynamic_array::index_extension const& ext, ValueType const& value, allocator_type const& alloc)                                                                                                  // fill constructor
 	: array_alloc{alloc}, ref_(array_alloc::allocate(static_cast<typename multi::allocator_traits<allocator_type>::size_type>(typename dynamic_array::layout_type(ext * value.extents()).num_elements())), ext * value.extents()) {  // NOLINT(readability-redundant-typename)
-		static_assert(std::is_trivially_default_constructible_v<typename dynamic_array::element> || multi::force_element_trivial_default_construction<typename dynamic_array::element>);                                                         // TODO(correaa) not implemented for non-trivial types,
-		adl_fill_n(this->begin(), this->size(), value);                                                                                                                                                                                          // TODO(correaa) implement via .elements()? substitute with uninitialized version of fill, uninitialized_fill_n?
+		static_assert(std::is_trivially_default_constructible_v<typename dynamic_array::element> || multi::force_element_trivial_default_construction<typename dynamic_array::element>);                                             // TODO(correaa) not implemented for non-trivial types,
+		adl_fill_n(this->begin(), this->size(), value);                                                                                                                                                                              // TODO(correaa) implement via .elements()? substitute with uninitialized version of fill, uninitialized_fill_n?
 	}
 
 	template<class ValueType, class = decltype(std::declval<ValueType>().extents()), std::enable_if_t<std::is_convertible_v<ValueType, typename dynamic_array::value_type>, int> = 0>  // NOLINT(modernize-use-constraints) TODO(correaa) for C++20
@@ -722,7 +730,7 @@ struct                                                                          
 		  multi::allocator_traits<allocator_type>::select_on_container_copy_construction(other.alloc())
 	  ),
 	  ref_(
-		  array_alloc::allocate(static_cast<typename multi::allocator_traits<allocator_type>::size_type>(other.num_elements()), /*hint =*/ other.data_elements()),
+		  array_alloc::allocate(static_cast<typename multi::allocator_traits<allocator_type>::size_type>(other.num_elements()), /*hint =*/other.data_elements()),
 		  other.extents()
 	  ) {
 		assert(this->stride() != 0);
@@ -752,7 +760,8 @@ struct                                                                          
 			dynamic_array<T, D - 1, allocator_type>,
 			T>;
 
-	template<typename, dimensionality_type, class> friend struct dynamic_array;
+	template<typename, dimensionality_type, class>
+	friend struct dynamic_array;
 
  public:
 	// cppcheck-suppress noExplicitConstructor ; to allow assignment-like construction of nested arrays
@@ -778,9 +787,7 @@ struct                                                                          
 		class Tuple,
 		std::size_t                                                                                      = std::tuple_size<Tuple>::value,  // NOLINT(modernize-type-traits) TODO(correaa) remove or use tuple_size_v
 		std::enable_if_t<                                                                                                                  // NOLINT(modernize-use-constraints)
-			detail::all_elements_convertible_to<T, Tuple>::value && !multi::has_size<Tuple>::value, 
-			int> = 0
-	>
+			detail::all_elements_convertible_to<T, Tuple>::value && !multi::has_size<Tuple>::value, int> = 0>
 	explicit constexpr dynamic_array(Tuple const& tup)
 	: dynamic_array(std_apply_(make_from_tuple{}, tup)) {}
 
@@ -1183,7 +1190,7 @@ struct dynamic_array<T, 0, Alloc>  // NOLINT(misc-multiple-inheritance) : design
 	// 	fill(this->begin(), this->end(), value);
 	// }
 
-	template<class ValueType, typename = std::enable_if_t<std::is_same_v<ValueType, value_type>>>             // NOLINT(modernize-use-constraints) TODO(correaa) for C++20
+	template<class ValueType, typename = std::enable_if_t<std::is_same_v<ValueType, value_type>>>       // NOLINT(modernize-use-constraints) TODO(correaa) for C++20
 	explicit dynamic_array(typename dynamic_array::index_extension const& ext, ValueType const& value)  // 3
 	: dynamic_array(ext, value, allocator_type{}) {}
 
@@ -1197,13 +1204,13 @@ struct dynamic_array<T, 0, Alloc>  // NOLINT(misc-multiple-inheritance) : design
 	: dynamic_array(exts, allocator_type{}) {}
 
 	dynamic_array(dynamic_array const& other, allocator_type const& alloc)  // 5b
-	: array_alloc{alloc}, ref_(dynamic_array::allocate(other.num_elements(), /*hint =*/ other.data_elements()), other.extents()) {
+	: array_alloc{alloc}, ref_(dynamic_array::allocate(other.num_elements(), /*hint =*/other.data_elements()), other.extents()) {
 		assert(this->stride() != 0);
 		uninitialized_copy_(other.data_elements());
 	}
 
 	dynamic_array(dynamic_array const& other)  // 5b
-	: array_alloc{other.get_allocator()}, ref_{dynamic_array::allocate(other.num_elements(), /*hint =*/ other.data_elements()), {}} {
+	: array_alloc{other.get_allocator()}, ref_{dynamic_array::allocate(other.num_elements(), /*hint =*/other.data_elements()), {}} {
 		uninitialized_copy(other.data_elements());
 	}
 
@@ -1754,7 +1761,7 @@ struct array : /*detail::*/ unique_array<T, D, Alloc> {  // NOLINT(cppcoreguidel
 		} else if constexpr(std::is_trivially_copyable_v<T>) {
 			if constexpr(std::is_pointer_v<Ptr>) {
 				static constexpr auto DEAD = std::array<unsigned char, 4>{
-					{0xDE, 0xAD, 0xF5, 0x7F}, // quiet NaN f/d
+					{0xDE, 0xAD, 0xF5, 0x7F},  // quiet NaN f/d
 				};
 #ifdef __clang__
 #pragma clang diagnostic push
