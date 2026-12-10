@@ -229,6 +229,7 @@ class contiguous_layout {
 	BOOST_MULTI_HD constexpr auto extent() const { return extent_type{0, nelems_}; }
 	[[deprecated]] BOOST_MULTI_HD constexpr auto extension() const { return extent_type{0, nelems_}; }
 
+	/// returns the total number of elements in the array
 	BOOST_MULTI_HD constexpr auto num_elements() const { return nelems_; }
 
 	BOOST_MULTI_HD constexpr auto size() const { return nelems_; }

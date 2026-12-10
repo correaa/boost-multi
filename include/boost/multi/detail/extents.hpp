@@ -660,6 +660,7 @@ class extents_t {
 	}
 
  public:
+ 	/// returns the total number of elements in the array
 	BOOST_MULTI_HD constexpr auto num_elements() const -> multi::ssize_t {
 		return static_cast<multi::ssize_t>(num_elements_impl_(std::make_index_sequence<std::size_t{D}>()));
 	}
