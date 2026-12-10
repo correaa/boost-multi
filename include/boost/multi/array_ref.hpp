@@ -3331,7 +3331,8 @@ struct array_iterator<Element, 1, Ptr, IsConst, IsMove, Stride>  // NOLINT(cppco
 #pragma nv_exec_check_disable
 #endif
 	BOOST_MULTI_HD constexpr auto operator*() const noexcept -> reference {
-		return static_cast<reference>(*ptr_);  // NOLINT(readability-redundant-*)
+		// return static_cast<reference>(*ptr_);  // NOLINT(readability-redundant-*)
+		return static_cast<reference>(*pointer{ptr_});  // NOLINT(readability-redundant-*)
 	}
 
 	// BOOST_MULTI_HD constexpr auto segment() const -> segment_type {
