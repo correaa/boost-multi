@@ -43,5 +43,5 @@ warn-no-paramdoc: false
 
 verbose: true
 
-# addons-supplemental:
-#   - doc/mrdocs-addons
+addons-supplemental:  # local overrides of MrDocs templates (e.g. hide the Friends table)
+  - doc/mrdocs-addons
