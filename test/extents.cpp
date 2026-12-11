@@ -771,7 +771,8 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape,readability-function-c
 		multi::extents_t<2> const x2d(multi::index_extension(1, 3), multi::index_extension(2, 5));  // indices {1, 2} x {2, 3, 4}
 
 		using std::get;
-		auto const it = x2d.elements().begin() + 4;
+		auto it = x2d.elements().begin();
+		it += 4;  // not `auto const it = begin() + 4`, clang would evaluate it at compile time, out of reach for Mull
 		BOOST_TEST( get<0>(*it) == 2 );
 		BOOST_TEST( get<1>(*it) == 3 );
 

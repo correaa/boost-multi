@@ -337,6 +337,7 @@ class extents_t {
 		return (idx * sub_extensions.num_elements()) + sub_extensions.to_linear(rest...);
 	}
 
+	/// Subarray returning operator (takes multiple parameters, the number of parameters is equal or lower than the number of dimensions)
 	template<class... Indices>
 	BOOST_MULTI_HD constexpr auto operator()(index idx, Indices... rest) const { return to_linear(idx, rest...); }
 
@@ -471,19 +472,10 @@ class extents_t {
 	/// returns an iterator to the end of the structured Cartesian product (in the leading dimension)
 	constexpr auto end() const { return iterator{this->base().head().last(), this->base().tail()}; }
 
+	/// Subscript operators, takes one (or multiple in C++23) parameters, the number of parameters is equal or lower than the number of dimensions.
 	BOOST_MULTI_HD constexpr auto operator[](index idx) const {
 		return impl_[idx];
 	}
-
-	// template<class... Indices>
-	// [[deprecated]] BOOST_MULTI_HD constexpr auto next_canonical(index& idx, Indices&... rest) const -> bool {  // NOLINT(google-runtime-references) idx is mutated
-	// 	return detail::next_canonical(*this, idx, rest...);
-	// }
-
-	// template<class... Indices>
-	// [[deprecated]] BOOST_MULTI_HD constexpr auto prev_canonical(index& idx, Indices&... rest) const -> bool {  // NOLINT(google-runtime-references) idx is mutated
-	// 	return detail::prev_canonical(*this, idx, rest...);
-	// }
 
  private:
 	// position of an indices tuple relative to the first element, in canonical order (respects non-zero first indices)
