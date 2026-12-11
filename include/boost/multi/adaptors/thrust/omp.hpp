@@ -16,6 +16,7 @@
 #include <boost/multi/array.hpp>
 
 #include <thrust/system/omp/memory.h>  // for ::thrust::omp::allocator
+#include <boost/multi/adaptors/thrust/fix_pointer_traits.hpp>  // const rebind of thrust::omp::pointer (std::pointer_traits keeps the mutable reference)
 // thrust::transform/for_each pick a backend via ADL on the iterators' tag type, found only among
 // overloads already declared in the translation unit. The OpenMP-tagged overloads live in
 // thrust/system/omp/detail/{transform,for_each}.h, pulled in transitively only by this header

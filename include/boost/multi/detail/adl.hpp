@@ -45,8 +45,6 @@
 #include <thrust/swap.h>
 #include <thrust/uninitialized_copy.h>
 
-#include <boost/multi/adaptors/thrust/fix_pointer_traits.hpp>  // before any use of std::pointer_traits<thrust::pointer<...>>
-
 namespace thrust {
 template<class... Ts> void thrust_involved(Ts const&... /*unused*/) {}
 }  // namespace thrust
