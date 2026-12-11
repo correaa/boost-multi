@@ -3331,15 +3331,10 @@ struct array_iterator<Element, 1, Ptr, IsConst, IsMove, Stride>  // NOLINT(cppco
 #pragma nv_exec_check_disable
 #endif
 	BOOST_MULTI_HD constexpr auto operator*() const noexcept -> reference {
-		// fancy pointers convert to their const version (allocator requirements) but their
-		// proxy references need not; conversely a rebound pointer can be unusable
-		// (e.g. thrust::pointer<T const, Tag, tagged_reference<T, Tag>>), so prefer the reference
-		if constexpr(std::is_constructible_v<reference, decltype(*ptr_)>) {
-			return static_cast<reference>(*ptr_);  // NOLINT(readability-redundant-*)
-		} else {
-			return static_cast<reference>(*pointer{ptr_});  // NOLINT(readability-redundant-*)
-		}
- 	}
+		// convert the pointer, not the reference: fancy pointers convert to their const
+		// version (allocator requirements) but their proxy references need not
+		return static_cast<reference>(*pointer{ptr_});  // NOLINT(readability-redundant-*)
+	}
 
 	// BOOST_MULTI_HD constexpr auto segment() const -> segment_type {
 	// }
