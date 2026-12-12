@@ -145,7 +145,7 @@ class extents_t {
 	template<dimensionality_type>
 	friend class extents_t;
 
-	// Dimensionality of the extents Cartesian product (`D`)
+	/// Dimensionality of the extents Cartesian product (`D`)
 	static constexpr dimensionality_type dimensionality = D;
 	// constexpr static dimensionality_type rank_v         = D;
 
