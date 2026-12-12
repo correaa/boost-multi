@@ -776,6 +776,14 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape,readability-function-c
 		BOOST_TEST( get<0>(*it) == 2 );
 		BOOST_TEST( get<1>(*it) == 3 );
 
+		auto it_back = it;
+		it_back -= 3;  // position 1, indices {1, 3}
+		BOOST_TEST( get<0>(*it_back) == 1 );
+		BOOST_TEST( get<1>(*it_back) == 3 );
+
+		auto const it_copy = it;
+		BOOST_TEST( !(it < it_copy) );  // irreflexive, kills a mutated < replaced with <=
+
 		multi::extents_t<1> const x1d(multi::index_extension(10, 20));
 
 		auto it1 = x1d.elements().begin();
