@@ -3346,7 +3346,7 @@ struct array_iterator<Element, 1, Ptr, IsConst, IsMove, Stride>  // NOLINT(cppco
 		} else {
 			return static_cast<reference>(*pointer{ptr_});  // NOLINT(readability-redundant-*)
 		}
- 	}
+	}
 
 	// BOOST_MULTI_HD constexpr auto segment() const -> segment_type {
 	// }
@@ -3402,7 +3402,8 @@ class const_subarray<T, 0, ElementPtr, Layout>
 	using detail::array_types<T, 0, ElementPtr, Layout>::base_;
 	using detail::array_types<T, 0, ElementPtr, Layout>::layout_mutable;
 
-	template<typename, ::boost::multi::dimensionality_type, typename, class> friend struct detail::array_types;
+	template<typename, ::boost::multi::dimensionality_type, typename, class>
+	friend struct detail::array_types;
 
  public:
 
@@ -3639,7 +3640,8 @@ class const_subarray<T, 1, ElementPtr, Layout>  // NOLINT(misc-multiple-inherita
 	using detail::array_types<T, 1, ElementPtr, Layout>::base_;
 	using detail::array_types<T, 1, ElementPtr, Layout>::layout_mutable;
 
-	template<typename, ::boost::multi::dimensionality_type, typename, class> friend struct detail::array_types;
+	template<typename, ::boost::multi::dimensionality_type, typename, class>
+	friend struct detail::array_types;
 
  public:
 	using rank        = std::integral_constant<dimensionality_type, rank_v>;
