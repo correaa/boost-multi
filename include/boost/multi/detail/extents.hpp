@@ -117,6 +117,17 @@ BOOST_MULTI_HD constexpr auto prev_canonical(extents_t<D> const& self, index& id
 	return false;
 }
 
+template<class... Indices>
+BOOST_MULTI_HD constexpr auto to_linear(extents_t<0> const& /*self*/, Indices const&... /*rest*/) {
+	return 0;
+}
+
+template<dimensionality_type D, class... Indices>
+BOOST_MULTI_HD constexpr auto to_linear(extents_t<D> const& self, index const& idx, Indices const&... rest) {
+	auto const sub_extensions = self.sub();
+	return (idx * sub_extensions.num_elements()) + to_linear(sub_extensions, rest...);
+}
+
 }  // end namespace detail
 
 /// A structured cartesian product of extensions, it can be decomposed as a tuple-like into its cartesian factors. Used to determine the extents of array.
@@ -332,15 +343,16 @@ class extents_t {
 
 	constexpr explicit operator bool() const { return !detail::layout_t<D>{*this}.empty(); }  // TODO(correaa) simplifty algorithm
 
-	template<class... Indices>
-	BOOST_MULTI_HD constexpr auto to_linear(index const& idx, Indices const&... rest) const {
-		auto const sub_extensions = extents_t<D - 1>{this->base().tail()};
-		return (idx * sub_extensions.num_elements()) + sub_extensions.to_linear(rest...);
-	}
+	// template<class... Indices>
+	// BOOST_MULTI_HD constexpr auto to_linear(index const& idx, Indices const&... rest) const {
+	// 	return detail::to_linear(*this, idx, rest...);
+	// 	// auto const sub_extensions = extents_t<D - 1>{this->base().tail()};
+	// 	// return (idx * sub_extensions.num_elements()) + sub_extensions.to_linear(rest...);
+	// }
 
 	/// Subarray returning operator (takes multiple parameters, the number of parameters is equal or lower than the number of dimensions)
 	template<class... Indices>
-	BOOST_MULTI_HD constexpr auto operator()(index idx, Indices... rest) const { return to_linear(idx, rest...); }
+	BOOST_MULTI_HD constexpr auto operator()(index idx, Indices... rest) const { return detail::to_linear(*this, idx, rest...); }
 
  private:
 	template<class Before, dimensionality_type DD>
@@ -779,8 +791,8 @@ class extents_t<0> {
 
 	[[deprecated]] friend constexpr auto operator/(nelems_type const& /*n*/, extents_t const& /*s*/) -> indices_type { return {}; }
 
-	static BOOST_MULTI_HD constexpr auto to_linear() /*const*/ -> difference_type { return 0; }
-	BOOST_MULTI_HD constexpr auto        operator()() const { return to_linear(); }
+	// static BOOST_MULTI_HD constexpr auto to_linear() /*const*/ -> difference_type { detail::to_linear(*this); }
+	BOOST_MULTI_HD constexpr auto        operator()() const { return detail::to_linear(*this); }
 
 	constexpr auto operator[](index) const -> element = delete;
 
@@ -1087,37 +1099,40 @@ class extents_t<1> {
 		return indices_type{n};
 	}
 
-	static BOOST_MULTI_HD constexpr auto to_linear(index const& idx) -> difference_type { return idx; }
+	// static BOOST_MULTI_HD constexpr auto to_linear(index const& idx) -> difference_type { return detail::to_linear(*this, idx); }
 
 	BOOST_MULTI_HD constexpr auto operator[](index idx) const {
 		using std::get;
 		return multi::detail::tuple<multi::index>{get<0>(this->base())[idx]};
 	}
-	BOOST_MULTI_HD constexpr auto operator()(index idx) const { return idx; }
+	BOOST_MULTI_HD constexpr auto operator()(index idx) const { return detail::to_linear(*this, idx); }
 
 	template<class... Indices>
 	BOOST_MULTI_HD constexpr auto next_canonical(index& idx) const -> bool {  // NOLINT(google-runtime-references) idx is mutated
-		using boost::multi::detail::get;
-		// if(idx == ::boost::multi::detail::get<0>(this->base()).back()) {
-		// 	idx = ::boost::multi::detail::get<0>(this->base()).first();
+		return detail::next_canonical(*this, idx);
+		// using boost::multi::detail::get;
+		// // if(idx == ::boost::multi::detail::get<0>(this->base()).back()) {
+		// // 	idx = ::boost::multi::detail::get<0>(this->base()).first();
+		// // 	return true;
+		// // }
+		// ++idx;
+		// if(idx == get<0>(this->base()).last()) {
+		// 	idx = get<0>(this->base()).first();
 		// 	return true;
 		// }
-		++idx;
-		if(idx == get<0>(this->base()).last()) {
-			idx = get<0>(this->base()).first();
-			return true;
-		}
-		return false;
+		// return false;
 	}
+
 	BOOST_MULTI_HD constexpr auto prev_canonical(index& idx) const -> bool {  // NOLINT(google-runtime-references) idx is mutated
-		using boost::multi::detail::get;
-		if(idx == get<0>(this->base()).first()) {
-			// idx = 42;  // TODO(correaa) implement and test
-			idx = get<0>(this->base()).back();
-			return true;
-		}
-		--idx;
-		return false;
+		return detail::prev_canonical(*this, idx);
+		// using boost::multi::detail::get;
+		// if(idx == get<0>(this->base()).first()) {
+		// 	// idx = 42;  // TODO(correaa) implement and test
+		// 	idx = get<0>(this->base()).back();
+		// 	return true;
+		// }
+		// --idx;
+		// return false;
 	}
 
 	BOOST_MULTI_HD constexpr auto position_(index idx) const -> difference_type {  // NOLINT(readability-identifier-naming)
