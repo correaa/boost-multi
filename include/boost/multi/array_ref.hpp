@@ -1470,8 +1470,13 @@ class const_subarray : BOOST_MULTI_ARRAY_TYPES_ACCESS detail::array_types<T, D, 
 	/// returns the total number of elements in the array
 	using detail::array_types<T, D, ElementPtr, Layout>::num_elements;
 
+	/// Number of dimensions of the array (`D`)
 	using detail::array_types<T, D, ElementPtr, Layout>::dimensionality;
+
+	/// returns the layout's stride (distance between elements in memory) in the leading dimension
 	using detail::array_types<T, D, ElementPtr, Layout>::stride;
+
+	/// returns the nelems layout (convex hull data size) of the array
 	using detail::array_types<T, D, ElementPtr, Layout>::nelems;
 
 	/// Checks if the container has no elements
@@ -1480,12 +1485,15 @@ class const_subarray : BOOST_MULTI_ARRAY_TYPES_ACCESS detail::array_types<T, D, 
 	/// Checks if the container has no elements
 	using detail::array_types<T, D, ElementPtr, Layout>::is_empty;
 
+	/// returns the layout internal strides of an array as a tuple
 	using detail::array_types<T, D, ElementPtr, Layout>::strides;
 
 	/// returns the base pointer of the array (arithmetic base of the layout, generally a pointer to the first element)
 	using detail::array_types<T, D, ElementPtr, Layout>::base;
+	/// (deprecated) for compatibility with Boost.MultiArray, use `base()`
 	using detail::array_types<T, D, ElementPtr, Layout>::origin;  // TODO(correaa) remove
 
+	/// A type that stores the extents of the array or subarray (returned from `.extents()` and used for `array` constructors)
 	using typename detail::array_types<T, D, ElementPtr, Layout>::extents_type;
 
 	/// The value type associated after binding the first index (generally multi::array<element, D ‐ 1>)
@@ -1508,9 +1516,17 @@ class const_subarray : BOOST_MULTI_ARRAY_TYPES_ACCESS detail::array_types<T, D, 
 
 	/// Signed integer type to represent difference between indices (usually std::ptrdiff_t)
 	using typename detail::array_types<T, D, ElementPtr, Layout>::difference_type;
+
+	/// A type to store the extent of an array (the range of valid indices in the leading dimension), returned from `.extent()`
 	using typename detail::array_types<T, D, ElementPtr, Layout>::extent_type;
+
+	/// A tuple type that allows storing `D` indices to locate an element in the array
 	using typename detail::array_types<T, D, ElementPtr, Layout>::indices_type;
+
+	/// `D`-tuple type that stores the sizes of an array
 	using typename detail::array_types<T, D, ElementPtr, Layout>::sizes_type;
+
+	/// `D`-tuple type that stores the indices of an array
 	using typename detail::array_types<T, D, ElementPtr, Layout>::indexes;
 
 	/// Integer constant with the rank of the array

@@ -782,7 +782,7 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape,readability-function-c
 		BOOST_TEST( get<1>(*it_back) == 3 );
 
 		auto const it_copy = it;
-		BOOST_TEST( !(it < it_copy) );  // irreflexive, kills a mutated < replaced with <=
+		BOOST_TEST( !(it < it_copy) );  // cppcheck-suppress knownConditionTrueFalse
 
 		multi::extents_t<1> const x1d(multi::index_extension(10, 20));
 

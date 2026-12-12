@@ -919,8 +919,10 @@ struct                                                                         /
 	constexpr auto base() & -> typename dynamic_array::element_ptr { return ref_::base(); }                                                        // cppcheck-suppress duplInheritedMember
 	constexpr auto base() const& -> typename dynamic_array::element_const_ptr { return typename dynamic_array::element_const_ptr{ref_::base()}; }  // cppcheck-suppress duplInheritedMember
 
+	/// (deprecated) for compatibility with Boost.MultiArray, use `data_elements()`
 	[[deprecated("for compatibility with BMA, use .data_elements()")]]
 	constexpr auto origin() & -> typename dynamic_array::element_ptr { return ref_::origin(); }  // cppcheck-suppress duplInheritedMember
+	/// (deprecated) for compatibility with Boost.MultiArray, use `data_elements()`
 	[[deprecated("for compatibility with BMA, use .data_elements()")]]
 	constexpr auto origin() const& -> typename dynamic_array::element_const_ptr { return ref_::origin(); }  // cppcheck-suppress duplInheritedMember
 
