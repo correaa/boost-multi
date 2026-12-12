@@ -5,17 +5,15 @@
 #ifndef BOOST_MULTI_ADAPTORS_THRUST_OMP_HPP
 #define BOOST_MULTI_ADAPTORS_THRUST_OMP_HPP
 
-// CCCL's OMP backend (e.g. thrust/system/omp/detail/scan.h in CCCL 3.3+) uses
-// `numeric_limits<T>::max()`; on Windows the <windows.h> `max(...)` function-macro mangles it
-// ("illegal token '(' on right side of '::'"). Define NOMINMAX before any system/thrust include.
-// Windows-only and non-overriding, so it is a no-op for the Linux CUDA 12/13 builds.
 #if defined(_WIN32) && !defined(NOMINMAX)
-#define NOMINMAX
+#define NOMINMAX  // workaround for CCCL's OMP backend (CCCL 3.3+) on Windows
 #endif
 
 #include <boost/multi/array.hpp>
 
 #include <thrust/system/omp/memory.h>  // for ::thrust::omp::allocator
+#include <boost/multi/adaptors/thrust/fix_pointer_traits.hpp>  // const rebind of thrust::omp::pointer (std::pointer_traits keeps the mutable reference)
+
 // thrust::transform/for_each pick a backend via ADL on the iterators' tag type, found only among
 // overloads already declared in the translation unit. The OpenMP-tagged overloads live in
 // thrust/system/omp/detail/{transform,for_each}.h, pulled in transitively only by this header
