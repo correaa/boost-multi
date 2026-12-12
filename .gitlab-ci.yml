@@ -24,7 +24,7 @@ g++:
     - apt-get -qq install --no-install-recommends -y --quiet g++ ninja-build make cmake libboost-dev libboost-serialization-dev
     - cmake . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DCMAKE_CXX_FLAGS="-D_GLIBCXX_ASSERTIONS -D_GLIBCXX_DEBUG=1 -ftrivial-auto-var-init=zero -fPIE  -pie  -Wl,-z,relro,-z,now -fstack-protector-strong -fstack-clash-protection"
     - cmake --build build
-    - ctest --test-dir build --parallel 2 --output-on-failure
+    - ctest --timeout 120 --test-dir build --parallel 2 --output-on-failure
 
 g++-latest release:
   stage: build
@@ -35,7 +35,7 @@ g++-latest release:
     - apt-get -qq install --no-install-recommends -y --quiet g++ ninja-build make cmake libboost-dev libboost-serialization-dev
     - cmake . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DCMAKE_CXX_FLAGS="-D_GLIBCXX_ASSERTIONS -D_GLIBCXX_DEBUG=1 -ftrivial-auto-var-init=zero -fPIE  -pie  -Wl,-z,relro,-z,now -fstack-protector-strong -fstack-clash-protection"
     - cmake --build build
-    - ctest --test-dir build --parallel 2 --output-on-failure
+    - ctest --timeout 120 --test-dir build --parallel 2 --output-on-failure
   needs: ["g++"]
 
 clang++:  # debian-stable -> clang 19.1.7 as of June 2026

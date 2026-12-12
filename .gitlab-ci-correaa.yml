@@ -87,7 +87,7 @@ g++ c++20 tblis:  # debian-stable: default is gcc 14.2.0 as of Dec 2025
     - mkdir build && cd build
     - cmake .. -DCMAKE_BUILD_TYPE=Debug -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DCMAKE_CXX_STANDARD=20 -DENABLE_TBLIS=ON -DCMAKE_CXX_FLAGS="-D_GLIBCXX_ASSERTIONS -D_GLIBCXX_DEBUG=1 -D_FORTIFY_SOURCE=3 -D_GLIBCXX_ASSERTIONS -ftrivial-auto-var-init=zero -fPIE  -pie  -Wl,-z,relro,-z,now -fstack-protector-strong -fstack-clash-protection"
     - cmake --build . || cmake --build . --parallel 1 --verbose
-    - ctest --parallel 2 || ctest --verbose --rerun-failed --output-on-failure
+    - ctest --timeout 120 --parallel 2 || ctest --timeout 120 --verbose --rerun-failed --output-on-failure
   needs: ["g++"]
 
 g++-omp-thrust:
@@ -105,7 +105,7 @@ g++-omp-thrust:
     - mkdir build && cd build
     - cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DCMAKE_CXX_FLAGS="-DTHRUST_DEVICE_SYSTEM=THRUST_DEVICE_SYSTEM_OMP"
     - cmake --build . || cmake --build . --parallel 1 --verbose
-    - ctest --parallel 2 || ctest --verbose --rerun-failed --output-on-failure
+    - ctest --timeout 120 --parallel 2 || ctest --timeout 120 --verbose --rerun-failed --output-on-failure
   needs: ["g++"]
 
 g++-m32 sanitize:
@@ -125,7 +125,7 @@ g++-m32 sanitize:
     - c++ --version
     - cmake .. -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DCMAKE_CXX_FLAGS="-m32 -DCCCL_DISABLE_LONG_DOUBLE_SUPPORT=1 -fsanitize=address,undefined -fsanitize=signed-integer-overflow -fno-omit-frame-pointer -D_GLIBCXX_SANITIZE_VECTOR" -DCMAKE_EXE_LINKER_FLAGS="-m32 -fsanitize=address,undefined" -DCMAKE_BUILD_TYPE=Debug
     - cmake --build .
-    - ctest -j 1 --output-on-failure
+    - ctest --timeout 120 -j 1 --output-on-failure
   needs: ["g++"]
 
 # arm64:
@@ -163,7 +163,7 @@ c++-macos-shell:
     - cmake .. -DCMAKE_BUILD_TYPE=Debug -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DCMAKE_LINK_WARNING_AS_ERROR=ON -DCMAKE_CXX_FLAGS="-D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG"
     - cmake --build . --parallel 2
     - export MallocPreScribble=1 MallocScribble=1 MallocGuardEdges=1 MallocErrorAbort=1
-    - ctest --parallel 2 --output-on-failure
+    - ctest --timeout 120 --parallel 2 --output-on-failure
   needs: ["clang++"]
 
 coverage:
@@ -179,7 +179,7 @@ coverage:
     - mkdir build && cd build
     - cmake .. -DCMAKE_BUILD_TYPE=Debug -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DDISABLE_THRUST_OMP=1 -DCMAKE_CXX_FLAGS="--coverage -O0 -fno-inline -fno-inline-small-functions -fno-default-inline" -DCMAKE_EXE_LINKER_FLAGS="--coverage"
     - cmake --build . --parallel $(( ($(nproc) + 1) / 2 )) || cmake --build . --verbose
-    - ctest -j 1 --output-on-failure -T Test
+    - ctest --timeout 120 -j 1 --output-on-failure -T Test
     - ctest -j 1 --output-on-failure -T Coverage
     - gcovr --xml-pretty --exclude-unreachable-branches --print-summary -o coverage.xml --root ${CI_PROJECT_DIR}
     - bash <(curl -s https://codecov.io/bash) || echo 'Codecov failed to upload'
@@ -223,7 +223,7 @@ g++ thrust:
     - mkdir build && cd build
     - cmake .. -DCMAKE_BUILD_TYPE=Debug -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DDISABLE_MPI=1
     - cmake --build . || cmake --build . --parallel 1 --verbose
-    - ctest --output-on-failure
+    - ctest --timeout 120 --output-on-failure
   needs: ["g++"]
 
 g++-testing c++23 par:  # debian-testing: gcc is a bit behind unstable
@@ -241,7 +241,7 @@ g++-testing c++23 par:  # debian-testing: gcc is a bit behind unstable
     - g++ --version
     - CXX=g++ cmake .. -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_STANDARD=23 -DCMAKE_CXX_FLAGS="-fimplicit-constexpr" -DDISABLE_MPI=1
     - cmake --build . || cmake --build . --parallel 1 --verbose
-    - OMPI_ALLOW_RUN_AS_ROOT=1 OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1 ctest --output-on-failure
+    - OMPI_ALLOW_RUN_AS_ROOT=1 OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1 ctest --timeout 120 --output-on-failure
   needs: ["g++-stable c++20"]
 
 g++-unstable c++26:
@@ -259,7 +259,7 @@ g++-unstable c++26:
     - g++ --version
     - CXX=g++ cmake .. -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="-std=c++2c" -DDISABLE_MPI=1
     - cmake --build . || cmake --build . --parallel 1 --verbose
-    - ctest --output-on-failure
+    - ctest --timeout 120 --output-on-failure
   needs: ["g++-testing c++23 par"]
 
 clang++ ubsan:  # more UB is detected on Release
@@ -280,7 +280,7 @@ clang++ ubsan:  # more UB is detected on Release
     - clang++ --version
     - CXX=clang++ cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-g -fsanitize=address,undefined -fsanitize=signed-integer-overflow -fsanitize=unsigned-integer-overflow -fno-sanitize-recover=undefined -fno-omit-frame-pointer -DUBSAN=1" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
     - cmake --build . || cmake --build . --parallel 1 --verbose
-    - ctest --output-on-failure
+    - ctest --timeout 120 --output-on-failure
   needs: ["clang++"]
 
 clang++-19 mull-19 deb:  # installs mull from the GitHub releases .deb instead of the cloudsmith apt repository
@@ -314,7 +314,7 @@ clang++-19 mull-19 deb:  # installs mull from the GitHub releases .deb instead o
     - mull-runner-19 --version
     - CXX=clang++-19 cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-O3 -DNDEBUG -DMULL=1 -fpass-plugin=/usr/lib/mull-ir-frontend-19 -g -grecord-command-line"
     - cmake --build . --parallel $(( ($(nproc) + 1) / 2 ))
-    - ctest
+    - ctest --timeout 120
     - cd test
     - ls *.x | xargs -n 1 sh -c 'echo $0 && uptime && ((mull-runner-19 --timeout 300000 --ld-search-path=/usr/lib/x86_64-linux-gnu $0 -test-program=ctest -- -j2 --timeout 30 --stop-on-failure --output-on-failure) || (ps -eo pid,etime,pcpu,args --sort=-pcpu | head -20; exit 255))'
   needs: ["clang++", "g++"]
@@ -335,7 +335,7 @@ clang++-16 c++20:
     - clang++-16 --version
     - CXX=clang++-16 cmake .. -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_STANDARD=20
     - cmake --build .
-    - ctest --output-on-failure
+    - ctest --timeout 120 --output-on-failure
   needs: ["clang++"]
 
 mingw-w64:
@@ -359,7 +359,7 @@ mingw-w64:
         -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=BOTH
         -DCMAKE_CXX_FLAGS="-D_GLIBCXX_ASSERTIONS"
     - cmake --build . || cmake --build . --parallel 1 --verbose
-    - ctest --output-on-failure
+    - ctest --timeout 120 --output-on-failure
   needs: ["g++"]
 
 emscripten:
@@ -435,7 +435,7 @@ vs2022-shell:
     - cmake -S . -B build --fresh -G "Visual Studio 17 2022" -DCMAKE_CXX_FLAGS="/MP /wd4514 /wd5045" -DCMAKE_CXX_STANDARD=20 -DCMAKE_TOOLCHAIN_FILE="C:/vcpkg/scripts/buildsystems/vcpkg.cmake" -DCMAKE_COMPILE_WARNING_AS_ERROR=ON  # -DMPIEXEC_EXECUTABLE="C:/Program Files/Microsoft MPI/Bin/mpiexec.exe"
     - cmake --build build --config Debug --parallel 4 ; if (!$?) { cmake --build build --config Debug --parallel 1 --verbose }
     - Start-Sleep -Seconds 10  # try adding this if getting BAD_COMMAND errors
-    - ctest -j 2 --test-dir build --output-on-failure -C Debug  # low j to avoid windows' BAD_COMMAND problems
+    - ctest --timeout 120 -j 2 --test-dir build --output-on-failure -C Debug  # low j to avoid windows' BAD_COMMAND problems
   tags:
     - windows
     - shell
@@ -461,7 +461,7 @@ vs2022-shell c++17:
     - cmake --version
     - cmake -S . -B build -DCMAKE_CXX_FLAGS="/MP /wd4514 /wd5045" -DCMAKE_CXX_STANDARD=17 -DCMAKE_TOOLCHAIN_FILE="C:/vcpkg/scripts/buildsystems/vcpkg.cmake" -DCMAKE_COMPILE_WARNING_AS_ERROR=ON  # -DDISABLE_MPI=1
     - cmake --build build --config Debug --parallel 4 ; if (!$?) { cmake --build build --config Debug --parallel 1 --verbose }
-    - ctest -j 2 --test-dir build --output-on-failure -C Debug ; if (!$?) { ctest --rerun-failed --test-dir build --output-on-failure -C Debug }  # windows randomly fails to start some executables (BAD_COMMAND, "Not Run"): low j, and a second pass for whatever did not pass; --repeat until-pass does not retry tests that were never started
+    - ctest --timeout 120 -j 2 --test-dir build --output-on-failure -C Debug ; if (!$?) { ctest --timeout 120 --rerun-failed --test-dir build --output-on-failure -C Debug }  # windows randomly fails to start some executables (BAD_COMMAND, "Not Run"): low j, and a second pass for whatever did not pass; --repeat until-pass does not retry tests that were never started
   tags:
     - windows
     - shell
@@ -486,7 +486,7 @@ vs2022-shell c++23:
     - cmake --version
     - cmake -S . -B build -DCMAKE_CXX_FLAGS="/MP /wd4514 /wd5045 /D_MSVC_STL_HARDENING=1 /analyze /analyze:WX- /wd6326" -DCMAKE_CXX_STANDARD=23 -DCMAKE_TOOLCHAIN_FILE="C:/vcpkg/scripts/buildsystems/vcpkg.cmake" -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
     - cmake --build build --config Debug --parallel 4 ; if (!$?) { cmake --build build --config Debug --parallel 1 --verbose }
-    - ctest -j 4 --test-dir build --output-on-failure --build-config Debug
+    - ctest --timeout 120 -j 4 --test-dir build --output-on-failure --build-config Debug
   tags:
     - windows
     - shell
@@ -509,7 +509,7 @@ vs2022-shell clang-cl:
     - clang-cl --version
     - cmake -S . -B build -DCMAKE_CXX_COMPILER="clang-cl" -DCMAKE_CXX_STANDARD=23 -DCMAKE_CXX_FLAGS="/W4 /wd4514 /wd5045 /D_MSVC_STL_HARDENING=1 /EHsc" -DCMAKE_TOOLCHAIN_FILE="C:/vcpkg/scripts/buildsystems/vcpkg.cmake"
     - cmake --build build --config Debug --parallel 4 ; if (!$?) { cmake --build build --config Debug --parallel 1 --verbose }
-    - ctest -j 4 --test-dir build --output-on-failure --build-config Debug
+    - ctest --timeout 120 -j 4 --test-dir build --output-on-failure --build-config Debug
   tags:
     - windows
     - shell
@@ -626,7 +626,7 @@ vs2022-shell cudarun:  # nvcc 13+ does not compiler for arch 61 (XPS card)
     - cmake -S . -B build -DCMAKE_CUDA_STANDARD=20 -DCMAKE_CXX_STANDARD=20 -DENABLE_CUDA=1 -DCMAKE_CUDA_FLAGS="--threads=4 -Wno-deprecated-gpu-targets" -DCMAKE_TOOLCHAIN_FILE="C:/vcpkg/scripts/buildsystems/vcpkg.cmake"
     - cmake --build build --config Debug --parallel ; if (!$?) { cmake --build build --config Debug --parallel 1 --verbose }
     - set CUDA_LAUNCH_BLOCKING=1
-    - ctest -j 1 --test-dir build --output-on-failure -C Debug
+    - ctest --timeout 120 -j 1 --test-dir build --output-on-failure -C Debug
   tags:
     - windows
     - shell
@@ -652,7 +652,7 @@ clang++-m32:
     - c++ --version
     - CXX=clang++ cmake .. -DCMAKE_CXX_FLAGS="-m32" -DCMAKE_BUILD_TYPE=Debug
     - cmake --build .
-    - ctest --output-on-failure
+    - ctest --timeout 120 --output-on-failure
   needs: ["clang++"]
 
 clang++-latest tidy iwyu everything:
@@ -673,7 +673,7 @@ clang++-latest tidy iwyu everything:
     - clang-format --version
     - CXX=clang++ CXX_FLAGS="-Weverything" cmake .. -DCMAKE_CXX_STANDARD=20 -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_CXX_CLANG_TIDY=clang-tidy -DCMAKE_LINK_WHAT_YOU_USE=ON -DCMAKE_CXX_INCLUDE_WHAT_YOU_USE="iwyu;-Xiwyu;--mapping_file=$PWD/../.iwyu-test.imp;-Xiwyu;--no_fwd_decls;-Xiwyu;--error"
     - cmake --build .
-    - ctest --output-on-failure
+    - ctest --timeout 120 --output-on-failure
   needs: ["clang++"]
 
 g++-stable c++20:
@@ -687,7 +687,7 @@ g++-stable c++20:
     - mkdir build && cd build
     - cmake .. -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_STANDARD=20 -DCMAKE_CXX_FLAGS="-fimplicit-constexpr"
     - cmake --build . || cmake --build . --parallel 1 --verbose
-    - ctest --output-on-failure
+    - ctest --timeout 120 --output-on-failure
   needs: ["g++"]
 
 clang++-oldstable-cmake4:
@@ -709,7 +709,7 @@ clang++-oldstable-cmake4:
     - clang++ --version
     - CXX=clang++ cmake .. -DCMAKE_BUILD_TYPE=Release
     - cmake --build . || cmake --build . --parallel 1 --verbose
-    - ctest --output-on-failure
+    - ctest --timeout 120 --output-on-failure
   needs: ["clang++"]
 
 oneapi:
@@ -725,7 +725,7 @@ oneapi:
     - icpx --version
     - CXX=icpx cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=17 -DDISABLE_MPI=ON  # Intel MPI doesn't work on CI
     - cmake --build . || cmake --build . --parallel 1 --verbose
-    - ctest --parallel 1 || ctest --verbose --rerun-failed --output-on-failure
+    - ctest --timeout 120 --parallel 1 || ctest --timeout 120 --verbose --rerun-failed --output-on-failure
 
 oneapi-latest c++23:
   stage: build
@@ -746,7 +746,7 @@ oneapi-latest c++23:
     - icpx --version
     - CXX=icpx cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=23 -DDISABLE_MPI=ON  # Intel MPI doesn't work on CI
     - cmake --build . || cmake --build . --parallel 1 --verbose
-    - ctest --parallel 2 || ctest --verbose --rerun-failed --output-on-failure
+    - ctest --timeout 120 --parallel 2 || ctest --timeout 120 --verbose --rerun-failed --output-on-failure
   needs: ["oneapi"]
 
 nvhpc:
@@ -767,7 +767,7 @@ nvhpc:
     - cmake --build . || cmake --build . --parallel 1 --verbose
     - export OMPI_ALLOW_RUN_AS_ROOT=1
     - export OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1
-    - ctest --parallel 2 --output-on-failure || ctest --verbose --rerun-failed --output-on-failure
+    - ctest --timeout 120 --parallel 2 --output-on-failure || ctest --timeout 120 --verbose --rerun-failed --output-on-failure
 
 nvhpc-22.7:
   stage: build
@@ -787,7 +787,7 @@ nvhpc-22.7:
     - mkdir build && cd build
     - CXX=/opt/nvidia/hpc_sdk/Linux_x86_64/2022/compilers/bin/nvc++ cmake .. -DCMAKE_BUILD_TYPE=Release
     - cmake --build . || cmake --build . --parallel 1 --verbose
-    - OMPI_ALLOW_RUN_AS_ROOT=1 OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1 ctest --output-on-failure
+    - OMPI_ALLOW_RUN_AS_ROOT=1 OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1 ctest --timeout 120 --output-on-failure
   needs: ["nvhpc"]
 
 # nvhpc-26.3:
@@ -842,7 +842,7 @@ cuda:
     - /usr/local/cuda/bin/nvcc --version
     - CUDACXX=/usr/local/cuda/bin/nvcc cmake .. -DCMAKE_BUILD_TYPE=Release -DENABLE_CUDA=1 -DCMAKE_CUDA_ARCHITECTURES=61 -DCMAKE_CUDA_HOST_COMPILER=g++-12 -DCMAKE_CUDA_FLAGS="-allow-unsupported-compiler"
     - cmake --build . || cmake --build . --parallel 1 --verbose
-    - ctest || ctest --rerun-failed --output-on-failure
+    - ctest --timeout 120 || ctest --timeout 120 --rerun-failed --output-on-failure
   needs: ["g++"]
 
 # CUDA tests on a simulated GPU (PantheonSim, https://github.com/pantheongpu/pantheonsim), no physical GPU needed
@@ -894,7 +894,7 @@ cuda-11.6.1:
     - /usr/local/cuda/bin/nvcc --version
     - CUDACXX=/usr/local/cuda/bin/nvcc cmake .. -DCMAKE_BUILD_TYPE=Release -DENABLE_CUDA=1 -DCMAKE_CUDA_ARCHITECTURES=61
     - cmake --build . || cmake --build . --parallel 1 --verbose
-    - ctest --output-on-failure
+    - ctest --timeout 120 --output-on-failure
   needs: ["cuda"]
 
 cunvhpc:  # CUDA device compilation through nvhpc (nvhpc's nvcc driver + nvc++ as host/CXX), like the new pre-push CUDA 13 line. g++ as host fails because CUDA 13.1's crt/math_functions.h declares rsqrt/rsqrtf without noexcept while glibc 2.41+ declares them noexcept(true); only nvc++'s front-end tolerates it. Builds for the runner's own GPU (CMAKE_CUDA_ARCHITECTURES=native, needs the GPU visible at configure time); the arch75 tag means the runner's GPU is sm_75 or newer, the oldest CUDA 13 supports.
@@ -918,7 +918,7 @@ cunvhpc:  # CUDA device compilation through nvhpc (nvhpc's nvcc driver + nvc++ a
     - mkdir build && cd build
     - cmake .. -DCMAKE_BUILD_TYPE=Release -DENABLE_CUDA=1 -DCMAKE_CUDA_COMPILER=nvcc -DCMAKE_CUDA_HOST_COMPILER=nvc++ -DCMAKE_CXX_COMPILER=nvc++ -DCMAKE_CUDA_FLAGS="--extended-lambda --threads 2" -DCMAKE_CUDA_ARCHITECTURES=native
     - cmake --build . || cmake --build . --parallel 1 --verbose
-    - ctest --output-on-failure
+    - ctest --timeout 120 --output-on-failure
   needs: ["cuda", "nvhpc"]
 
 culang++-16 cuda-11.4.3:
@@ -943,7 +943,7 @@ culang++-16 cuda-11.4.3:
     - clang++-16 --version
     - cmake .. -DCMAKE_BUILD_TYPE=Release -DENABLE_CUDA=1 -DCMAKE_CUDA_COMPILER=clang++-16 -DCMAKE_CXX_COMPILER=clang++-16
     - cmake --build . || cmake --build . --parallel 1 --verbose
-    - ctest --output-on-failure
+    - ctest --timeout 120 --output-on-failure
   needs: ["culang++"]
 
 culang++:  # https://catalog.ngc.nvidia.com/orgs/nvidia/containers/cuda/tags
@@ -969,7 +969,7 @@ culang++:  # https://catalog.ngc.nvidia.com/orgs/nvidia/containers/cuda/tags
     - clang-tidy-20 --version
     - cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_FLAGS="-Wno-unknown-cuda-version" -DCMAKE_CXX_CLANG_TIDY=clang-tidy-20 -DENABLE_CUDA=1 -DCMAKE_CUDA_COMPILER=clang++-20 -DCMAKE_CXX_COMPILER=clang++-20 -DCMAKE_CUDA_ARCHITECTURES=native  # =75  # =80
     - cmake --build . || cmake --build . --parallel 1 --verbose
-    - ctest --output-on-failure
+    - ctest --timeout 120 --output-on-failure
   needs: ["cuda", "clang++"]
 
 culang++-21 cuda-12.8.2 tidy:  # https://catalog.ngc.nvidia.com/orgs/nvidia/containers/cuda/tags
@@ -995,7 +995,7 @@ culang++-21 cuda-12.8.2 tidy:  # https://catalog.ngc.nvidia.com/orgs/nvidia/cont
     - clang-tidy-21 --version
     - timeout 10m cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_FLAGS="-Wno-unknown-cuda-version" -DCMAKE_CXX_CLANG_TIDY=clang-tidy-21 -DENABLE_CUDA=1 -DCMAKE_CUDA_COMPILER=clang++-21 -DCMAKE_CXX_COMPILER=clang++-21 -DCMAKE_CUDA_ARCHITECTURES=native  # =75  # =80  # configure can hang querying the GPU for `native`
     - cmake --build . || cmake --build . --parallel 1 --verbose
-    - ctest --output-on-failure
+    - ctest --timeout 120 --output-on-failure
   needs: ["culang++"]
   timeout: 90 minutes
 
@@ -1017,7 +1017,7 @@ cuda-12:
     - /usr/local/cuda/bin/nvcc --version
     - CUDACXX=/usr/local/cuda/bin/nvcc cmake .. -DCMAKE_BUILD_TYPE=Release -DENABLE_CUDA=1 -DCMAKE_CXX_STANDARD=20 -DCMAKE_CUDA_STANDARD=20 -DCMAKE_CUDA_ARCHITECTURES=native -DCMAKE_CUDA_HOST_COMPILER=g++
     - cmake --build . || cmake --build . --parallel 1 --verbose
-    - ctest || ctest --rerun-failed --output-on-failure
+    - ctest --timeout 120 || ctest --timeout 120 --rerun-failed --output-on-failure
   needs: ["cuda"]
 
 # cuda-12.6.3 cutensor:
@@ -1064,7 +1064,7 @@ cuda-13.0.3:
     - /usr/local/cuda/bin/nvcc --version
     - CUDACXX=/usr/local/cuda/bin/nvcc timeout 10m cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_FLAGS="-ftemplate-backtrace-limit=0" -DENABLE_CUDA=1 -DCMAKE_CXX_STANDARD=20 -DCMAKE_CUDA_STANDARD=20 -DCMAKE_CUDA_ARCHITECTURES=native -DCMAKE_CUDA_HOST_COMPILER=g++  # configure can hang querying the GPU for `native`
     - cmake --build . || cmake --build . --parallel 1 --verbose
-    - ctest || ctest --rerun-failed --output-on-failure
+    - ctest --timeout 120 || ctest --timeout 120 --rerun-failed --output-on-failure
   needs: ["g++", "clang++", "cuda"]
   timeout: 60 minutes
 
@@ -1092,7 +1092,7 @@ rocm:
     - export HIP_PATH=/opt/rocm
     - cmake .. -DCMAKE_BUILD_TYPE=Debug -DCMAKE_HIP_COMPILER=/opt/rocm/llvm/bin/clang++ -DCMAKE_CXX_COMPILER=/opt/rocm/llvm/bin/clang++ -DCMAKE_CXX_FLAGS="-DMULTI_USE_HIP" -DCMAKE_HIP_FLAGS="-DMULTI_USE_HIP" -DENABLE_HIP=1 -DCMAKE_HIP_ARCHITECTURES=gfx90a  # TODO(correaa) add CMAKE_BUILD_TYPE
     - cmake --build . || cmake --build . --parallel 1 --verbose
-    - ctest || ctest --rerun-failed --output-on-failure || echo "ctest failed, probably due to lack of hardware"
+    - ctest --timeout 120 || ctest --timeout 120 --rerun-failed --output-on-failure || echo "ctest failed, probably due to lack of hardware"
   # needs: ["clang++"]
 
 rocm c++20:
@@ -1119,7 +1119,7 @@ rocm c++20:
     - export HIP_PATH=/opt/rocm
     - cmake .. -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_STANDARD=20 -DCMAKE_HIP_STANDARD=20 -DCMAKE_HIP_COMPILER=/opt/rocm/llvm/bin/clang++ -DCMAKE_CXX_COMPILER=/opt/rocm/llvm/bin/clang++ -DCMAKE_CXX_FLAGS="-DMULTI_USE_HIP" -DCMAKE_HIP_FLAGS="-DMULTI_USE_HIP" -DENABLE_HIP=1 -DCMAKE_HIP_ARCHITECTURES=gfx90a  # TODO(correaa) add CMAKE_BUILD_TYPE
     - cmake --build . || cmake --build . --parallel 1 --verbose
-    - ctest || ctest --rerun-failed --output-on-failure || echo "ctest failed, probably due to lack of hardware"
+    - ctest --timeout 120 || ctest --timeout 120 --rerun-failed --output-on-failure || echo "ctest failed, probably due to lack of hardware"
 #  needs: ["clang++"]
 
 # HIP tests on a simulated AMD GPU (PantheonSim, https://github.com/pantheongpu/pantheonsim), no physical GPU needed
@@ -1205,7 +1205,7 @@ rocm-latest:
     - export HIP_PATH=/opt/rocm
     - cmake .. -DCMAKE_HIP_COMPILER=/opt/rocm/llvm/bin/clang++ -DCMAKE_CXX_FLAGS="-DMULTI_USE_HIP" -DCMAKE_HIP_FLAGS="-DMULTI_USE_HIP" -DENABLE_HIP=1 -DCMAKE_HIP_ARCHITECTURES=gfx90a  # TODO(correaa) add CMAKE_BUILD_TYPE
     - cmake --build . || cmake --build . --parallel 1 --verbose
-    - ctest || ctest --rerun-failed --output-on-failure || echo "ctest failed, probably due to lack of hardware"
+    - ctest --timeout 120 || ctest --timeout 120 --rerun-failed --output-on-failure || echo "ctest failed, probably due to lack of hardware"
   needs: ["clang++", "rocm"]
 
 rocm-6.4.4:
@@ -1233,7 +1233,7 @@ rocm-6.4.4:
     - export HIP_PATH=/opt/rocm
     - cmake .. -DCMAKE_HIP_COMPILER=/opt/rocm/llvm/bin/clang++ -DCMAKE_CXX_FLAGS="-DMULTI_USE_HIP" -DCMAKE_HIP_FLAGS="-DMULTI_USE_HIP" -DENABLE_HIP=1 -DCMAKE_HIP_ARCHITECTURES=gfx90a  # TODO(correaa) add CMAKE_BUILD_TYPE
     - cmake --build . || cmake --build . --parallel 1 --verbose
-    - ctest || ctest --rerun-failed --output-on-failure || echo "ctest failed, probably due to lack of hardware"
+    - ctest --timeout 120 || ctest --timeout 120 --rerun-failed --output-on-failure || echo "ctest failed, probably due to lack of hardware"
   needs: ["clang++", "rocm"]
 
 # circle-dev:
@@ -1631,7 +1631,7 @@ sonar:
     - cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_CXX_FLAGS="--coverage -O0 -fno-inline -fno-inline-small-functions -fno-default-inline" -DCMAKE_EXE_LINKER_FLAGS="--coverage"
     - build-wrapper/build-wrapper-linux-x86-64 --out-dir bw-output cmake --build build/ --verbose
     - cd build
-    - ctest -j 1 --output-on-failure -T Test
+    - ctest --timeout 120 -j 1 --output-on-failure -T Test
     - ctest -j 1 --output-on-failure -T Coverage
     - gcovr --xml-pretty --exclude-unreachable-branches --print-summary -o coverage.xml --root ${CI_PROJECT_DIR}
     - cd ..

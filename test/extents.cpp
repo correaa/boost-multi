@@ -799,12 +799,13 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape,readability-function-c
 		multi::index lin = 0;  // not const and computed in loops, clang would otherwise evaluate it at compile time, out of reach for Mull
 		for(multi::index i = 0; i != 2; ++i) {
 			for(multi::index j = 0; j != 3; ++j) {
-				for(multi::index k = 0; k != 4; ++k) {
-					BOOST_TEST( x3d(i, j, k) == lin );  // i*12 + j*4 + k, kills * replaced with / and + replaced with -
+				for(multi::index k = 0; k != 4; ++k) {  // NOLINT(altera-unroll-loops)
+					BOOST_TEST( x3d(i, j, k) == lin );        // i*12 + j*4 + k, kills * replaced with / and + replaced with -
 					++lin;
 				}
 			}
 		}
+
 		BOOST_TEST( lin == x3d.num_elements() );
 	}
 
