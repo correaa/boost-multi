@@ -2471,6 +2471,7 @@ class move_subarray : public subarray<T, D, ElementPtr, Layout> {
 	friend class subarray<T, D, ElementPtr, Layout>;
 
  public:
+	/// (inherited) yields a subarray that is one dimension lower at index `idx` in the leading dimension (an element reference if the array is 1D), constant if accessed through a constant reference
 	using subarray<T, D, ElementPtr, Layout>::operator[];
 	BOOST_MULTI_HD constexpr auto operator[](index idx) && -> decltype(auto) {  // cppcheck-suppress duplInheritedMember ; to overwrite
 		using std::move;
@@ -2485,10 +2486,14 @@ class move_subarray : public subarray<T, D, ElementPtr, Layout> {
 #endif
 	}
 
+	/// (inherited) returns an iterator to the beginning (in the leading dimension)
 	using subarray<T, D, ElementPtr, Layout>::begin;
+	/// (inherited) returns an iterator to the end (in the leading dimension)
 	using subarray<T, D, ElementPtr, Layout>::end;
 
+	/// returns a move-iterator (moves on dereference) to the beginning (in the leading dimension)
 	BOOST_MULTI_HD constexpr auto begin() && { return this->mbegin(); }  // cppcheck-suppress duplInheritedMember ; to overwrite
+	/// returns a move-iterator (moves on dereference) to the end (in the leading dimension)
 	BOOST_MULTI_HD constexpr auto end() && { return this->mend(); }      // cppcheck-suppress duplInheritedMember ; to overwrite
 };
 
@@ -2675,22 +2680,11 @@ class subarray : public const_subarray<T, D, ElementPtr, Layout> {
 	BOOST_MULTI_HD auto operator~() && { return std::move(*this).transposed(); }  // cppcheck-suppress duplInheritedMember ; to overwrite
 
 	// cppcheck-suppress-begin duplInheritedMember ; to overwrite
+	/// Returns the base pointer of the internal arithmetics
 	BOOST_MULTI_HD constexpr auto base() const& -> typename subarray::element_const_ptr { return this->base_; }
 	BOOST_MULTI_HD constexpr auto base() & -> ElementPtr { return this->base_; }
 	BOOST_MULTI_HD constexpr auto base() && -> ElementPtr { return this->base_; }
 	// cppcheck-suppress-end duplInheritedMember ; to overwrite
-
-	// // cppcheck-suppress-begin duplInheritedMember ; to overwrite
-	// [[deprecated("use raw_array_cast")]] constexpr auto as_raw() const & {
-	// 	return this->as_raw_aux_().as_const();
-	// }
-	// [[deprecated("use raw_array_cast")]] constexpr auto as_raw() & -> subarray<T, D, typename std::pointer_traits<element_ptr>::element_type*, Layout> {
-	// 	return this->as_raw_aux_();
-	// }
-	// [[deprecated("use raw_array_cast")]] constexpr auto as_raw() && -> subarray<T, D, typename std::pointer_traits<element_ptr>::element_type*, Layout> {
-	// 	return this->as_raw_aux_();
-	// }
-	// // cppcheck-suppress-end duplInheritedMember ; to overwrite
 
 	/// (inherited) yields a view of the array where the underlying memory handle is a raw pointer (in general T*), useful for lambda kernels. Handler must be convertible with a pointer (e.g. through `std::to_address`).
 	using const_subarray<T, D, ElementPtr, Layout>::raw_array_cast;
@@ -2840,6 +2834,7 @@ class subarray : public const_subarray<T, D, ElementPtr, Layout> {
 	}
 
 	// BOOST_MULTI_HD constexpr auto operator[](index idx) const&    { return static_cast<typename subarray::const_reference>(this->at_aux_(idx)); }  // TODO(correaa) use return type to cast
+	/// (inherited) yields a constant subarray that is one dimension lower at index `idx` in the leading dimension (an element const-reference if the array is 1D)
 	using const_subarray<T, D, ElementPtr, Layout>::operator[];
 	// BOOST_MULTI_HD constexpr auto operator[](index idx) const& { return const_subarray<T, D, ElementPtr, Layout>::operator[](idx); }
 

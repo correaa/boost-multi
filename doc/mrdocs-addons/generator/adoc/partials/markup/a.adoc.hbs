@@ -1,0 +1,25 @@
+{{!
+    Override of MrDocs' built-in generator/adoc/partials/markup/a.adoc.hbs (MrDocs 0.8.0).
+
+    Only change: a link whose target page name contains `[]` (e.g. the page of a using-declaration such as
+    `using subarray<...>::operator[];`, which MrDocs names `operator[].adoc`) is written as
+    `<<target#,text>>` instead of `xref:target[text]`, since the xref macro target cannot contain `[`
+    (Asciidoctor renders it as literal text). Antora resolves both forms as page references.
+
+    Do not relativize links as asciidoc does not support it.
+
+    https://gitlab.com/antora/antora/-/issues/428
+}}
+{{#if (eq href (@root.mrdocs.corpus.getUrl @root.symbol))~}}
+    {{{> @partial-block }}}
+{{~else if (starts_with href "#")~}}
+    link:{{{ href }}}[{{> @partial-block }}]
+{{~else if (ends_with href "].adoc")~}}
+    <<{{{remove_prefix href "/"}}}#,{{> @partial-block }}>>
+{{~else if (starts_with href "/")~}}
+    xref:{{{remove_prefix href "/"}}}[{{> @partial-block }}]
+{{~else if (starts_with href ".")~}}
+    xref:{{{href}}}[{{> @partial-block }}]
+{{~else~}}
+    {{{href}}}[{{> @partial-block }}{{#if blank}}^{{/if}}]
+{{~/if~}}
