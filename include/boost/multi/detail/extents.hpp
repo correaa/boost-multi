@@ -630,6 +630,8 @@ class extents_t {
 	}
 
  public:
+	/// serializes the extents into an archive. 
+	/// Compatible with Boost.Serialization and Cereal archives.
 	template<class Archive>
 	void serialize(Archive& arxiv, unsigned int const /*version*/) {
 		serialize_impl_(arxiv, std::make_index_sequence<std::size_t{D}>());

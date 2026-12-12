@@ -897,7 +897,7 @@ cuda-11.6.1:
     - ctest --output-on-failure
   needs: ["cuda"]
 
-cunvhpc:  # CUDA device compilation through nvhpc (nvhpc's nvcc driver + nvc++ as host/CXX), like the new pre-push CUDA 13 line. g++ as host fails because CUDA 13.1's crt/math_functions.h declares rsqrt/rsqrtf without noexcept while glibc 2.41+ declares them noexcept(true); only nvc++'s front-end tolerates it. Compile-only: the nvidia-gpu runner is Pascal sm_61 which CUDA 13 dropped, so device binaries can't be executed here.
+cunvhpc:  # CUDA device compilation through nvhpc (nvhpc's nvcc driver + nvc++ as host/CXX), like the new pre-push CUDA 13 line. g++ as host fails because CUDA 13.1's crt/math_functions.h declares rsqrt/rsqrtf without noexcept while glibc 2.41+ declares them noexcept(true); only nvc++'s front-end tolerates it. Builds for the runner's own GPU (CMAKE_CUDA_ARCHITECTURES=native, needs the GPU visible at configure time); the arch75 tag means the runner's GPU is sm_75 or newer, the oldest CUDA 13 supports.
   stage: build
   image: nvcr.io/nvidia/nvhpc:26.3-devel-cuda13.1-ubuntu24.04  # https://catalog.ngc.nvidia.com/orgs/nvidia/containers/nvhpc/tags
   tags:
@@ -905,7 +905,7 @@ cunvhpc:  # CUDA device compilation through nvhpc (nvhpc's nvcc driver + nvc++ a
     - large-disk-space
     - x86_64
     - nvidia-gpu
-    - arch75
+    - arch75  # GPU sm_75 or newer (CUDA 13 dropped older), not exactly sm_75
   rules:
     - if: '$CI_COMMIT_BRANCH == "develop"'
   script:
@@ -914,8 +914,9 @@ cunvhpc:  # CUDA device compilation through nvhpc (nvhpc's nvcc driver + nvc++ a
     - which nvc++
     - nvcc --version
     - nvc++ --version
+    - nvidia-smi  # GPU model and driver version, the driver must be at least CUDA 13.0 to run CUDA 13.1 binaries
     - mkdir build && cd build
-    - cmake .. -DCMAKE_BUILD_TYPE=Release -DENABLE_CUDA=1 -DCMAKE_CUDA_COMPILER=nvcc -DCMAKE_CUDA_HOST_COMPILER=nvc++ -DCMAKE_CXX_COMPILER=nvc++ -DCMAKE_CUDA_FLAGS="--extended-lambda --threads 2" -DCMAKE_CUDA_ARCHITECTURES=75
+    - cmake .. -DCMAKE_BUILD_TYPE=Release -DENABLE_CUDA=1 -DCMAKE_CUDA_COMPILER=nvcc -DCMAKE_CUDA_HOST_COMPILER=nvc++ -DCMAKE_CXX_COMPILER=nvc++ -DCMAKE_CUDA_FLAGS="--extended-lambda --threads 2" -DCMAKE_CUDA_ARCHITECTURES=native
     - cmake --build . || cmake --build . --parallel 1 --verbose
     - ctest --output-on-failure
   needs: ["cuda", "nvhpc"]

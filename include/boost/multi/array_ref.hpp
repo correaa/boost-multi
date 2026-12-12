@@ -1455,10 +1455,17 @@ class const_subarray : BOOST_MULTI_ARRAY_TYPES_ACCESS detail::array_types<T, D, 
 	using types = detail::array_types<T, D, ElementPtr, Layout>;  // TODO(correaa) eliminate
 
  public:
+	/// returns the size of the array in the leading dimension
 	using detail::array_types<T, D, ElementPtr, Layout>::size;
+
+	/// returns the sizes of the array
 	using detail::array_types<T, D, ElementPtr, Layout>::sizes;
-	using detail::array_types<T, D, ElementPtr, Layout>::extents;
+
+	/// returns the extents of the array
 	using detail::array_types<T, D, ElementPtr, Layout>::extent;
+
+	/// returns the extents of the array
+	using detail::array_types<T, D, ElementPtr, Layout>::extents;
 
 	/// returns the total number of elements in the array
 	using detail::array_types<T, D, ElementPtr, Layout>::num_elements;

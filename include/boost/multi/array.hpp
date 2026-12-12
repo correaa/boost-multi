@@ -973,8 +973,8 @@ struct                                                                         /
 		return *this;
 	}
 
-	/// Serializes the array shape and elements into @p arxiv.
-	/// On save: writes extensions then elements. On load: reads extensions and resizes the array if needed before loading elements.
+	/// serializes the array shape and elements into the archive @p arxiv.
+	/// On save: writes the extents and the elements. On load: reads extents and resizes the array if needed, then it loads the elements.
 	/// Compatible with Boost.Serialization and Cereal archives
 	template<class Archive>
 	void serialize(Archive& arxiv, unsigned int const version) { ref_::serialize(arxiv, version); }  // cppcheck-suppress duplInheritedMember ; to override
