@@ -1484,7 +1484,7 @@ class const_subarray : BOOST_MULTI_ARRAY_TYPES_ACCESS detail::array_types<T, D, 
 
 	/// returns the base pointer of the array (arithmetic base of the layout, generally a pointer to the first element)
 	using detail::array_types<T, D, ElementPtr, Layout>::base;
-	using detail::array_types<T, D, ElementPtr, Layout>::origin;  // TODO(correaa) remove 
+	using detail::array_types<T, D, ElementPtr, Layout>::origin;  // TODO(correaa) remove
 
 	using typename detail::array_types<T, D, ElementPtr, Layout>::extents_type;
 
@@ -3406,7 +3406,6 @@ class const_subarray<T, 0, ElementPtr, Layout>
 	friend struct detail::array_types;
 
  public:
-
 	using element_type [[deprecated("use ::element")]] = typename types::element;
 	using element                                      = typename types::element;
 	using element_ptr                                  = ElementPtr;  // typename const_subarray::element_ptr;

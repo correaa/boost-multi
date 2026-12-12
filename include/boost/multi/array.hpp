@@ -193,7 +193,7 @@ struct                                                                         /
 		return adl_alloc_uninitialized_value_construct_n(dynamic_array::alloc(), this->base_, this->num_elements());
 	}
 
-	void allocate() {	// NOLINT(readability-identifier-naming) make private name
+	void allocate() {  // NOLINT(readability-identifier-naming) make private name
 		this->base_ = array_alloc::allocate(static_cast<typename multi::allocator_traits<typename dynamic_array::allocator_type>::size_type>(this->dynamic_array::num_elements()));  // NOLINT(readability-redundant-typename) needed for C++17
 	}
 
@@ -207,7 +207,7 @@ struct                                                                         /
 	}
 
 	template<class ExecutionPolicy, typename It>
-	auto uninitialized_copy_elements(ExecutionPolicy&& policy, It first) {	// NOLINT(readability-identifier-naming) make private name
+	auto uninitialized_copy_elements(ExecutionPolicy&& policy, It first) {  // NOLINT(readability-identifier-naming) make private name
 		return array_alloc::uninitialized_copy_n(std::forward<ExecutionPolicy>(policy), first, this->num_elements(), this->data_elements());
 	}
 
