@@ -78,6 +78,10 @@ struct rebind_reference<::thrust::tagged_reference<T, Tag>, U> {
 };
 }  // namespace boost::multi::detail
 
+// CCCL main (after 3.7.0, NVIDIA/cccl#13180, still reporting CCCL_VERSION 3007000) specializes
+// std::pointer_traits<thrust::pointer<...>> itself, with a cv-correct rebind; defining ours too is a redefinition.
+// That change introduced <cuda/std/__fwd/pointer_traits.h> (included by thrust/detail/pointer.h), so its guard detects it.
+#ifndef _CUDA_STD___FWD_POINTER_TRAITS_H
 template<class T, class Tag, class Ref, class Derived>
 struct std::pointer_traits<::thrust::pointer<T, Tag, Ref, Derived>> {  // NOLINT(cert-dcl58-cpp) to specialize pointer traits
 	using element_type    = T;
@@ -90,6 +94,7 @@ struct std::pointer_traits<::thrust::pointer<T, Tag, Ref, Derived>> {  // NOLINT
 		typename boost::multi::detail::rebind_reference<Ref, U>::type,
 		Derived>;
 };
+#endif
 
 // template<class... As>
 // struct std::pointer_traits<::thrust::pointer<As...>>  // NOLINT(cert-dcl58-cpp) normal way to specialize pointer_traits
