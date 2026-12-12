@@ -1,0 +1,19 @@
+{{!
+    Override of MrDocs' built-in generator/common/partials/symbol/section/members.hbs (MrDocs 0.8.0, same in develop).
+
+    Only change: the protected tranche is not rendered, so class pages have no "Protected ..." tables
+    (member functions, types, using-declarations, data members). MrDocs has no option to skip protected
+    members (only `extract-private`), so this hides them at the template level, like friends.hbs.
+
+    Members: record interface tranches, namespace tranches, or enum constants.
+}}
+{{#if (eq symbol.kind "record")}}
+{{#with symbol.interface}}
+{{>symbol/tranche tranche=public label="" is-namespace=false}}
+{{>symbol/tranche tranche=private label="Private" is-namespace=false}}
+{{/with}}
+{{else if (eq symbol.kind "namespace")}}
+{{>symbol/tranche tranche=symbol.members label="" is-namespace=true}}
+{{else if (eq symbol.kind "enum")}}
+{{>symbol/members-table members=(transform symbol.constants @root.mrdocs.corpus.get) title="Members"}}
+{{/if}}
