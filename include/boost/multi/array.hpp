@@ -196,7 +196,7 @@ struct                                                                         /
 	void allocate() {                                                                                                                                                                // NOLINT(readability-identifier-naming) make private name
 		this->base_ = array_alloc::allocate(static_cast<typename multi::allocator_traits<typename dynamic_array::allocator_type>::size_type>(this->dynamic_array::num_elements()));  // NOLINT(readability-redundant-typename) needed for C++17
 	}
-	
+
 	void allocate(typename multi::allocator_traits<typename dynamic_array::allocator_type>::const_void_pointer hint) {  // NOLINT(readability-identifier-naming) make private name
 		this->base_ = array_alloc::allocate(static_cast<typename multi::allocator_traits<typename dynamic_array::allocator_type>::size_type>(this->dynamic_array::num_elements()), hint);
 	}
