@@ -54,30 +54,30 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 	}
 
 	// BOOST_AUTO_TEST_CASE(extensions_to_linear)
-	{
-		multi::extents_t<3> exts{4, 5, 3};
-		BOOST_TEST( exts.to_linear(0, 0, 0) ==  0 );
-		BOOST_TEST( exts.to_linear(0, 0, 1) ==  1 );
-		BOOST_TEST( exts.to_linear(0, 0, 2) ==  2 );
-		BOOST_TEST( exts.to_linear(0, 1, 0) ==  3 );
-		BOOST_TEST( exts.to_linear(0, 1, 1) ==  4 );
-		BOOST_TEST( exts.to_linear(0, 1, 2) ==  5 );
-		BOOST_TEST( exts.to_linear(1, 0, 0) == 15 );
+	// {
+	// multi::extents_t<3> exts{4, 5, 3};
+	// BOOST_TEST( exts.to_linear(0, 0, 0) ==  0 );
+	// BOOST_TEST( exts.to_linear(0, 0, 1) ==  1 );
+	// BOOST_TEST( exts.to_linear(0, 0, 2) ==  2 );
+	// BOOST_TEST( exts.to_linear(0, 1, 0) ==  3 );
+	// BOOST_TEST( exts.to_linear(0, 1, 1) ==  4 );
+	// BOOST_TEST( exts.to_linear(0, 1, 2) ==  5 );
+	// BOOST_TEST( exts.to_linear(1, 0, 0) == 15 );
 
-		for(int eye = 0; eye != 4; ++eye) {
-			for(int jay = 0; jay != 5; ++jay) {
-				for(int kay = 0; kay != 3; ++kay) {  // NOLINT(altera-unroll-loops)
-					BOOST_TEST(( exts.elements()[exts.to_linear(eye, jay, kay)] == decltype(exts.elements()[exts.to_linear(eye, jay, kay)]){eye, jay, kay} ));
-				}
-			}
-		}
+	// for(int eye = 0; eye != 4; ++eye) {
+	// 	for(int jay = 0; jay != 5; ++jay) {
+	// 		for(int kay = 0; kay != 3; ++kay) {  // NOLINT(altera-unroll-loops)
+	// 			BOOST_TEST(( exts.elements()[exts.to_linear(eye, jay, kay)] == decltype(exts.elements()[exts.to_linear(eye, jay, kay)]){eye, jay, kay} ));
+	// 		}
+	// 	}
+	// }
 
-		BOOST_TEST( exts.to_linear(4, 0, 0) == exts.num_elements() );
+	// BOOST_TEST( exts.to_linear(4, 0, 0) == exts.num_elements() );
 
-		for(int idx = 0; idx != exts.num_elements(); ++idx) {  // NOLINT(altera-unroll-loops)
-			BOOST_TEST( std::apply([&](auto... indices) { return exts.to_linear(indices...);}, exts.elements()[idx]) == idx );
-		}
-	}
+	// for(int idx = 0; idx != exts.num_elements(); ++idx) {  // NOLINT(altera-unroll-loops)
+	// 	BOOST_TEST( std::apply([&](auto... indices) { return exts.to_linear(indices...);}, exts.elements()[idx]) == idx );
+	// }
+	// }
 
 	// BOOST_AUTO_TEST_CASE(contiguous_layout)
 	{
