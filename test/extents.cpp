@@ -792,5 +792,21 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape,readability-function-c
 		BOOST_TEST( it1 != x1d.elements().begin() );  // runtime true case, a mutated != returning 42 converts to false
 	}
 
+	// linear (row-major) position from indices, operator()(i, j, k)
+	{
+		multi::extents_t<3> const x3d(2, 3, 4);
+
+		multi::index lin = 0;  // not const and computed in loops, clang would otherwise evaluate it at compile time, out of reach for Mull
+		for(multi::index i = 0; i != 2; ++i) {
+			for(multi::index j = 0; j != 3; ++j) {
+				for(multi::index k = 0; k != 4; ++k) {
+					BOOST_TEST( x3d(i, j, k) == lin );  // i*12 + j*4 + k, kills * replaced with / and + replaced with -
+					++lin;
+				}
+			}
+		}
+		BOOST_TEST( lin == x3d.num_elements() );
+	}
+
 	return boost::report_errors();
 }
