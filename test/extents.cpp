@@ -778,8 +778,10 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape,readability-function-c
 
 		multi::extents_t<1> const x1d(multi::index_extension(10, 20));
 
-		auto const it1 = x1d.elements().begin() + 2;
+		auto it1 = x1d.elements().begin();
+		it1 += 2;
 		BOOST_TEST( get<0>(*it1) == 12 );
+		BOOST_TEST( it1 != x1d.elements().begin() );  // runtime true case, a mutated != returning 42 converts to false
 	}
 
 	return boost::report_errors();
