@@ -310,20 +310,21 @@ class extents_t {
 	// 	return restriction<D, Func>(xs, std::move(fun));
 	// }
 
+	/// returns the extents cartesian product without the leading dimension
 	BOOST_MULTI_HD constexpr auto sub() const {
 		return extents_t<D - 1>{impl_.tail()};
 	}
 
 	// private:
 	// [[nodiscard]]
-	[[deprecated("use .elements()[n]")]]
-	BOOST_MULTI_HD constexpr auto from_linear(nelems_type const& n) const -> indices_type {
-		auto const sub_num_elements = sub().num_elements();
-#if !(defined(__NVCC__) || defined(__HIP_PLATFORM_NVIDIA__) || defined(__HIP_PLATFORM_AMD__) || defined(__HIPCC__))
-		assert(sub_num_elements != 0);  // clang hip doesn't allow assert in host device functions
-#endif
-		return multi::detail::ht_tuple(n / sub_num_elements, sub().elements()[n % sub_num_elements]);
-	}
+	// 	[[deprecated("use .elements()[n]")]]
+	// 	BOOST_MULTI_HD constexpr auto from_linear(nelems_type const& n) const -> indices_type {
+	// 		auto const sub_num_elements = sub().num_elements();
+	// #if !(defined(__NVCC__) || defined(__HIP_PLATFORM_NVIDIA__) || defined(__HIP_PLATFORM_AMD__) || defined(__HIPCC__))
+	// 		assert(sub_num_elements != 0);  // clang hip doesn't allow assert in host device functions
+	// #endif
+	// 		return multi::detail::ht_tuple(n / sub_num_elements, sub().elements()[n % sub_num_elements]);
+	// 	}
 
 	// public:
 	// Convert linear index to multi-dimensional indices (idx / extents)
