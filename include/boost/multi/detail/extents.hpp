@@ -596,22 +596,26 @@ class extents_t {
 		return [fun](auto const&... idxs) -> decltype(auto) { return fun(detail::mk_tuple(idxs...)); } ^ (*this);
 	}
 
-	[[deprecated("use extent")]] BOOST_MULTI_HD constexpr auto extension() const {
-		using std::get;
-		return get<0>(*this);
-	}  // cppcheck-suppress functionStatic ; bug in cppcheck 2.19.0
+	// [[deprecated("use extent")]] BOOST_MULTI_HD constexpr auto extension() const {
+	// 	using std::get;
+	// 	return get<0>(*this);
+	// }  // cppcheck-suppress functionStatic ; bug in cppcheck 2.19.0
+
 	/// returns the extent of valid indices in the leading dimension.
 	[[nodiscard]] BOOST_MULTI_HD constexpr auto extent() const -> extent_type { return this->get_<0>(); }  // cppcheck-suppress functionStatic ; bug in cppcheck 2.19.0
 
+	/// returns the size of the leading dimension
 	BOOST_MULTI_HD constexpr auto size() const noexcept -> size_type { return extent().size(); }  // cppcheck-suppress functionStatic ; bug in cppcheck 2.19.0
+
+	/// returns the sizes in all dimensions as a tuple
 	BOOST_MULTI_HD constexpr auto sizes() const {
 		return this->apply([](auto const&... exts) -> auto { return multi::detail::mk_tuple(exts.size()...); });
 	}
 
-	[[deprecated("use extents")]] BOOST_MULTI_HD constexpr auto extensions() const {
-		using std::apply;
-		return apply([](auto... sizes) -> extents_t { return extents_t(sizes...); }, sizes());
-	}
+	// [[deprecated("use extents")]] BOOST_MULTI_HD constexpr auto extensions() const {
+	// 	using std::apply;
+	// 	return apply([](auto... sizes) -> extents_t { return extents_t(sizes...); }, sizes());
+	// }
 
 	/// returns the index extents (structured cartesian product of index ranges) for all dimensions as an extents_type (extents_t<D>), a tuple of D index_extension values each encoding the extent in each dimension. The result can be passed directly to array constructors or compared for shape equality.
 	BOOST_MULTI_HD constexpr auto extents() const {
