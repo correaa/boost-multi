@@ -3189,7 +3189,9 @@ struct array_iterator<Element, 1, Ptr, IsConst, IsMove, Stride>  // NOLINT(cppco
 	using difference_type = typename affine::difference_type;
 
 	using iterator_category = detail::pointer_category_or<Ptr, typename stride_traits<Stride>::category>;  // the pointer's category if it refines random access (e.g. carries a Thrust system)
-	using iterator_concept  = typename stride_traits<Stride>::category;
+	// no iterator_concept member: C++20's ITER_CONCEPT then uses iterator_category (the same stride category, unless the pointer's is forwarded),
+	// and CCCL 3 (`cuda::std::__iterator_traits_category_or_concept_t`) replaces the category of any iterator with an iterator_concept member
+	// by a plain standard tag, which would lose the Thrust system carried by the pointer's category
 
 	using element      = Element;
 	using element_type = typename std::pointer_traits<Ptr>::element_type;  // workaround for clang 15 and libc++ in c++20 mode
