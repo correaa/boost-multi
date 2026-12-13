@@ -316,7 +316,8 @@ clang++-19 mull-19 deb:  # installs mull from the GitHub releases .deb instead o
     - cmake --build . --parallel $(( ($(nproc) + 1) / 2 ))
     - ctest --timeout 120
     - cd test
-    - ls *.x | xargs -n 1 sh -c 'echo $0 && uptime && ((mull-runner-19 --timeout 300000 --ld-search-path=/usr/lib/x86_64-linux-gnu $0 -test-program=ctest -- -j2 --timeout 30 --stop-on-failure --output-on-failure) || (ps -eo pid,etime,pcpu,args --sort=-pcpu | head -20; exit 255))'
+    # prlimit: every test process gets at most 60 s of CPU (and no core file); a mutant that loops forever survives as an orphan when mull kills ctest, the orphans pile up and the runner gets so loaded that the unmutated warmup run times out
+    - ls *.x | xargs -n 1 sh -c 'echo $0 && uptime && ((mull-runner-19 --timeout 300000 --ld-search-path=/usr/lib/x86_64-linux-gnu $0 -test-program=prlimit -- --cpu=60 --core=0 ctest -j2 --timeout 30 --stop-on-failure --output-on-failure) || (ps -eo pid,etime,pcpu,args --sort=-pcpu | head -20; exit 255))'
   needs: ["clang++", "g++"]
   timeout: 3 hours 00 minutes
 

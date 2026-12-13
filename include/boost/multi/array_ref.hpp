@@ -3498,7 +3498,7 @@ class const_subarray<T, 0, ElementPtr, Layout>
 	auto flatted() const&                 = delete;
 
  private:
-	auto range_() const& -> const_subarray = delete;
+	auto range_() const& -> const_subarray = delete;  // NOLINT(hicpp-use-equals-delete,modernize-use-equals-delete)
 
  public:
 	auto operator~() const& = delete;
