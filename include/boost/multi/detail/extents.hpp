@@ -391,6 +391,7 @@ class extents_t {
 			idx_ += n;
 			return *this;
 		}
+
 		constexpr auto operator-=(difference_type n) -> iterator& {
 			idx_ -= n;
 			return *this;
