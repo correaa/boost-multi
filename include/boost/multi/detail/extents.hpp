@@ -368,7 +368,7 @@ class extents_t {
 	using cursor = cursor_t<tuple<>, D>;
 
 	/// Returns a cursor to the home (e.g. top-left) element
-	/*static*/ auto home() const -> cursor { return {}; }
+	/*static*/ auto home() const -> cursor { return {}; }  // cppcheck-suppress functionStatic
 
 	/// Random-access iterator in the leading dimension of the extents object, in general they dereference an extents of lower dimension, for D == 1 to an index value
 	class iterator {  // NOLINT(cppcoreguidelines-pro-type-member-init,hicpp-member-init) constructor does not initialize these fields: idx_

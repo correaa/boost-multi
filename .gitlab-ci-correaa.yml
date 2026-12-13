@@ -918,7 +918,7 @@ cunvhpc:  # CUDA device compilation through nvhpc (nvhpc's nvcc driver + nvc++ a
     - cmake .. -DCMAKE_BUILD_TYPE=Release -DENABLE_CUDA=1 -DCMAKE_CUDA_COMPILER=nvcc -DCMAKE_CUDA_HOST_COMPILER=nvc++ -DCMAKE_CXX_COMPILER=nvc++ -DCMAKE_CUDA_FLAGS="--extended-lambda --threads 2" -DCMAKE_CUDA_ARCHITECTURES=native
     - cmake --build . || cmake --build . --parallel 1 --verbose
     - ctest --timeout 120 --output-on-failure -E '^mpi\.cpp\.x$'
-    - OMPI_MCA_pml=ob1 OMPI_MCA_btl=self,sm OMPI_MCA_coll=^ucc,hcoll,cuda OMPI_MCA_osc=^ucx CUDA_VISIBLE_DEVICES= ctest --timeout 120 --output-on-failure -R '^mpi\.cpp\.x$'  # as in nvhpc-26.5: bypass HPC-X's UCX paths and hide the GPUs, mpi.cpp.x hangs in them on multi-GPU runners (jgpu); only for this test, the others need the GPU
+    - OMPI_MCA_pml=ob1 OMPI_MCA_btl=self,vader OMPI_MCA_coll=^ucc,hcoll,cuda OMPI_MCA_osc=^ucx CUDA_VISIBLE_DEVICES= ctest --timeout 120 --output-on-failure -R '^mpi\.cpp\.x$'  # vader, not sm: HPC-X in nvhpc 26.3 is Open MPI 4.x (sm is the Open MPI 5 name). As in nvhpc-26.5: bypass HPC-X's UCX paths and hide the GPUs, mpi.cpp.x hangs in them on multi-GPU runners (jgpu); only for this test, the others need the GPU
   needs: ["cuda", "nvhpc"]
 
 culang++-16 cuda-11.4.3:
