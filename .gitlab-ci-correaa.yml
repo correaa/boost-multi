@@ -851,7 +851,6 @@ cuda-emulated:
   allow_failure: false
   image: nvcr.io/nvidia/cuda:12.6.3-devel-ubuntu24.04  # nvcc only, the simulator replaces the CUDA runtime (needs gcc >= 13 to build)
   variables:
-    PANTHEONSIM_COMMIT: dd9dbb1f14be1aa69dc45c04253491fe0fd2c533  # pinned, the simulator is under active development
     OMPI_ALLOW_RUN_AS_ROOT: "1"  # the container runs as root
     OMPI_ALLOW_RUN_AS_ROOT_CONFIRM: "1"
     OMPI_MCA_rmaps_base_oversubscribe: "1"  # the MPI test asks for 4 ranks, the runner may have fewer cores
@@ -860,7 +859,7 @@ cuda-emulated:
     - x86_64
   script:
     - apt-get install --no-install-recommends -y git cmake ninja-build g++ pkg-config make libboost-serialization-dev libblas-dev libfftw3-dev libopenmpi-dev openmpi-bin
-    - git clone https://github.com/pantheongpu/pantheonsim /opt/pantheonsim && git -C /opt/pantheonsim checkout $PANTHEONSIM_COMMIT
+    - git clone --depth 1 https://github.com/pantheongpu/pantheonsim /opt/pantheonsim && git -C /opt/pantheonsim log -1 --oneline  # latest main (not pinned); the commit is printed to trace which one ran
     - cmake -S /opt/pantheonsim -B /opt/pantheonsim/build -DCMAKE_BUILD_TYPE=Release && cmake --build /opt/pantheonsim/build --parallel 4
     - /opt/pantheonsim/build/vgpu info --gpu nvidia/t4
     - mkdir build && cd build
@@ -918,7 +917,8 @@ cunvhpc:  # CUDA device compilation through nvhpc (nvhpc's nvcc driver + nvc++ a
     - mkdir build && cd build
     - cmake .. -DCMAKE_BUILD_TYPE=Release -DENABLE_CUDA=1 -DCMAKE_CUDA_COMPILER=nvcc -DCMAKE_CUDA_HOST_COMPILER=nvc++ -DCMAKE_CXX_COMPILER=nvc++ -DCMAKE_CUDA_FLAGS="--extended-lambda --threads 2" -DCMAKE_CUDA_ARCHITECTURES=native
     - cmake --build . || cmake --build . --parallel 1 --verbose
-    - ctest --timeout 120 --output-on-failure
+    - ctest --timeout 120 --output-on-failure -E '^mpi\.cpp\.x$'
+    - OMPI_MCA_pml=ob1 OMPI_MCA_btl=self,sm OMPI_MCA_coll=^ucc,hcoll,cuda OMPI_MCA_osc=^ucx CUDA_VISIBLE_DEVICES= ctest --timeout 120 --output-on-failure -R '^mpi\.cpp\.x$'  # as in nvhpc-26.5: bypass HPC-X's UCX paths and hide the GPUs, mpi.cpp.x hangs in them on multi-GPU runners (jgpu); only for this test, the others need the GPU
   needs: ["cuda", "nvhpc"]
 
 culang++-16 cuda-11.4.3:

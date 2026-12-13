@@ -327,29 +327,10 @@ class extents_t {
 		return extents_t<D - 1>{impl_.tail()};
 	}
 
-	// private:
-	// [[nodiscard]]
-	// 	[[deprecated("use .elements()[n]")]]
-	// 	BOOST_MULTI_HD constexpr auto from_linear(nelems_type const& n) const -> indices_type {
-	// 		auto const sub_num_elements = sub().num_elements();
-	// #if !(defined(__NVCC__) || defined(__HIP_PLATFORM_NVIDIA__) || defined(__HIP_PLATFORM_AMD__) || defined(__HIPCC__))
-	// 		assert(sub_num_elements != 0);  // clang hip doesn't allow assert in host device functions
-	// #endif
-	// 		return multi::detail::ht_tuple(n / sub_num_elements, sub().elements()[n % sub_num_elements]);
-	// 	}
-
-	// public:
 	// Convert linear index to multi-dimensional indices (idx / extents)
 	[[deprecated]] friend constexpr auto operator/(nelems_type idx, extents_t const& exts) { return exts.elements()[idx]; }
 
-	constexpr explicit operator bool() const { return !detail::layout_t<D>{*this}.empty(); }  // TODO(correaa) simplifty algorithm
-
-	// template<class... Indices>
-	// BOOST_MULTI_HD constexpr auto to_linear(index const& idx, Indices const&... rest) const {
-	// 	return detail::to_linear(*this, idx, rest...);
-	// 	// auto const sub_extensions = extents_t<D - 1>{this->base().tail()};
-	// 	// return (idx * sub_extensions.num_elements()) + sub_extensions.to_linear(rest...);
-	// }
+	// constexpr explicit operator bool() const { return !detail::layout_t<D>{*this}.empty(); }  // TODO(correaa) simplifty algorithm
 
 	/// Subarray returning operator (takes multiple parameters, the number of parameters is equal or lower than the number of dimensions)
 	template<class... Indices>
@@ -387,7 +368,7 @@ class extents_t {
 	using cursor = cursor_t<tuple<>, D>;
 
 	/// Returns a cursor to the home (e.g. top-left) element
-	static auto home() -> cursor { return {}; }
+	/*static*/ auto home() const -> cursor { return {}; }
 
 	/// Random-access iterator in the leading dimension of the extents object, in general they dereference an extents of lower dimension, for D == 1 to an index value
 	class iterator {  // NOLINT(cppcoreguidelines-pro-type-member-init,hicpp-member-init) constructor does not initialize these fields: idx_
