@@ -1906,7 +1906,7 @@ class const_subarray : BOOST_MULTI_ARRAY_TYPES_ACCESS detail::array_types<T, D, 
 
  private:
 	// NOLINTNEXTLINE(readability-identifier-naming) TODO(correaa) to remove
-	BOOST_MULTI_HD constexpr auto range(index_range irng) const& -> decltype(auto) { return sliced(irng.front(), irng.front() + irng.size()); }  // cppcheck-suppress duplInheritedMember;
+	BOOST_MULTI_HD constexpr auto range_(index_range irng) const& -> decltype(auto) { return sliced(irng.front(), irng.front() + irng.size()); }  // cppcheck-suppress duplInheritedMember;
 
  public:
 	[[deprecated("is_flattable will be a property of the layout soon")]]
@@ -2043,14 +2043,14 @@ class const_subarray : BOOST_MULTI_ARRAY_TYPES_ACCESS detail::array_types<T, D, 
 
  private:
 	template<class... As>
-	BOOST_MULTI_HD constexpr auto paren_aux_(index_range rng, As... args) const& { return range(rng).rotated().paren_aux_(args...).unrotated(); }
+	BOOST_MULTI_HD constexpr auto paren_aux_(index_range rng, As... args) const& { return range_(rng).rotated().paren_aux_(args...).unrotated(); }
 	template<class... As>
 	BOOST_MULTI_HD constexpr auto paren_aux_(intersecting_range<index> inr, As... args) const& -> decltype(auto) { return paren_aux_(intersection(this->extent(), inr), args...); }
 	template<class... As>
 	BOOST_MULTI_HD constexpr auto paren_aux_(index idx, As... args) const& -> decltype(auto) { return operator[](idx).paren_aux_(args...); }
 
 	template<class... As>
-	BOOST_MULTI_HD constexpr auto subsc_aux_(index_range rng, As... args) const& { return range(rng).rotated().paren_aux_(args...).unrotated(); }
+	BOOST_MULTI_HD constexpr auto subsc_aux_(index_range rng, As... args) const& { return range_(rng).rotated().paren_aux_(args...).unrotated(); }
 	template<class... As>
 	BOOST_MULTI_HD constexpr auto subsc_aux_(intersecting_range<index> inr, As... args) const& -> decltype(auto) { return paren_aux_(intersection(this->extent(), inr), args...); }
 	template<class... As>
@@ -2857,11 +2857,12 @@ class subarray : public const_subarray<T, D, ElementPtr, Layout> {
 	// cppcheck-suppress-end duplInheritedMember ; to overwrite
 
  private:
-	using const_subarray<T, D, ElementPtr, Layout>::range;
+	using const_subarray<T, D, ElementPtr, Layout>::range_;
 	// NOLINTNEXTLINE(readability-identifier-naming)
-	BOOST_MULTI_HD constexpr auto range(index_range irng) && -> decltype(auto) { return std::move(*this).sliced(irng.front(), irng.front() + irng.size()); }  // cppcheck-suppress duplInheritedMember;
+	BOOST_MULTI_HD constexpr auto range_(index_range irng) && -> decltype(auto) { return std::move(*this).sliced(irng.front(), irng.front() + irng.size()); }  // cppcheck-suppress duplInheritedMember;
+
 	// NOLINTNEXTLINE(readability-identifier-naming)
-	BOOST_MULTI_HD constexpr auto range(index_range irng) & -> decltype(auto) { return sliced(irng.front(), irng.front() + irng.size()); }  // cppcheck-suppress duplInheritedMember;
+	BOOST_MULTI_HD constexpr auto range_(index_range irng) & -> decltype(auto) { return sliced(irng.front(), irng.front() + irng.size()); }  // cppcheck-suppress duplInheritedMember;
 
 	using const_subarray<T, D, ElementPtr, Layout>::paren_aux_;
 
@@ -2893,20 +2894,20 @@ class subarray : public const_subarray<T, D, ElementPtr, Layout> {
 
 	template<class... As>
 	BOOST_MULTI_HD constexpr auto paren_aux_(index_range irng, As... args) & {
-		return this->range(irng).rotated().paren_aux_(args...).unrotated();
+		return this->range_(irng).rotated().paren_aux_(args...).unrotated();
 	}
 	template<class... As>
 	BOOST_MULTI_HD constexpr auto paren_aux_(index_range irng, As... args) && {
-		return std::move(*this).range(irng).rotated().paren_aux_(args...).unrotated();
+		return std::move(*this).range_(irng).rotated().paren_aux_(args...).unrotated();
 	}
 
 	template<class... As>
 	BOOST_MULTI_HD constexpr auto subsc_aux_(index_range irng, As... args) & {
-		return this->range(irng).rotated().paren_aux_(args...).unrotated();
+		return this->range_(irng).rotated().paren_aux_(args...).unrotated();
 	}
 	template<class... As>
 	BOOST_MULTI_HD constexpr auto subsc_aux_(index_range irng, As... args) && {
-		return std::move(*this).range(irng).rotated().paren_aux_(args...).unrotated();
+		return std::move(*this).range_(irng).rotated().paren_aux_(args...).unrotated();
 	}
 
 	template<class... As>
@@ -3495,8 +3496,11 @@ class const_subarray<T, 0, ElementPtr, Layout>
 
 	auto transposed() const&              = delete;
 	auto flatted() const&                 = delete;
-	auto range() const& -> const_subarray = delete;
 
+ private:
+	auto range_() const& -> const_subarray = delete;
+
+ public:
 	auto operator~() const& = delete;
 
 	// a lightweigh type for multidimensional indexing, it has the indexing interface of an array but without size (extents) information
@@ -3997,7 +4001,7 @@ class const_subarray<T, 1, ElementPtr, Layout>  // NOLINT(misc-multiple-inherita
 
  private:
 	// NOLINTNEXTLINE(readability-identifier-naming)
-	BOOST_MULTI_HD constexpr auto range(index_range const& rng) const& { return sliced(rng.front(), rng.last()); }
+	BOOST_MULTI_HD constexpr auto range_(index_range const& rng) const& { return sliced(rng.front(), rng.last()); }
 
 	BOOST_MULTI_HD constexpr auto paren_aux_() const& { return const_subarray(this->layout(), this->base_); }
 	BOOST_MULTI_HD constexpr auto subsc_aux_() const& { return const_subarray(this->layout(), this->base_); }
@@ -4005,8 +4009,8 @@ class const_subarray<T, 1, ElementPtr, Layout>  // NOLINT(misc-multiple-inherita
 	BOOST_MULTI_HD constexpr auto paren_aux_(index idx) const& -> decltype(auto) { return operator[](idx); }
 	BOOST_MULTI_HD constexpr auto subsc_aux_(index idx) const& -> decltype(auto) { return operator[](idx); }
 
-	BOOST_MULTI_HD constexpr auto paren_aux_(index_range const& rng) const& { return range(rng); }
-	BOOST_MULTI_HD constexpr auto subsc_aux_(index_range const& rng) const& { return range(rng); }
+	BOOST_MULTI_HD constexpr auto paren_aux_(index_range const& rng) const& { return range_(rng); }
+	BOOST_MULTI_HD constexpr auto subsc_aux_(index_range const& rng) const& { return range_(rng); }
 
  public:
 	BOOST_MULTI_HD constexpr auto operator()() const& { return paren_aux_(); }
@@ -4018,7 +4022,7 @@ class const_subarray<T, 1, ElementPtr, Layout>  // NOLINT(misc-multiple-inherita
 	BOOST_MULTI_HD constexpr auto operator()(index idx) const -> decltype(auto) { return operator[](idx); }
 
 	/// Subarray spanning the given index range `rng` along the outermost dimension
-	BOOST_MULTI_HD constexpr auto operator()(index_range const& rng) const& { return range(rng); }
+	BOOST_MULTI_HD constexpr auto operator()(index_range const& rng) const& { return range_(rng); }
 
  private:
 	constexpr auto paren_aux_(intersecting_range<index> const& rng) const& -> decltype(auto) { return paren_aux_(intersection(this->extent(), rng)); }
