@@ -415,15 +415,19 @@ class extents_t {
 			return *this;
 		}
 
+		/// Addition operator, returns an iterator advanced by `n` 
 		constexpr auto operator+(difference_type n) const { return iterator{idx_ + n, rest_}; }
+
+		/// Subtraction operator, returns an iterator decremented by `n` 
 		constexpr auto operator-(difference_type n) const { return iterator{idx_ - n, rest_}; }
 
-		/// Substract operator for iterators
+		/// Substraction operator between iterators
 		friend constexpr auto operator-(iterator const& self, iterator const& other) -> difference_type {
 			assert(self.rest_ == other.rest_);
 			return self.idx_ - other.idx_;
 		}
 
+		/// Addition operator with an integer, from the left
 		friend constexpr auto operator+(difference_type n, iterator const& self) { return self + n; }
 
 		constexpr auto operator++() -> auto& {
@@ -446,17 +450,19 @@ class extents_t {
 			return ret;
 		}
 
+		/// Dereference operator, gets the current index in the leading dimension together with the extents of the remaining dimensions (an index value for D == 1)
 		constexpr auto operator*() const {
-			// multi::detail::what(rest_);
 			return ht_tuple(idx_, rest_.base());
 		}
 
+		/// Subscript operator, refers to the `n`th position after or before this iterator position for positive or negative `n` respectively (same as `*(it + n)`)`
 		BOOST_MULTI_HD constexpr auto operator[](difference_type const& n) const -> reference { return *((*this) + n); }
 
 		friend constexpr auto operator==(iterator const& self, iterator const& other) {
 			assert(self.rest_ == other.rest_);
 			return self.idx_ == other.idx_;
 		}
+
 		friend constexpr auto operator!=(iterator const& self, iterator const& other) {
 			assert(self.rest_ == other.rest_);
 			return self.idx_ != other.idx_;
@@ -543,6 +549,7 @@ class extents_t {
 
 			iterator() = default;
 
+			/// Dereference operator, gets the tuple of indices of the current element
 			BOOST_MULTI_HD constexpr auto operator*() const -> reference { return ns_; }
 
 			BOOST_MULTI_HD constexpr auto operator++() -> iterator& {
@@ -568,18 +575,24 @@ class extents_t {
 				return ret;
 			}  // NOLINT(cert-dcl21-cpp)
 
+			/// Subtraction operator, returns an iterator moved back by `n` elements in canonical order`
 			BOOST_MULTI_HD constexpr auto operator+=(difference_type n) -> iterator& {
 				ns_ = xs_.at_position_(position_() + n);
 				return *this;
 			}
 			BOOST_MULTI_HD constexpr auto operator-=(difference_type n) -> iterator& { return (*this) += -n; }
 
+			/// Addition operator, returns an iterator advanced by `n` elements in canonical order
 			BOOST_MULTI_HD constexpr auto        operator+(difference_type n) const { return iterator{*this} += n; }
+
+			/// Subtraction operator, returns an iterator moved back by `n` elements in canonical order
 			BOOST_MULTI_HD constexpr auto        operator-(difference_type n) const { return iterator{*this} -= n; }
+
 			friend BOOST_MULTI_HD constexpr auto operator+(difference_type n, iterator const& self) -> iterator { return self + n; }  // `n + it` form, required by std::random_access_iterator
 
 			friend BOOST_MULTI_HD constexpr auto operator-(iterator const& self, iterator const& other) -> difference_type { return self.position_() - other.position_(); }
 
+			/// Subscript operator, same as `*(it + n)`
 			BOOST_MULTI_HD constexpr auto operator[](difference_type n) const { return *((*this) + n); }
 
 			friend BOOST_MULTI_HD constexpr auto operator==(iterator const& self, iterator const& other) { return self.ns_ == other.ns_; }

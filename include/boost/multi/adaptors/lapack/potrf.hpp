@@ -41,7 +41,7 @@ auto potrf(filling uplo, Iterator first, Iterator last)
 template<class A2D>
 BOOST_MULTI_NODISCARD("result has information of order of minor through .size() member")
 auto potrf(filling uplo, A2D&& A)  // NOLINT(readability-identifier-length) conventional lapack name
-->decltype(potrf(uplo, A.begin(), A.end()), A({0, 1}))
+->decltype(potrf(uplo, A.begin(), A.end()), A(multi::index_range(0, 1)))  // not A({0, 1}): Circle (build 246) cannot mangle a braced list in a signature
 {
 	using lapack::flip;
 

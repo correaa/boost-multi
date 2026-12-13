@@ -916,6 +916,7 @@ struct                                                                         /
 	BOOST_MULTI_HD constexpr auto data_elements() const& -> element_const_ptr { return this->base_; }                                                               // cppcheck-suppress duplInheritedMember ; to override
 	BOOST_MULTI_HD constexpr auto data_elements() && -> typename dynamic_array::element_move_ptr { return typename dynamic_array::element_move_ptr{this->base_}; }  // cppcheck-suppress duplInheritedMember ; to override
 
+	/// returns the base for internal pointer arithmetic
 	constexpr auto base() & -> typename dynamic_array::element_ptr { return ref_::base(); }                                                        // cppcheck-suppress duplInheritedMember
 	constexpr auto base() const& -> typename dynamic_array::element_const_ptr { return typename dynamic_array::element_const_ptr{ref_::base()}; }  // cppcheck-suppress duplInheritedMember
 

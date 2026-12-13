@@ -314,7 +314,11 @@ struct affine : addable2<T, Difference>
 #endif
 template<class T>
 class random_iterable {
- protected:
+#ifndef __circle_lang__
+ protected:  // Circle (build 246) rejects the protected constructor when T is built through a constructor inherited from a base (1D const_subarray from array_types)
+#else
+ public:
+#endif
 	random_iterable() = default;  // NOLINT(bugprone-crtp-constructor-accessibility)
 	friend T;
 

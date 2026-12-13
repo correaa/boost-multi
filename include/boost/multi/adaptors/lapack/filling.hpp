@@ -27,8 +27,10 @@ enum class filling : char {
 
 #ifdef __clang__
 #pragma clang diagnostic push
+#ifdef __has_warning  // Circle defines __clang__ but not __has_warning
 #if __has_warning("-Wswitch-default")  // clang >= 18
 #pragma clang diagnostic ignored "-Wswitch-default"
+#endif
 #endif
 #endif
 
@@ -41,9 +43,7 @@ inline auto flip(filling side) -> filling {
 }
 
 #ifdef __clang__
-#if __has_warning("-Wswitch-default")  // clang >= 18
 #pragma clang diagnostic pop
-#endif
 #endif
 
 #ifdef __NVCOMPILER
