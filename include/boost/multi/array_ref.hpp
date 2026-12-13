@@ -2493,8 +2493,9 @@ class move_subarray : public subarray<T, D, ElementPtr, Layout> {
 
 	/// returns a move-iterator (moves on dereference) to the beginning (in the leading dimension)
 	BOOST_MULTI_HD constexpr auto begin() && { return this->mbegin(); }  // cppcheck-suppress duplInheritedMember ; to overwrite
+
 	/// returns a move-iterator (moves on dereference) to the end (in the leading dimension)
-	BOOST_MULTI_HD constexpr auto end() && { return this->mend(); }      // cppcheck-suppress duplInheritedMember ; to overwrite
+	BOOST_MULTI_HD constexpr auto end() && { return this->mend(); }  // cppcheck-suppress duplInheritedMember ; to overwrite
 };
 
 #ifdef __clang__

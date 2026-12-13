@@ -6,6 +6,12 @@
     `<<target#,text>>` instead of `xref:target[text]`, since the xref macro target cannot contain `[`
     (Asciidoctor renders it as literal text). Antora resolves both forms as page references.
 
+    Second change: `&` in a link target (e.g. the page of `using subarray<...>::operator&;`, named
+    `operator&.adoc`) is written as `{amp}`. Asciidoctor escapes `&` to `&amp;` before parsing the xref,
+    so Antora would look for `operator&amp;.adoc` and leave the link unresolved; the `{amp}` attribute
+    is expanded after that escaping, so the target reaches Antora as `operator&.adoc`.
+    https://github.com/cppalliance/mrdocs/issues/1375
+
     Do not relativize links as asciidoc does not support it.
 
     https://gitlab.com/antora/antora/-/issues/428
@@ -17,7 +23,7 @@
 {{~else if (ends_with href "].adoc")~}}
     <<{{{remove_prefix href "/"}}}#,{{> @partial-block }}>>
 {{~else if (starts_with href "/")~}}
-    xref:{{{remove_prefix href "/"}}}[{{> @partial-block }}]
+    xref:{{{replace (remove_prefix href "/") "&" "{amp}"}}}[{{> @partial-block }}]
 {{~else if (starts_with href ".")~}}
     xref:{{{href}}}[{{> @partial-block }}]
 {{~else~}}
