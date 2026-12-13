@@ -433,6 +433,7 @@ struct iterator_system<::boost::multi::detail::elements_iterator_t<Pointer, Layo
 };
 #endif  // BOOST_MULTI_ADAPTORS_THRUST_OMP_HPP
 
+// TODO(correaa) remove, superceeded
 template<class T, class UF, class Ptr, class Ref>
 struct iterator_system<::boost::multi::transform_ptr<T, UF, Ptr, Ref>> {  // TODO(correaa) might need changes for IsConst templating
 	using type = typename ::thrust::iterator_system<Ptr>::type;
