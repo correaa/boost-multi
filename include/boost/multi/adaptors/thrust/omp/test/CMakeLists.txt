@@ -73,6 +73,20 @@ else()
         target_link_libraries(omp.cpp.x PRIVATE multi Boost::boost)
 
         add_test(NAME omp.cpp.x COMMAND $<TARGET_FILE:omp.cpp.x>)
+
+        # host-only (CPP device system), no multi Thrust adaptor: Thrust finds the system of multi's iterators by itself (issue #177)
+        thrust_create_target(ThrustCPP DEVICE CPP)
+        target_compile_definitions(ThrustCPP INTERFACE $<$<CXX_COMPILER_ID:NVHPC>:CCCL_DISABLE_FLOAT128_SUPPORT>)
+
+        add_executable(thrust_iterator_system.cpp.x iterator_system.cpp)
+        target_include_directories(thrust_iterator_system.cpp.x SYSTEM PUBLIC
+            ${_THRUST_INCLUDE_DIR}
+            "${cccl-cmake_SOURCE_DIR}/libcudacxx/include"
+            "${cccl-cmake_SOURCE_DIR}/cub"
+        )
+        target_link_libraries(thrust_iterator_system.cpp.x PRIVATE ThrustCPP multi Boost::boost)
+
+        add_test(NAME thrust_iterator_system.cpp.x COMMAND $<TARGET_FILE:thrust_iterator_system.cpp.x>)
     else()
         message(WARNING "Cannot find OpenMP, Thrust-OMP adaptor will not be tested. If you want this feature install the OpenMP runtime, for example please run:"
                         "\n    sudo apt install libomp-dev    # for clang, or libgomp1 for gcc, in Ubuntu"

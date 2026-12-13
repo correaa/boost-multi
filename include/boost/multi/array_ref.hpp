@@ -96,8 +96,8 @@ inline constexpr bool force_element_trivial_default_construction<std::complex<fl
 
 #include "boost/multi/detail/adl.hpp"  // TODO(correaa) remove instantiation of force_element_trivial in this header
 #include "boost/multi/detail/config/ASSERT.hpp"
+#include "boost/multi/detail/iterator_category.hpp"  // for pointer_category_or
 #include "boost/multi/detail/layout.hpp"  // IWYU pragma: export
-// #include "boost/multi/detail/memory.hpp"          // for pointer_traits
 #include "boost/multi/detail/operators.hpp"       // for random_iterable
 #include "boost/multi/detail/pointer_traits.hpp"  // IWYU pragma: export
 #include "boost/multi/detail/serialization.hpp"
@@ -721,7 +721,7 @@ struct array_iterator  // NOLINT(misc-multiple-inheritance,fuchsia-multiple-inhe
 	template<class Element2>
 	using rebind = array_iterator<std::decay_t<Element2>, D, typename std::pointer_traits<ElementPtr>::template rebind<Element2>, IsConst, IsMove, Stride>;
 
-	using iterator_category = std::random_access_iterator_tag;
+	using iterator_category = detail::pointer_category_or<element_ptr, std::random_access_iterator_tag>;  // the pointer's category if it refines random access (e.g. carries a Thrust system)
 
 	constexpr static dimensionality_type rank_v = D;
 
@@ -1049,7 +1049,7 @@ struct elements_iterator_t
 	/// Reference type (e.g. `T&`)
 	using reference         = std::remove_const_t<typename std::iterator_traits<Pointer>::reference>;  // TODO(correaa) investigate why top-level const reaches here
 	/// Category of iterator (generally random access)
-	using iterator_category = std::random_access_iterator_tag;
+	using iterator_category = detail::pointer_category_or<Pointer, std::random_access_iterator_tag>;  // the pointer's category if it refines random access (e.g. carries a Thrust system)
 	/// Const pointer type of the element of the sequence (e.g. `T const*`)
 	using const_pointer     = typename std::pointer_traits<pointer>::template rebind<value_type const>;
 
@@ -3188,7 +3188,7 @@ struct array_iterator<Element, 1, Ptr, IsConst, IsMove, Stride>  // NOLINT(cppco
 
 	using difference_type = typename affine::difference_type;
 
-	using iterator_category = typename stride_traits<Stride>::category;
+	using iterator_category = detail::pointer_category_or<Ptr, typename stride_traits<Stride>::category>;  // the pointer's category if it refines random access (e.g. carries a Thrust system)
 	using iterator_concept  = typename stride_traits<Stride>::category;
 
 	using element      = Element;
