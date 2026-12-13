@@ -74,17 +74,16 @@ else()
 
         add_test(NAME omp.cpp.x COMMAND $<TARGET_FILE:omp.cpp.x>)
 
-        # host-only (CPP device system), no multi Thrust adaptor: Thrust finds the system of multi's iterators by itself (issue #177)
-        thrust_create_target(ThrustCPP DEVICE CPP)
-        target_compile_definitions(ThrustCPP INTERFACE $<$<CXX_COMPILER_ID:NVHPC>:CCCL_DISABLE_FLOAT128_SUPPORT>)
-
+        # no multi Thrust adaptor: Thrust finds the system of multi's iterators by itself (issue #177)
+        # the test defines its own system, so Thrust's device system is irrelevant; ThrustOMP (as omp.cpp.x) and not a separate CPP target,
+        # whose THRUST_DEVICE_SYSTEM would clash with builds that set it globally (e.g. -DTHRUST_DEVICE_SYSTEM=THRUST_DEVICE_SYSTEM_OMP in CMAKE_CXX_FLAGS)
         add_executable(thrust_iterator_system.cpp.x iterator_system.cpp)
         target_include_directories(thrust_iterator_system.cpp.x SYSTEM PUBLIC
             ${_THRUST_INCLUDE_DIR}
             "${cccl-cmake_SOURCE_DIR}/libcudacxx/include"
             "${cccl-cmake_SOURCE_DIR}/cub"
         )
-        target_link_libraries(thrust_iterator_system.cpp.x PRIVATE ThrustCPP multi Boost::boost)
+        target_link_libraries(thrust_iterator_system.cpp.x PRIVATE ThrustOMP multi Boost::boost)
 
         add_test(NAME thrust_iterator_system.cpp.x COMMAND $<TARGET_FILE:thrust_iterator_system.cpp.x>)
     else()
