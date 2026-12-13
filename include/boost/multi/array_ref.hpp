@@ -3494,8 +3494,8 @@ class const_subarray<T, 0, ElementPtr, Layout>
 	BOOST_MULTI_HD constexpr auto unrotated() const& { return operator()(); }
 	BOOST_MULTI_HD constexpr auto unordered() const& { return operator()(); }
 
-	auto transposed() const&              = delete;
-	auto flatted() const&                 = delete;
+	auto transposed() const& = delete;
+	auto flatted() const&    = delete;
 
  private:
 	auto range_() const& -> const_subarray = delete;  // NOLINT(hicpp-use-equals-delete,modernize-use-equals-delete)
