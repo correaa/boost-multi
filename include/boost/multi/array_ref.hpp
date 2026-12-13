@@ -97,9 +97,9 @@ inline constexpr bool force_element_trivial_default_construction<std::complex<fl
 #include "boost/multi/detail/adl.hpp"  // TODO(correaa) remove instantiation of force_element_trivial in this header
 #include "boost/multi/detail/config/ASSERT.hpp"
 #include "boost/multi/detail/iterator_category.hpp"  // for pointer_category_or
-#include "boost/multi/detail/layout.hpp"  // IWYU pragma: export
-#include "boost/multi/detail/operators.hpp"       // for random_iterable
-#include "boost/multi/detail/pointer_traits.hpp"  // IWYU pragma: export
+#include "boost/multi/detail/layout.hpp"             // IWYU pragma: export
+#include "boost/multi/detail/operators.hpp"          // for random_iterable
+#include "boost/multi/detail/pointer_traits.hpp"     // IWYU pragma: export
 #include "boost/multi/detail/serialization.hpp"
 #include "boost/multi/detail/types.hpp"  // for dimensionality_type  // IWYU pragma: export
 
