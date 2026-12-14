@@ -80,6 +80,7 @@ run fill_segmented.cpp ;
 run fix_complex.cpp ;
 run flatted.cpp ;
 run flattened.cpp ;
+run flattened_iteration.cpp ;
 run for_each.cpp ;
 run for_each_segmented.cpp ;
 run index_range.cpp ;

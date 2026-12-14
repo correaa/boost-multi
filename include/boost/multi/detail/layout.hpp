@@ -290,6 +290,24 @@ class bistride {
 
 	auto nelems2() const { return nelems2_; }  // cppcheck-suppress functionStatic;  // bug in cppcheck 2,.20
 
+	friend BOOST_MULTI_HD constexpr auto operator==(bistride const& self, bistride const& other) -> bool {
+		return self.stride1_ == other.stride1_ && self.stride2_ == other.stride2_ && self.nelems2_ == other.nelems2_ && self.ptr_ == other.ptr_ && self.n_ == other.n_;
+	}
+	friend BOOST_MULTI_HD constexpr auto operator!=(bistride const& self, bistride const& other) -> bool { return !(self == other); }
+
+	// logical position of `ptr` in the segmented sequence (segment index times segment size plus the
+	// index inside the segment); one-past-the-last of a segment and the start of the next segment have
+	// the same position, so an end computed either way compares equal
+	template<class Ptr>
+	BOOST_MULTI_HD constexpr auto position(Ptr const& ptr) const -> std::ptrdiff_t {
+		auto const dist = ptr - static_cast<Ptr>(ptr_);
+		return ((dist / stride1_) * (nelems2_ / stride2_)) + ((dist % stride1_) / stride2_);  // mull-ignore: cxx_div_to_mul
+	}
+
+	// number of increments from `first` to `last`
+	template<class Ptr>
+	BOOST_MULTI_HD constexpr auto distance(Ptr const& first, Ptr const& last) const -> std::ptrdiff_t { return position(last) - position(first); }
+
 	using category = std::random_access_iterator_tag;
 
 	BOOST_MULTI_HD constexpr explicit bistride(stride1_type stride1, stride2_type stride2, multi::ssize_t size, Pointer ptr)  // NOLINT(bugprone-easily-swappable-parameters)
@@ -339,13 +357,19 @@ class bistride {
 		// vvv TODO(correaa) Survived: Replaced / with *
 		auto const inner = (dist % self.stride1_) / self.stride2_;  // mull-ignore: cxx_div_to_mul
 
-		auto const shift = inner + self.n_;
+		auto const shift = inner + self.n_;  // negative when moving back past the start of the segment
 		auto const size2 = self.nelems2_ / self.stride2_;
 
-		auto const new_outer = (shift / size2) + outer;
-		auto const new_inner = shift % size2;
+		auto const new_inner = ((shift % size2) + size2) % size2;  // floor division, for any sign of `shift`
+		auto const new_outer = ((shift - new_inner) / size2) + outer;
 
 		return base_aux + (new_outer * self.stride1_) + (new_inner * self.stride2_);  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+	}
+
+	template<class Ptr>
+	friend BOOST_MULTI_HD constexpr auto operator-=(Ptr& ptr, bistride const& self) -> Ptr& {
+		ptr = ptr + bistride{self.stride1_, self.stride2_, self.nelems2_, self.ptr_, -self.n_};
+		return ptr;
 	}
 
 	template<class Ptr>

@@ -3289,6 +3289,12 @@ struct array_iterator<Element, 1, Ptr, IsConst, IsMove, Stride>  // NOLINT(cppco
 	BOOST_MULTI_HD constexpr auto stride() const -> stride_type { return stride_; }
 	friend constexpr auto         stride(array_iterator const& self) -> stride_type { return self.stride_; }
 
+ private:
+	// a two-level stride (e.g. from flattened()) is not a number: iterators then compare by logical position,
+	// because an end can sit one past the last element of a segment or at the start of the next one
+	static constexpr bool is_segmented_stride = !std::is_convertible_v<stride_type, difference_type>;
+
+ public:
 #if defined(__clang__) && (__clang_major__ >= 16) && !defined(__INTEL_LLVM_COMPILER)
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wunsafe-buffer-usage"  // TODO(correaa) use checked span
@@ -3315,20 +3321,28 @@ struct array_iterator<Element, 1, Ptr, IsConst, IsMove, Stride>  // NOLINT(cppco
 #endif
 
 	BOOST_MULTI_HD constexpr auto operator-(array_iterator const& other) const -> difference_type {
-		BOOST_MULTI_ASSERT(stride() != 0);
-		BOOST_MULTI_ASSERT(stride() == other.stride());
-		BOOST_MULTI_ASSERT((ptr_ - other.ptr_) % stride() == 0);
-		return (ptr_ - other.ptr_) / stride();  // with struct-overflow=3 error: assuming signed overflow does not occur when simplifying `X - Y > 0` to `X > Y` [-Werror=strict-overflow]
+		if constexpr(is_segmented_stride) {
+			BOOST_MULTI_ASSERT(stride() == other.stride());
+			return stride_.distance(other.ptr_, ptr_);
+		} else {
+			BOOST_MULTI_ASSERT(stride() != 0);
+			BOOST_MULTI_ASSERT(stride() == other.stride());
+			BOOST_MULTI_ASSERT((ptr_ - other.ptr_) % stride() == 0);
+			return (ptr_ - other.ptr_) / stride();  // with struct-overflow=3 error: assuming signed overflow does not occur when simplifying `X - Y > 0` to `X > Y` [-Werror=strict-overflow]
+		}
 	}
 
 	BOOST_MULTI_HD constexpr auto operator==(array_iterator const& other) const noexcept {
 		BOOST_MULTI_ASSERT(this->stride_ == other.stride_);
-		return this->ptr_ == other.ptr_;
+		if constexpr(is_segmented_stride) {
+			return this->stride_.distance(other.ptr_, this->ptr_) == 0;
+		} else {
+			return this->ptr_ == other.ptr_;
+		}
 	}
 
 	BOOST_MULTI_HD constexpr auto operator!=(array_iterator const& other) const noexcept {
-		BOOST_MULTI_ASSERT(this->stride_ == other.stride_);
-		return this->ptr_ != other.ptr_;
+		return !operator==(other);
 	}
 
 	template<bool OtherIsConst, std::enable_if_t<OtherIsConst != IsConst, int> = 0>  // NOLINT(modernize-use-constraints) for C++20
