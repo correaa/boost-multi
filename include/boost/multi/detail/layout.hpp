@@ -8,7 +8,6 @@
 
 #include "boost/multi/detail/config/NODISCARD.hpp"
 #include "boost/multi/detail/config/NO_UNIQUE_ADDRESS.hpp"
-
 #include "boost/multi/detail/extents.hpp"        // IWYU pragma: export  // for index_extension, extension_t, tuple, intersection, range, operator!=, operator==
 #include "boost/multi/detail/index_range.hpp"    // IWYU pragma: export  // for index_extension, extension_t, tuple, intersection, range, operator!=, operator==
 #include "boost/multi/detail/operators.hpp"      // IWYU pragma: export  // for equality_comparable
@@ -35,7 +34,7 @@
 
 #if (__cplusplus >= 202002L || (defined(_MSVC_LANG) && _MSVC_LANG >= 202002L)) && __has_include(<ranges>)
 #if !defined(__clang_major__) || !(__clang_major__ == 16)
-#include <ranges>    // IWYU pragma: keep
+#include <ranges>  // IWYU pragma: keep
 #endif
 #endif
 
@@ -173,9 +172,9 @@ class contiguous_layout {
 
 	using indexes = tuple<index>;
 
-	using extent_type = multi::extent_t<index>;
-	using extension_type [[deprecated]] = multi::extent_t<index>;
-	using extents_type = multi::extents_t<1>;
+	using extent_type                                       = multi::extent_t<index>;
+	using extension_type [[deprecated]]                     = multi::extent_t<index>;
+	using extents_type                                      = multi::extents_t<1>;
 	using extensions_type [[deprecated("use extent_type")]] = multi::extents_t<1>;
 
 	using stride_type  = std::integral_constant<int, 1>;
@@ -226,7 +225,7 @@ class contiguous_layout {
 	static BOOST_MULTI_HD constexpr auto stride() { return std::integral_constant<int, 1>{}; }
 	static BOOST_MULTI_HD constexpr auto offset() { return std::integral_constant<int, 0>{}; }
 
-	BOOST_MULTI_HD constexpr auto extent() const { return extent_type{0, nelems_}; }
+	BOOST_MULTI_HD constexpr auto                extent() const { return extent_type{0, nelems_}; }
 	[[deprecated]] BOOST_MULTI_HD constexpr auto extension() const { return extent_type{0, nelems_}; }
 
 	/// returns the total number of elements in the array
@@ -238,7 +237,7 @@ class contiguous_layout {
 	BOOST_MULTI_HD constexpr auto nelems() const noexcept { return nelems_; }
 
 	[[deprecated]] BOOST_MULTI_HD constexpr auto extensions() const { return multi::extents_t<1>{extent()}; }
-	BOOST_MULTI_HD constexpr auto extents() const { return multi::extents_t<1>{extent()}; }
+	BOOST_MULTI_HD constexpr auto                extents() const { return multi::extents_t<1>{extent()}; }
 
 	BOOST_MULTI_HD constexpr auto is_empty() const -> bool { return nelems_ == 0; }
 
@@ -253,10 +252,10 @@ class contiguous_layout {
 		assert(count <= this->size());
 
 		return contiguous_layout(
-			/*this->*/sub(),
-			/*this->*/stride(),
-			/*this->*/offset(),
-			/*this->*/stride() * (this->size() - count)
+			/*this->*/ sub(),
+			/*this->*/ stride(),
+			/*this->*/ offset(),
+			/*this->*/ stride() * (this->size() - count)
 		);
 	}
 
@@ -279,10 +278,10 @@ class bistride {
 	using offset_type  = std::ptrdiff_t;
 
  private:
-	stride1_type stride1_;
-	stride2_type stride2_;
+	stride1_type   stride1_;
+	stride2_type   stride2_;
 	multi::ssize_t nelems2_;
-	Pointer ptr_;
+	Pointer        ptr_;
 	std::ptrdiff_t n_;
 
  public:
@@ -304,10 +303,10 @@ class bistride {
 		return bistride{stride1_, stride2_, nelems2_, ptr_, n /**n_*/};
 	}
 
-	#if (defined(__clang__) && (__clang_major__ >= 16)) && !defined(__INTEL_LLVM_COMPILER)
-	#pragma clang diagnostic push
-	#pragma clang diagnostic ignored "-Wunsafe-buffer-usage"
-	#endif
+#if (defined(__clang__) && (__clang_major__ >= 16)) && !defined(__INTEL_LLVM_COMPILER)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wunsafe-buffer-usage"
+#endif
 	template<class Ptr>
 	friend BOOST_MULTI_HD constexpr auto operator+=(Ptr& ptr, bistride const& self) -> Ptr& {
 		ptr = ptr + self;
@@ -324,7 +323,7 @@ class bistride {
 		// 		ptr = static_cast<Ptr>(self.ptr_);  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 		// 	}
 		// } else {
-			ptr = ptr + self;
+		ptr = ptr + self;
 		// }
 		return ptr;
 	}
@@ -333,9 +332,9 @@ class bistride {
 
 	template<class Ptr>
 	friend BOOST_MULTI_HD constexpr auto operator+(Ptr const& ptr, bistride const& self) {
-		auto base_aux = static_cast<Ptr>(self.ptr_);
-		auto const dist = ptr - base_aux;
-		auto const outer = dist / self.stride1_;
+		auto       base_aux = static_cast<Ptr>(self.ptr_);
+		auto const dist     = ptr - base_aux;
+		auto const outer    = dist / self.stride1_;
 
 		// vvv TODO(correaa) Survived: Replaced / with *
 		auto const inner = (dist % self.stride1_) / self.stride2_;  // mull-ignore: cxx_div_to_mul
@@ -351,15 +350,15 @@ class bistride {
 
 	template<class Ptr>
 	BOOST_MULTI_HD constexpr auto segment_base(Ptr const& ptr) const {
-		auto base_aux = static_cast<Ptr>(ptr_);
-		auto const dist = ptr - base_aux;
+		auto       base_aux      = static_cast<Ptr>(ptr_);
+		auto const dist          = ptr - base_aux;
 		auto const segment_index = dist / stride1_;
-		auto ret = base_aux + (segment_index * stride1_);  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+		auto       ret           = base_aux + (segment_index * stride1_);  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 		return ret;
 	}
-	#if (defined(__clang__) && (__clang_major__ >= 16)) && !defined(__INTEL_LLVM_COMPILER)
-	#pragma clang diagnostic pop
-	#endif
+#if (defined(__clang__) && (__clang_major__ >= 16)) && !defined(__INTEL_LLVM_COMPILER)
+#pragma clang diagnostic pop
+#endif
 };
 
 template<dimensionality_type D, class Pointer = void*>
@@ -371,7 +370,7 @@ struct bilayout {
 	using stride1_type = difference_type;
 	using stride2_type = difference_type;
 	// using bistride_type = std::pair<index, index>;
-	using sub_type = detail::layout_t<D - 1>;
+	using sub_type     = detail::layout_t<D - 1>;
 
 	using dimensionality_type    = typename sub_type::dimensionality_type;
 	using rank                   = std::integral_constant<dimensionality_type, sub_type::rank::value + 1>;
@@ -398,22 +397,22 @@ struct bilayout {
 	)
 	: stride1_{stride1}, nelems1_{nelems1}, stride2_{stride2}, nelems2_{nelems2}, sub_{std::move(sub)}, ptr_{ptr} {}
 
-	using offset_type     = std::ptrdiff_t;
+	using offset_type = std::ptrdiff_t;
 
 	using stride_type = bistride<stride1_type, stride2_type, size_type, Pointer>;
 
-	using index_range     = multi::range<index>;
-	using extent_type  = void;
+	using index_range                   = multi::range<index>;
+	using extent_type                   = void;
 	using extension_type [[deprecated]] = void;
 
-	using extents_type = extents_t<D>;
+	using extents_type                                    = extents_t<D>;
 	using extensions_type [[deprecated("use extents_t")]] = extents_type;
 
 	// using extents_type  = void;
 	// using extensions_type [[deprecated]] = void;
 
-	using sizes_type      = void;
-	using indexes         = void;
+	using sizes_type = void;
+	using indexes    = void;
 
 	using strides_type = void;
 
@@ -424,19 +423,19 @@ struct bilayout {
 	auto num_elements() const = delete;
 
 	BOOST_MULTI_HD static constexpr auto offset() { return offset_type{}; }
-	BOOST_MULTI_HD constexpr auto size() const { return (nelems2_ / stride2_) * (nelems1_ / stride1_); }
+	BOOST_MULTI_HD constexpr auto        size() const { return (nelems2_ / stride2_) * (nelems1_ / stride1_); }
 
-	constexpr auto nelems() const { return nelems1_ - stride1_ + nelems2_; }  // span to one-past-end: (nsegs-1) outer strides + the last segment (NOT just nelems2_, which is one segment short)
-	[[deprecated("use extent")]] void extension() const  = delete;
-	constexpr auto extent() const { return multi::extent_t{0, size()}; }
+	constexpr auto                    nelems() const { return nelems1_ - stride1_ + nelems2_; }  // span to one-past-end: (nsegs-1) outer strides + the last segment (NOT just nelems2_, which is one segment short)
+	[[deprecated("use extent")]] void extension() const = delete;
+	constexpr auto                    extent() const { return multi::extent_t{0, size()}; }
 
 	[[deprecated("use extents")]] auto extensions() const = delete;
-	auto extents() const = delete;
+	auto                               extents() const    = delete;
 
-	auto is_empty() const   = delete;
-	auto empty() const      = delete;
+	auto                          is_empty() const = delete;
+	auto                          empty() const    = delete;
 	BOOST_MULTI_HD constexpr auto sub() const { return sub_; }
-	auto sizes() const      = delete;
+	auto                          sizes() const = delete;
 
 	auto is_compact() const = delete;
 
@@ -445,9 +444,9 @@ struct bilayout {
 
 template<class Ptr>
 class segmented_ptr {
-	Ptr ptr_;
-	Ptr first_;
-	Ptr last_;
+	Ptr            ptr_;
+	Ptr            first_;
+	Ptr            last_;
 	std::ptrdiff_t stride_;
 
  public:
@@ -476,7 +475,7 @@ class segmented_ptr {
 namespace detail {
 template<dimensionality_type D, typename SSize>
 struct layout_t
-	: multi::equality_comparable<layout_t<D, SSize>> {
+: multi::equality_comparable<layout_t<D, SSize>> {
 	template<class Ptr = void*>
 	auto flatten(Ptr ptr) const {
 		return bilayout<D - 1, Ptr>(
@@ -497,7 +496,7 @@ struct layout_t
 	using difference_type = std::make_signed_t<size_type>;
 
 	/// indexing type in the leading dimension (usually `std::ptrdiff_t`)
-	using index           = difference_type;
+	using index = difference_type;
 
 	using index_extension = multi::index_extension;
 	using index_range     = multi::range<index>;
@@ -510,13 +509,13 @@ struct layout_t
 	using offsets_type = typename boost::multi::detail::tuple_prepend<offset_type, typename sub_type::offsets_type>::type;
 	using nelemss_type = typename boost::multi::detail::tuple_prepend<nelems_type, typename sub_type::nelemss_type>::type;
 
-	using extent_type = index_extension;  // not index_range!
+	using extent_type                   = index_extension;  // not index_range!
 	using extension_type [[deprecated]] = index_extension;  // not index_range!
 
 	using extensions_type [[deprecated]] = extents_t<rank::value>;
-	using extents_type = extents_t<rank::value>;
+	using extents_type                   = extents_t<rank::value>;
 
-	using sizes_type      = typename boost::multi::detail::tuple_prepend<size_type, typename sub_type::sizes_type>::type;
+	using sizes_type = typename boost::multi::detail::tuple_prepend<size_type, typename sub_type::sizes_type>::type;
 
 	using indexes = typename boost::multi::detail::tuple_prepend<index, typename sub_type::indexes>::type;
 
@@ -534,7 +533,8 @@ struct layout_t
 	offset_type offset_;
 	nelems_type nelems_;
 
-	template<dimensionality_type, typename> friend struct layout_t;
+	template<dimensionality_type, typename>
+	friend struct layout_t;
 
  public:
 	layout_t() = default;
@@ -556,27 +556,29 @@ struct layout_t
 	}
 
  public:
-	#ifdef __NVCC__
-	#pragma nv_diagnostic push
-	#pragma nv_diag_suppress = 20013  // TODO(correa) use multi::apply  // calling a constexpr __host__ function("apply") from a __host__ __device__ function("layout_t") is not allowed.
-	#endif
+#ifdef __NVCC__
+#pragma nv_diagnostic push
+#pragma nv_diag_suppress = 20013  // TODO(correa) use multi::apply  // calling a constexpr __host__ function("apply") from a __host__ __device__ function("layout_t") is not allowed.
+#endif
  private:
 	template<class... Args>
-	static BOOST_MULTI_HD constexpr auto std_apply_(Args&&... args) ->decltype(auto) { using std::apply; return apply(std::forward<Args>(args)...); }
+	static BOOST_MULTI_HD constexpr auto std_apply_(Args&&... args) -> decltype(auto) {
+		using std::apply;
+		return apply(std::forward<Args>(args)...);
+	}
 
  public:
 	BOOST_MULTI_HD constexpr explicit layout_t(extents_type const& exts)
-	: sub_{apply_        ([](auto const&... subexts) -> auto { return multi::extents_t<D - 1>{subexts...}; }, detail::tail(exts.base()))}
-	// : sub_{/*std::*/apply([](auto const&... subexts) { return multi::extents_t<D - 1>{subexts...}; }, detail::tail(exts.base()))}
-	, stride_{sub_.num_elements() ? sub_.num_elements() : 1}
-	, offset_{exts.extent().first() * stride_}
-	, nelems_{exts.size() * sub().num_elements()} {}
+	: sub_{apply_([](auto const&... subexts) -> auto { return multi::extents_t<D - 1>{subexts...}; }, detail::tail(exts.base()))}
+	  // : sub_{/*std::*/apply([](auto const&... subexts) { return multi::extents_t<D - 1>{subexts...}; }, detail::tail(exts.base()))}
+	  ,
+	  stride_{sub_.num_elements() ? sub_.num_elements() : 1}, offset_{exts.extent().first() * stride_}, nelems_{exts.size() * sub().num_elements()} {}
 
 	BOOST_MULTI_HD constexpr explicit layout_t(extents_type const& exts, strides_type const& strds)
 	: sub_{std::apply([](auto const&... subexts) -> auto { return multi::extents_t<D - 1>{subexts...}; }, detail::tail(exts.base())), detail::tail(strds)}, stride_{boost::multi::detail::get<0>(strds)}, offset_{boost::multi::detail::get<0>(exts.base()).first() * stride_}, nelems_{boost::multi::detail::get<0>(exts.base()).size() * sub().num_elements()} {}
-	#ifdef __NVCC__
-	#pragma nv_diagnostic pop
-	#endif
+#ifdef __NVCC__
+#pragma nv_diagnostic pop
+#endif
 
 	BOOST_MULTI_HD constexpr explicit layout_t(sub_type const& sub, stride_type str, offset_type off, nelems_type nlms)  // NOLINT(bugprone-easily-swappable-parameters)
 	: sub_{sub}, stride_{str}, offset_{off}, nelems_{nlms} {}
@@ -587,11 +589,11 @@ struct layout_t
 	constexpr auto origin() const { return sub_.origin() - offset_; }
 
  private:
-	#ifdef __clang__
-	#pragma clang diagnostic push
-	#pragma clang diagnostic ignored "-Wunknown-warning-option"
-	#pragma clang diagnostic ignored "-Wlarge-by-value-copy"
-	#endif
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wunknown-warning-option"
+#pragma clang diagnostic ignored "-Wlarge-by-value-copy"
+#endif
 
 	BOOST_MULTI_HD constexpr auto at_aux_(index idx) const {
 		return sub_type{sub_.sub_, sub_.stride_, sub_.offset_ + offset_ + (idx * stride_), sub_.nelems_}();
@@ -606,25 +608,23 @@ struct layout_t
 
 	BOOST_MULTI_HD constexpr auto operator()() const { return *this; }
 
-	#ifdef __clang__
-	#pragma clang diagnostic pop
-	#endif
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
 
 	BOOST_MULTI_HD constexpr auto        sub() & -> sub_type& { return sub_; }
 	BOOST_MULTI_HD constexpr auto        sub() const& -> sub_type const& { return sub_; }
 	friend BOOST_MULTI_HD constexpr auto sub(layout_t const& self) -> sub_type const& { return self.sub(); }
 
-	BOOST_MULTI_HD constexpr auto        nelems() & -> nelems_type& { return nelems_; }
-	BOOST_MULTI_HD constexpr auto        nelems() const& -> nelems_type const& { return nelems_; }
+	BOOST_MULTI_HD constexpr auto nelems() & -> nelems_type& { return nelems_; }
+	BOOST_MULTI_HD constexpr auto nelems() const& -> nelems_type const& { return nelems_; }
 
 	friend BOOST_MULTI_HD constexpr auto operator==(layout_t const& self, layout_t const& other) -> bool {
 		return self.sub_ == other.sub_ && self.stride_ == other.stride_ && self.offset_ == other.offset_ && self.nelems_ == other.nelems_;
-		// return std::tie(self.sub_, self.stride_, self.offset_, self.nelems_) == std::tie(other.sub_, other.stride_, other.offset_, other.nelems_);
 	}
 
 	friend BOOST_MULTI_HD constexpr auto operator!=(layout_t const& self, layout_t const& other) -> bool {
 		return !(self == other);
-		// return std::tie(self.sub_, self.stride_, self.offset_, self.nelems_) != std::tie(other.sub_, other.stride_, other.offset_, other.nelems_);
 	}
 
 	constexpr BOOST_MULTI_HD auto operator<(layout_t const& other) const -> bool {
@@ -640,6 +640,7 @@ struct layout_t
 			nelems()
 		);
 	}
+
 	template<class... Indexes>
 	constexpr auto reindexed(index first, Indexes... idxs) const {
 		return reindexed(first).rotate().reindexed(idxs...).unrotate();
@@ -652,26 +653,22 @@ struct layout_t
 	BOOST_MULTI_NODISCARD("empty checks for emptyness, it performs no action. Use `is_empty()` for clarity instead")
 	BOOST_MULTI_HD constexpr auto empty() const noexcept { return is_empty(); }
 
-	BOOST_MULTI_HD constexpr  auto size() const noexcept -> size_type {
+	BOOST_MULTI_HD constexpr auto size() const noexcept -> size_type {
 		if(nelems_ == 0) {
 			return 0;
 		}
-		// BOOST_MULTI_ACCESS_ASSERT(stride_);
-		// if(nelems_ != 0) {MULTI_ACCESS_ASSERT(stride_ != 0);}
-		// return nelems_ == 0?0:nelems_/stride_;
-		// assert(stride_ != 0);
 		return nelems_ / stride_;
 	}
 
 	BOOST_MULTI_HD constexpr auto stride() -> stride_type& { return stride_; }
 	BOOST_MULTI_HD constexpr auto stride() const -> stride_type const& { return stride_; }
 
-	BOOST_MULTI_HD constexpr auto        strides() const -> strides_type { return strides_type{stride(), sub_.strides()}; }
+	BOOST_MULTI_HD constexpr auto strides() const -> strides_type { return strides_type{stride(), sub_.strides()}; }
 
-	BOOST_MULTI_HD constexpr auto        offset() const -> index { return offset_; }
+	BOOST_MULTI_HD constexpr auto offset() const -> index { return offset_; }
 
-	constexpr BOOST_MULTI_HD auto        offsets() const { return boost::multi::detail::tuple{offset(), sub_.offsets()}; }
-	constexpr BOOST_MULTI_HD auto        nelemss() const { return boost::multi::detail::tuple{nelems(), sub_.nelemss()}; }
+	constexpr BOOST_MULTI_HD auto offsets() const { return boost::multi::detail::tuple{offset(), sub_.offsets()}; }
+	constexpr BOOST_MULTI_HD auto nelemss() const { return boost::multi::detail::tuple{nelems(), sub_.nelemss()}; }
 
  private:
 	constexpr auto base_size_() const {
@@ -681,7 +678,7 @@ struct layout_t
  public:
 	constexpr auto is_compact() const { return base_size_() == num_elements(); }
 
-	constexpr auto is_flattable() const & {
+	constexpr auto is_flattable() const& {
 		return (this->size() <= 1) || (this->stride() == this->sub().nelems());
 	}
 
@@ -702,30 +699,16 @@ struct layout_t
 		return extent();
 	}
 
-	BOOST_MULTI_HD constexpr auto        extents() const {
-		// auto fa = extension();
-		// auto sa = sub_.extensions().base();
-		// auto ht_tuple = multi::detail::ht_tuple(fa, sa);
-		// auto ret = extensions_type{ht_tuple};
-		// return ret;
+	BOOST_MULTI_HD constexpr auto extents() const -> extents_type {
 		return extents_type{multi::detail::ht_tuple(extent(), sub_.extents().base())};
 	}
 
-	[[deprecated]] BOOST_MULTI_HD constexpr auto        extensions() const {
-		// auto fa = extension();
-		// auto sa = sub_.extensions().base();
-		// auto ht_tuple = multi::detail::ht_tuple(fa, sa);
-		// auto ret = extensions_type{ht_tuple};
-		// return ret;
-		return extents_type{multi::detail::ht_tuple(extent(), sub_.extents().base())};
-	}
-
-	[[deprecated("use get<d>(m.extensions()")]]  // TODO(correaa) redeprecate, this is commented to give a smaller CI output
-	constexpr auto
-	extension(dimensionality_type dim) const {
-		constexpr auto dee = static_cast<std::size_t>(D);  // workaround bug in cppcheck 2.17
-		return std::apply([](auto... extensions) -> auto { return std::array<index_extension, dee>{{extensions...}}; }, extensions().base()).at(static_cast<std::size_t>(dim));
-	}
+	// [[deprecated("use get<d>(m.extensions()")]]  // TODO(correaa) redeprecate, this is commented to give a smaller CI output
+	// constexpr auto
+	// extension(dimensionality_type dim) const {
+	// 	constexpr auto dee = static_cast<std::size_t>(D);  // workaround bug in cppcheck 2.17
+	// 	return std::apply([](auto... extensions) -> auto { return std::array<index_extension, dee>{{extensions...}}; }, extents().base()).at(static_cast<std::size_t>(dim));
+	// }
 
 	BOOST_MULTI_HD constexpr auto sort() const {
 		auto ret = layout_t(
@@ -737,20 +720,18 @@ struct layout_t
 
 		if constexpr(D > 1) {
 			if(
-				    ret.stride() < ret.sub().stride()  // if strides are equal, one of the sizes is 1  // mull-ignore: cxx_lt_to_le
-				|| (
-					   ret.stride() == ret.sub().stride()
+				ret.stride() < ret.sub().stride()  // if strides are equal, one of the sizes is 1  // mull-ignore: cxx_lt_to_le
+				|| (ret.stride() == ret.sub().stride()
 					&& ret.sub().size() < ret.size()  // mull-ignore: cxx_lt_to_le
 				)
-			)
-			{
+			) {
 				auto ret2 = ret.transpose();
-				ret = layout_t(
-					ret2.sub().sort(),
-					ret2.stride(),
-					ret2.offset(),
-					ret2.nelems()
-				);
+				ret       = layout_t(
+                    ret2.sub().sort(),
+                    ret2.stride(),
+                    ret2.offset(),
+                    ret2.nelems()
+                );
 			}
 		}
 
@@ -921,13 +902,13 @@ struct layout_t<0, SSize>
 	using offsets_type = tuple<>;
 	using nelemss_type = tuple<>;
 
-	using extent_type = void;
+	using extent_type                   = void;
 	using extension_type [[deprecated]] = void;
 
-	using extents_type    = extents_t<rank::value>;
+	using extents_type                   = extents_t<rank::value>;
 	using extensions_type [[deprecated]] = extents_t<rank::value>;
-	using sizes_type      = tuple<>;
-	using indexes         = tuple<>;
+	using sizes_type                     = tuple<>;
+	using indexes                        = tuple<>;
 
 	static constexpr dimensionality_type rank_v         = rank::value;
 	static constexpr dimensionality_type dimensionality = rank_v;  // TODO(correaa) : consider deprecation
@@ -957,7 +938,8 @@ struct layout_t<0, SSize>
 
 	nelems_type nelems_;
 
-	template<dimensionality_type, typename> friend struct layout_t;
+	template<dimensionality_type, typename>
+	friend struct layout_t;
 
  public:
 	layout_t() = default;
@@ -994,10 +976,10 @@ struct layout_t<0, SSize>
 
 	constexpr auto sort() const noexcept { return *this; }
 
-	constexpr auto size() const -> size_type           = delete;
+	constexpr auto size() const -> size_type = delete;
 
 	[[deprecated]] constexpr auto extension() const -> extent_type = delete;
-	constexpr auto extent() const -> extent_type = delete;
+	constexpr auto                extent() const -> extent_type    = delete;
 
 	BOOST_MULTI_HD constexpr auto is_empty() const noexcept { return nelems_ == 0; }
 
@@ -1031,16 +1013,12 @@ struct layout_t<0, SSize>
 
 	//  friend constexpr auto operator!=(layout_t const& self, layout_t const& other) {return not(self == other);}
 	friend BOOST_MULTI_HD constexpr auto operator==(layout_t const& self, layout_t const& other) {
-		return 
-			self.sub_ == other.sub_ &&
-			self.stride_ == other.stride_ &&
-			self.nelems_ == other.nelems_
-		;
+		return self.sub_ == other.sub_ && self.stride_ == other.stride_ && self.nelems_ == other.nelems_;
 		// return std::tie(self.sub_, self.stride_, self.offset_, self.nelems_) == std::tie(other.sub_, other.stride_, other.offset_, other.nelems_);
 	}
 
 	friend BOOST_MULTI_HD constexpr auto operator!=(layout_t const& self, layout_t const& other) {
-		return !(self==other);
+		return !(self == other);
 		// return std::tie(self.sub_, self.stride_, self.offset_, self.nelems_) != std::tie(other.sub_, other.stride_, other.offset_, other.nelems_);
 	}
 
