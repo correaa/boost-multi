@@ -362,7 +362,7 @@ class bistride {
 	#endif
 };
 
-template<dimensionality_type D>
+template<dimensionality_type D, class Pointer = void*>
 struct bilayout {
 	using size_type       = multi::ssize_t;
 	using difference_type = std::make_signed_t<size_type>;
@@ -385,7 +385,7 @@ struct bilayout {
 	stride2_type stride2_;
 	size_type    nelems2_;
 	sub_type     sub_;
-	void* ptr_;
+	Pointer      ptr_;
 
  public:
 	bilayout(
@@ -394,14 +394,13 @@ struct bilayout {
 		stride2_type stride2,  // NOLINT(bugprone-easily-swappable-parameters)
 		size_type    nelems2,
 		sub_type     sub,
-		void* ptr
+		Pointer      ptr
 	)
 	: stride1_{stride1}, nelems1_{nelems1}, stride2_{stride2}, nelems2_{nelems2}, sub_{std::move(sub)}, ptr_{ptr} {}
 
 	using offset_type     = std::ptrdiff_t;
-	// using stride_type     = void;  // std::pair<stride1_type, stride2_type>;
 
-	using stride_type = bistride<stride1_type, stride2_type, size_type>;
+	using stride_type = bistride<stride1_type, stride2_type, size_type, Pointer>;
 
 	using index_range     = multi::range<index>;
 	using extent_type  = void;
@@ -480,7 +479,7 @@ struct layout_t
 	: multi::equality_comparable<layout_t<D, SSize>> {
 	template<class Ptr = void*>
 	auto flatten(Ptr ptr) const {
-		return bilayout<D - 1>(
+		return bilayout<D - 1, Ptr>(
 			stride(),
 			nelems(),
 			sub().stride(),
