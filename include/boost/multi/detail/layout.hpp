@@ -589,6 +589,7 @@ struct layout_t
  private:
 	#ifdef __clang__
 	#pragma clang diagnostic push
+	#pragma clang diagnostic ignored "-Wunknown-warning-option"
 	#pragma clang diagnostic ignored "-Wlarge-by-value-copy"
 	#endif
 
@@ -603,16 +604,6 @@ struct layout_t
 	BOOST_MULTI_HD constexpr auto operator()(index idx, Indices... rest) const { return operator[](idx)(rest...); }
 	BOOST_MULTI_HD constexpr auto operator()(index idx) const { return at_aux_(idx); }
 
-	#ifdef __clang__
-	#pragma clang diagnostic pop
-	#endif
-
-	#ifdef __clang__
-	#pragma clang diagnostic push
-	#pragma clang diagnostic ignored "-Wunknown-warning-option"
-	#pragma clang diagnostic ignored "-Wlarge-by-value-copy"  // TODO(correaa) can it be returned by reference?
-	#endif
-
 	BOOST_MULTI_HD constexpr auto operator()() const { return *this; }
 
 	#ifdef __clang__
@@ -625,9 +616,6 @@ struct layout_t
 
 	BOOST_MULTI_HD constexpr auto        nelems() & -> nelems_type& { return nelems_; }
 	BOOST_MULTI_HD constexpr auto        nelems() const& -> nelems_type const& { return nelems_; }
-	// friend BOOST_MULTI_HD constexpr auto nelems(layout_t const& self) -> nelems_type const& { return self.nelems(); }
-
-	// constexpr BOOST_MULTI_HD auto nelems(dimensionality_type dim) const { return (dim != 0) ? sub_.nelems(dim - 1) : nelems_; }
 
 	friend BOOST_MULTI_HD constexpr auto operator==(layout_t const& self, layout_t const& other) -> bool {
 		return self.sub_ == other.sub_ && self.stride_ == other.stride_ && self.offset_ == other.offset_ && self.nelems_ == other.nelems_;
