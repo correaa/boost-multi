@@ -82,27 +82,9 @@ __host__ __device__
 #include <cassert>
 #include <cstdio>    // for std::fprintf
 #include <iterator>  // for iterator_traits
-#include <memory>    // for allocator_traits, allocator, pointer_traits// #include <thrust/iterator/detail/iterator_traits.inl>          // for iterator_system
+#include <memory>    // for allocator_traits, allocator, pointer_traits
 #include <type_traits>  // for decay_t
 
-// // begin of nvcc trhust 11.5 workaround : https://github.com/NVIDIA/thrust/issues/1629
-// namespace thrust {
-
-// template<typename Element, typename Tag, typename Reference, typename Derived> class pointer;
-// template<class T> struct pointer_traits;
-
-// }  // end namespace thrust
-
-// namespace std {
-
-// template<class... As> struct pointer_traits<thrust::pointer<As...>>
-// : thrust::detail::pointer_traits<thrust::pointer<As...>> {
-//  template<class T>
-//  using rebind = typename thrust::detail::pointer_traits<thrust::pointer<As...>>::template rebind<T>::other;
-// };
-
-// }  // end namespace std
-// // end of nvcc thrust 11.5 workaround
 
 #if !defined(MULTI_USE_HIP)
 #define HICUP cuda
@@ -416,29 +398,8 @@ auto device_restricted(F&& fun, extents_t<D> const& ext) {  // nvc++ has 'restri
 // this is important for algorithms to dispatch to the right thrust executor
 namespace thrust {
 
-// template<class It> struct iterator_system;  // not needed in cuda 12.0, doesn't work on cuda 12.5
-
-// thrust/omp.hpp defines these same two specializations for standalone OMP-only builds; when both
-// headers are included together in one translation unit, whichever comes first wins and the other
-// skips, since a repeated specialization is a compile error.
-#ifndef BOOST_MULTI_ADAPTORS_THRUST_OMP_HPP
-template<class T, ::boost::multi::dimensionality_type D, class Pointer, bool IsConst, bool IsMove, typename Stride, class SubLayout>
-struct iterator_system<::boost::multi::detail::array_iterator<T, D, Pointer, IsConst, IsMove, Stride, SubLayout>> {
-	using type = typename ::thrust::iterator_system<typename ::boost::multi::detail::array_iterator<T, D, Pointer, IsConst, IsMove, Stride, SubLayout>::element_ptr>::type;
-};
-
-template<typename Pointer, class LayoutType>
-struct iterator_system<::boost::multi::detail::elements_iterator_t<Pointer, LayoutType>> {  // TODO(correaa) might need changes for IsConst templating
-	using type = typename ::thrust::iterator_system<typename ::boost::multi::detail::elements_iterator_t<Pointer, LayoutType>::pointer>::type;
-};
-#endif  // BOOST_MULTI_ADAPTORS_THRUST_OMP_HPP
-
-// TODO(correaa) remove, superceeded
-template<class T, class UF, class Ptr, class Ref>
-struct iterator_system<::boost::multi::transform_ptr<T, UF, Ptr, Ref>> {  // TODO(correaa) might need changes for IsConst templating
-	using type = typename ::thrust::iterator_system<Ptr>::type;
-};
-
+// multi's own iterators need no specialization: they forward the element pointer's iterator_category, which carries the system (see detail/iterator_category.hpp)
+// this one has no element pointer
 template<::boost::multi::dimensionality_type D, typename Proj>
 struct iterator_system<::boost::multi::thrust::device_restriction_iterator<D, Proj>> {  // TODO(correaa) might need changes for IsConst templating
 	using type = typename ::thrust::iterator_system<::thrust::device_ptr<void>>::type;

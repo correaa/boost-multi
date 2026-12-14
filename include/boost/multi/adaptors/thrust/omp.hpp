@@ -27,24 +27,4 @@ namespace boost::multi::thrust::omp {
 	template<class T, multi::dimensionality_type D> using array = multi::array<T, D, ::thrust::omp::allocator<T>>;
 }  // end namespace boost::multi::thrust::omp
 
-// thrust.hpp defines the same specializations (plus more); skip ours when both headers are
-// included together in one translation unit, or the redundant specialization is a compile error.
-#ifndef BOOST_MULTI_ADAPTORS_THRUST_HPP
-namespace thrust {
-
-// TODO(correaa) remove, superceeded
-template<class T, ::boost::multi::dimensionality_type D, class Pointer, bool IsConst, bool IsMove, typename Stride, class SubLayout>
-struct iterator_system<::boost::multi::detail::array_iterator<T, D, Pointer, IsConst, IsMove, Stride, SubLayout> > {
-    using type = typename ::thrust::iterator_system<typename boost::multi::detail::array_iterator<T, D, Pointer, IsConst, IsMove, Stride, SubLayout>::element_ptr>::type;
-};
-
-// TODO(correaa) remove, superceeded
-template<typename Pointer, class LayoutType>
-struct iterator_system<::boost::multi::detail::elements_iterator_t<Pointer, LayoutType> > {  // TODO(correaa) might need changes for IsConst templating
-	using type = typename ::thrust::iterator_system<typename ::boost::multi::detail::elements_iterator_t<Pointer, LayoutType>::pointer>::type;
-};
-
-}  // end namespace thrust
-#endif  // BOOST_MULTI_ADAPTORS_THRUST_HPP
-
 #endif  // BOOST_MULTI_ADAPTORS_THRUST_OMP_HPP
