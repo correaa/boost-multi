@@ -105,8 +105,8 @@ The library does not throw exceptions and provides basic exception guarantees, s
 Exceptions are propagated transparently from allocations or element construction.
 Indexing, e.g. out-of-bounds errors, and other logical errors result in undefined behavior, which this library attempts to reflect via assertions.
 The main driver for this design is performance.
-Therefore the library is does minimal automatic memory management, not lazy copying, reference counting or garbage collection.
-The user is expected to know the fundamental about object lifetimes, initialization, memory access and thread-safety in their corresponding contexts.
+Therefore the library does minimal automatic memory management, not lazy copying, reference counting or garbage collection.
+The user is expected to know the fundamentals about object lifetimes, initialization, memory access and thread-safety in their respective contexts.
 
 === More about Use Cases
 
