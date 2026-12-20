@@ -85,7 +85,7 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape)
 			{-2.11, -3.30,  2.58,  2.71, -5.14},
 			{ 5.66,  5.36, -2.70,  4.35, -7.26},
 			{ 5.97, -4.44,  0.27, -7.17,  6.08},
-			{ 8.23,  1.08,  9.04,  2.14, -6.87}
+			{ 8.23,  1.08,  9.04,  2.14, -6.87},
 		};
 
 		multi::array<double, 2> const Bconst = {
@@ -93,7 +93,7 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape)
 			{ 6.19,  4.00, -4.09},
 			{-8.22, -8.67, -4.57},
 			{-7.57,  1.75, -8.61},
-			{-3.03,  2.86,  8.99}
+			{-3.03,  2.86,  8.99},
 		};
 
 		multi::array<multi::lapack::index, 1> PP({5}, 0.0);
@@ -104,7 +104,7 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape)
 		auto AT = +~AA;
 		auto BT = +~BB;
 
-		auto lu_solve = [](auto&& Aio, auto&& Po, auto&& Bio) {  // solve A.X = B; put result in B
+		auto const lu_solve = [](auto&& Aio, auto&& Po, auto&& Bio) {  // solve A.X = B; put result in B
 			auto AT_copy = +~Aio;
 			auto BT_copy = +~Bio;
 
@@ -128,7 +128,7 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape)
 			{-2.11, -3.30,  2.58,  2.71, -5.14},
 			{ 5.66,  5.36, -2.70,  4.35, -7.26},
 			{ 5.97, -4.44,  0.27, -7.17,  6.08},
-			{ 8.23,  1.08,  9.04,  2.14, -6.87}
+			{ 8.23,  1.08,  9.04,  2.14, -6.87},
 		};
 
 		multi::array<double, 2> const Bconst = {
@@ -136,7 +136,7 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape)
 			{ 6.19,  4.00},
 			{-8.22, -8.67},
 			{-7.57,  1.75},
-			{-3.03,  2.86}
+			{-3.03,  2.86},
 		};
 
 		multi::array<multi::lapack::index, 1> PP({5}, 0.0);
@@ -147,7 +147,7 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape)
 		auto AT = +~AA;
 		auto BT = +~BB;
 
-		auto lu_solve = [](auto&& Aio, auto&& Po, auto&& Bio) {  // solve A.X = B; put result in B
+		auto const lu_solve = [](auto&& Aio, auto&& Po, auto&& Bio) {  // solve A.X = B; put result in B
 			auto AT_copy = +~Aio;
 			auto BT_copy = +~Bio;
 
@@ -159,10 +159,6 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape)
 			Aio = ~AT_copy;
 		};
 		lu_solve(~AT, PP, ~BT);
-
-		// using multi::blas::operators::operator*;
-		// BOOST_REQUIRE_CLOSE( (Aconst*(~BT))[2][1] , Bconst[2][1] , 1e-10);
-		// BOOST_REQUIRE_CLOSE( (Aconst*(~BT))[2][0] , Bconst[2][0] , 1e-10);
 	}
 
 	// BOOST_AUTO_TEST_CASE(lapack_getrf_one_column)
@@ -172,7 +168,7 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape)
 			{-2.11, -3.30,  2.58,  2.71, -5.14},
 			{ 5.66,  5.36, -2.70,  4.35, -7.26},
 			{ 5.97, -4.44,  0.27, -7.17,  6.08},
-			{ 8.23,  1.08,  9.04,  2.14, -6.87}
+			{ 8.23,  1.08,  9.04,  2.14, -6.87},
 		};
 
 		multi::array<double, 2> const Bconst = {
@@ -180,7 +176,7 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape)
 			{6.19},
 			{-8.22},
 			{-7.57},
-			{-3.03}
+			{-3.03},
 		};
 
 		multi::array<multi::lapack::index, 1> PP({5}, 0.0);
@@ -188,7 +184,7 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape)
 		auto AA = Aconst;
 		auto BB = Bconst;
 
-		auto lu_solve = [](auto&& Aio, auto&& Po, auto&& Bio) {  // solve A.X = B; put result in B
+		auto const lu_solve = [](auto&& Aio, auto&& Po, auto&& Bio) {  // solve A.X = B; put result in B
 			auto AT = +~Aio;
 			auto BT = +~Bio;
 
@@ -200,10 +196,6 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape)
 			Aio = ~AT;
 		};
 		lu_solve(AA, PP, BB);
-
-		// using multi::blas::operators::operator*;
-		// BOOST_REQUIRE_CLOSE( (Aconst*B)[1][0] , Bconst[1][0] , 1e-10);
-		// BOOST_REQUIRE_CLOSE( (Aconst*B)[1][0] , Bconst[1][0] , 1e-10);
 	}
 
 	// BOOST_AUTO_TEST_CASE(lapack_getrf_one_vector)
@@ -213,7 +205,7 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape)
 			{-2.11, -3.30,  2.58,  2.71, -5.14},
 			{ 5.66,  5.36, -2.70,  4.35, -7.26},
 			{ 5.97, -4.44,  0.27, -7.17,  6.08},
-			{ 8.23,  1.08,  9.04,  2.14, -6.87}
+			{ 8.23,  1.08,  9.04,  2.14, -6.87},
 		};
 
 		multi::array<double, 1> Vconst = {4.02, 6.19, -8.22, -7.57, -3.03};
@@ -223,7 +215,7 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape)
 		auto AA = Aconst;
 		auto VV = Vconst;
 
-		auto lu_solve_one = [](auto&& Aio, auto&& Po, auto&& Vout) {  // solve A.X = B; put result in B
+		auto const lu_solve_one = [](auto&& Aio, auto&& Po, auto&& Vout) {  // solve A.X = B; put result in B
 			auto AT = +~Aio;
 			//  auto BT = +~Bio;
 
@@ -252,7 +244,7 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape)
 			{2.0, 1.8, 1.6, 1.4, 1.2, 1.0, 1.2, 1.4, 1.6},
 			{2.2, 2.0, 1.8, 1.6, 1.4, 1.2, 1.0, 1.2, 1.4},
 			{2.4, 2.2, 2.0, 1.8, 1.6, 1.4, 1.2, 1.0, 1.2},
-			{2.6, 2.4, 2.2, 2.0, 1.8, 1.6, 1.4, 1.2, 1.0}
+			{2.6, 2.4, 2.2, 2.0, 1.8, 1.6, 1.4, 1.2, 1.0},
 		};
 
 		multi::array<int, 1> PP({9}, 0.0);
@@ -266,7 +258,7 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape)
 			{62.0, 124.0},  //,  186.0,  248.0,  310.0 },
 			{61.4, 122.8},  //  184.2,  245.6,  307.0 },
 			{63.6, 127.2},  //  190.8,  254.4,  318.0 },
-			{69.0, 138.0}   //,  207.0,  276.0,  345.0 }
+			{69.0, 138.0},  //,  207.0,  276.0,  345.0 }
 		};
 
 		lapack::context const ctxt;

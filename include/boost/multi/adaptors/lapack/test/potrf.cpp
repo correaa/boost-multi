@@ -49,7 +49,7 @@ template<class M> auto print(M const& arr, std::string const& msg) -> decltype(a
 		 << '{';
 	for(int i = 0; i != arr.size(); ++i) {
 		cout << '{';
-		for(auto j : arr[i].extent()) {  // NOLINT(altera-unroll-loops)
+		for(auto const j : arr[i].extent()) {  // NOLINT(altera-unroll-loops)
 			cout << arr[i][j];
 			if(j + 1 != arr[i].size()) {
 				cout << ", ";
@@ -320,8 +320,7 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 
 			multi::array<complex, 2> AA = A;
 
-			auto const [is, js] = AA.extents();
-			for(auto i : is) {
+			for(auto const i : AA.extent()) {
 				for(auto j = 0; j != i; ++j) {  // NOLINT(altera-unroll-loops,altera-id-dependent-backward-branch)
 					AA[i][j] = std::conj(A[j][i]);
 				}
@@ -331,31 +330,6 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 
 			print(C, "recovery");
 		}
-		// {
-		//  multi::cuda::managed::array<complex, 2> A = {
-		//      {167.413, 126.804 - 0.00143505 * I, 125.114 - 0.1485590 * I},
-		//      {    NAN,                  167.381, 126.746 + 0.0327519 * I},
-		//      {    NAN,                      NAN,                 167.231},
-		//  };
-		//  using lapack::filling;
-		//  using lapack::potrf;
-		//  potrf(filling::upper, A);  // A is hermitic in upper triangular (implicit below)
-		//  BOOST_TEST( real(A[1][2]) == 3.78646 );
-		//  BOOST_TEST( imag(A[1][2]) == 0.0170734 );
-		//  //  BOOST_TEST( A[2][1] != A[2][1] );
-		// }
-		// {
-		//  multi::cuda::array<complex, 2> A = {
-		//      {167.413, 126.804 - 0.00143505 * I, 125.114 - 0.1485590 * I},
-		//      {    NAN,                  167.381, 126.746 + 0.0327519 * I},
-		//      {    NAN,                      NAN,                 167.231},
-		//  };
-		//  using lapack::filling;
-		//  using lapack::potrf;
-		//  potrf(filling::upper, A);  // A is hermitic in upper triangular (implicit below)
-		//  multi::array<complex, 2> A_copy = A;
-		//  print(A_copy);
-		// }
 	}
 
 	return boost::report_errors();
