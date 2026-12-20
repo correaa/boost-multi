@@ -2045,13 +2045,15 @@ auto main() -> int {
 		BOOST_TEST( std::abs( (C[1][0]) - (105.0) ) < 1e-12 );
 	}
 	{
-		float a_data[6]  = {1.0F, 2.0F, 3.0F, 4.0F, 5.0F, 6.0F};  // NOLINT(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays)
-		float b_data[6]  = {1.0F, 0.0F, 0.0F, 1.0F, 0.0F, 0.0F};  // NOLINT(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays)
-		float c1_data[9] = {};                                    // NOLINT(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays)
-		float c2_data[9] = {};                                    // NOLINT(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays)
+		float const a_data[6]  = {1.0F, 2.0F, 3.0F, 4.0F, 5.0F, 6.0F};  // NOLINT(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays)
+		float const b_data[6]  = {1.0F, 0.0F, 0.0F, 1.0F, 0.0F, 0.0F};  // NOLINT(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays)
+		// cppcheck-suppress constVariable ; bug in cppcheck 2.23
+		float c1_data[9] = {};                                          // NOLINT(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays)
+		// cppcheck-suppress constVariable ; bug in cppcheck 2.23
+		float c2_data[9] = {};                                          // NOLINT(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays)
 
-		auto const& A = multi::array_ref<float, 2>(std::data(a_data), {3, 2});  // NOLINT(readability-identifier-length)
-		auto const& B = multi::array_ref<float, 2>(std::data(b_data), {2, 3});  // NOLINT(readability-identifier-length)
+		auto const& A = multi::array_cref<float, 2>(std::data(a_data), {3, 2});  // NOLINT(readability-identifier-length)
+		auto const& B = multi::array_cref<float, 2>(std::data(b_data), {2, 3});  // NOLINT(readability-identifier-length)
 
 		auto&& C1 = multi::array_ref<float, 2>(std::data(c1_data), {3, 3});
 
@@ -2064,8 +2066,9 @@ auto main() -> int {
 		BOOST_TEST( C1 == C2 );
 	}
 	{
-		float a_data[6] = {1, 2, 3, 4, 5, 6};  // NOLINT(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays) for testing
-		float b_data[6] = {1, 0, 0, 1, 0, 0};  // NOLINT(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays) for testing
+		float const a_data[6] = {1, 2, 3, 4, 5, 6};  // NOLINT(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays) for testing
+		float const b_data[6] = {1, 0, 0, 1, 0, 0};  // NOLINT(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays) for testing
+		// cppcheck-suppress constVariable ; bug cppcheck 2.23
 		float c_data[9] = {};                  // NOLINT(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays) for testing
 
 		auto const& A = multi::array_ref<float const, 2>(std::data(a_data), {3, 2});  // NOLINT(readability-identifier-length)
