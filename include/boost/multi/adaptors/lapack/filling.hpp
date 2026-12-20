@@ -13,7 +13,7 @@ namespace boost::multi::lapack {
 
 enum class filling : char {
 	lower = 'U',
-	upper = 'L'
+	upper = 'L',
 };
 
 #ifdef __NVCC__  // in place of global -Xcudafe "--diag_suppress=implicit_return_from_non_void_function"
