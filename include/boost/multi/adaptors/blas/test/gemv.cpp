@@ -578,7 +578,7 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 			BOOST_TEST( std::abs( y[0] - 30.0 ) < 1e-12 );
 		}
 		{
-			using multi::blas::operators::operator%;
+			using multi::blas::operators::operator%;  // cppcheck-suppress constStatement ; bug in cppcheck 2.23
 
 			auto y = multi::array<double, 1>{0.0, 0.0, 0.0, 0.0};  // NOLINT(readability-identifier-length)
 
