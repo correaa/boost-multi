@@ -17,3 +17,7 @@ if(ENABLE_CUDA OR DEFINED CXXCUDA)
 endif()
 
 add_subdirectory(omp/test)
+
+if(ENABLE_METAL)  # opt-in: needs an Apple GPU and https://gitlab.com/correaa/thrust-metal
+	add_subdirectory(metal/test)
+endif()
