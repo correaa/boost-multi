@@ -148,8 +148,8 @@ g++-m32 sanitize:
 c++-macos-shell:
   stage: build
   allow_failure: true  # because runner might not be available
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "develop"'
+  # rules:
+  #   - if: '$CI_COMMIT_BRANCH == "develop"'
   cache: []
   before_script: []  # override global before_script (bash/apt-get commands don't apply on macOS shell runner)
   tags:
@@ -160,7 +160,7 @@ c++-macos-shell:
     - cmake --version
     - c++ --version
     - mkdir build && cd build
-    - cmake .. -DCMAKE_BUILD_TYPE=Debug -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DCMAKE_LINK_WARNING_AS_ERROR=ON -DCMAKE_CXX_FLAGS="-D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG"
+    - cmake .. -DCMAKE_BUILD_TYPE=Debug -DENABLE_METAL=ON -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DCMAKE_LINK_WARNING_AS_ERROR=ON -DCMAKE_CXX_FLAGS="-D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG"
     - cmake --build . --parallel 2
     - export MallocPreScribble=1 MallocScribble=1 MallocGuardEdges=1 MallocErrorAbort=1
     - ctest --timeout 120 --parallel 2 --output-on-failure

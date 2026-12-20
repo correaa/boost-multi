@@ -61,6 +61,8 @@ enable_testing()
 
 set(TEST_SRCS
 	array.cpp
+	reduce_by_index.cpp
+	speed.cpp
 )
 
 foreach(TEST_FILE ${TEST_SRCS})
@@ -69,3 +71,11 @@ foreach(TEST_FILE ${TEST_SRCS})
 	target_link_libraries(${TEST_EXE} PRIVATE multi thrust_metal::thrust_metal ThrustMetalHost Boost::headers)
 	add_test(NAME ${TEST_EXE} COMMAND $<TARGET_FILE:${TEST_EXE}>)
 endforeach()
+
+set_tests_properties(thrust_metal_speed.cpp.x PROPERTIES RUN_SERIAL TRUE)
+
+# optional, to compare with Thrust's OpenMP system; in macOS: brew install libomp, and -DOpenMP_ROOT=/opt/homebrew/opt/libomp
+find_package(OpenMP COMPONENTS CXX)
+if(OpenMP_CXX_FOUND)
+	target_link_libraries(thrust_metal_speed.cpp.x PRIVATE OpenMP::OpenMP_CXX)
+endif()
