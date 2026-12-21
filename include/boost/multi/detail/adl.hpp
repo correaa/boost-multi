@@ -651,37 +651,51 @@ class adl_alloc_uninitialized_value_construct_n_t {
 inline constexpr adl_alloc_uninitialized_value_construct_n_t adl_alloc_uninitialized_value_construct_n;
 
 class adl_uninitialized_default_construct_n_t {
-	template<class... As> constexpr static auto _(priority<1> /**/, As&&... args) { return std::uninitialized_default_construct_n(std::forward<As>(args)...); }
-	// #if defined(__NVCC__)
-	// template<class... As>          constexpr auto _(priority<2>/**/,          As&&... args) const BOOST_MULTI_DECLRET(             thrust::uninitialized_default_construct_n(                      std::forward<As>(args)...))
-	// #endif
- template<class... As> constexpr static auto _(priority<3> /**/, As&&... args) BOOST_MULTI_DECLRET(uninitialized_default_construct_n(std::forward<As>(args)...)) template<class T, class... As> constexpr static auto _(priority<4> /**/, T&& arg, As&&... args) BOOST_MULTI_DECLRET(std::decay_t<T>::uninitialized_default_construct_n(std::forward<T>(arg), std::forward<As>(args)...)) template<class T, class... As> constexpr static auto _(priority<5> /**/, T&& arg, As&&... args) BOOST_MULTI_DECLRET(std::forward<T>(arg).uninitialized_default_construct_n(std::forward<As>(args)...))
+	template<class... As>
+	constexpr static auto _(priority<1> /**/, As&&... args) { return std::uninitialized_default_construct_n(std::forward<As>(args)...); }
+	template<class... As>
+	constexpr static auto _(priority<3> /**/, As&&... args) BOOST_MULTI_DECLRET(uninitialized_default_construct_n(std::forward<As>(args)...))
+	template<class T, class... As>
+	constexpr static auto _(priority<4> /**/, T&& arg, As&&... args) BOOST_MULTI_DECLRET(std::decay_t<T>::uninitialized_default_construct_n(std::forward<T>(arg), std::forward<As>(args)...))
+	template<class T, class... As>
+	constexpr static auto _(priority<5> /**/, T&& arg, As&&... args) BOOST_MULTI_DECLRET(std::forward<T>(arg).uninitialized_default_construct_n(std::forward<As>(args)...))
 
-	 public : template<class... As>
-			  constexpr auto operator()(As&&... args) const BOOST_MULTI_DECLRET(_(priority<5>(), std::forward<As>(args)...))
+ public:
+	template<class... As>
+	constexpr auto operator()(As&&... args) const BOOST_MULTI_DECLRET(_(priority<5>(), std::forward<As>(args)...))
 };
 inline constexpr adl_uninitialized_default_construct_n_t adl_uninitialized_default_construct_n;
 
 class adl_alloc_uninitialized_default_construct_n_t {
- template<class Alloc, class... As> constexpr static auto _(priority<1> /**/, Alloc&& /*unused*/, As&&... args) BOOST_MULTI_JUSTRET(adl_uninitialized_default_construct_n(std::forward<As>(args)...))  // NOLINT(cppcoreguidelines-missing-std-forward)
-	 template<class... As>
-	 constexpr static auto _(priority<2> /**/, As&&... args) BOOST_MULTI_DECLRET(xtd::alloc_uninitialized_default_construct_n(std::forward<As>(args)...))  // TODO(correaa) use boost alloc_X functions?
+	template<class Alloc, class... As>
+	constexpr static auto _(priority<1> /**/, Alloc&& /*unused*/, As&&... args) BOOST_MULTI_JUSTRET(adl_uninitialized_default_construct_n(std::forward<As>(args)...))  // NOLINT(cppcoreguidelines-missing-std-forward)
+	template<class... As>
+	constexpr static auto _(priority<2> /**/, As&&... args) BOOST_MULTI_DECLRET(xtd::alloc_uninitialized_default_construct_n(std::forward<As>(args)...))  // TODO(correaa) use boost alloc_X functions?
 #ifdef BOOST_MULTI_ADL_HAS_THRUST
 #if defined(THRUST_VERSION) && (THRUST_VERSION < 200700)  // 200800)
-	 // boost::multi::detail::what_value_t<THRUST_VERSION> a;
-	 template<class Alloc, class It, class Size>
-	 constexpr static auto _(priority<3> /**/, Alloc&& alloc, It first, Size n) BOOST_MULTI_DECLRET((thrust::detail::default_construct_range(std::forward<Alloc>(alloc), first, n)))
+	template<
+		class Alloc, class It, class Size,
+		std::enable_if_t<!std::is_convertible_v<typename ::thrust::iterator_system<It>::type, ::thrust::host_system_tag>, int> = 0
+	>
+	constexpr static auto _(priority<3> /**/, Alloc&& alloc, It first, Size n) BOOST_MULTI_DECLRET((::thrust::detail::default_construct_range(std::forward<Alloc>(alloc), first, n)))
 #else
-	 // boost::multi::detail::what_value_t<THRUST_VERSION> b;
-	 template<class Alloc, class It, class Size>
-	 constexpr static auto _(priority<3> /**/, Alloc&& alloc, It first, Size n) BOOST_MULTI_DECLRET((thrust::detail::value_initialize_range(std::forward<Alloc>(alloc), first, n)))
+	template<
+		class Alloc, class It, class Size,
+		std::enable_if_t<!std::is_convertible_v<typename ::thrust::iterator_system<It>::type, ::thrust::host_system_tag>, int> = 0
+	>
+	constexpr static auto _(priority<3> /**/, Alloc&& alloc, It first, Size n) BOOST_MULTI_DECLRET((::thrust::detail::value_initialize_range(std::forward<Alloc>(alloc), first, n)))
 #endif
 #endif
-		 template<class... As>
-		 constexpr static auto _(priority<4> /**/, As&&... args) BOOST_MULTI_DECLRET(alloc_uninitialized_default_construct_n(std::forward<As>(args)...)) template<class T, class... As> constexpr static auto _(priority<5> /**/, T&& arg, As&&... args) BOOST_MULTI_DECLRET(std::decay_t<T>::alloc_uninitialized_default_construct_n(std::forward<T>(arg), std::forward<As>(args)...)) template<class T, class... As> constexpr static auto _(priority<6> /**/, T&& arg, As&&... args) BOOST_MULTI_DECLRET(std::forward<T>(arg).alloc_uninitialized_default_construct_n(std::forward<As>(args)...))
+	template<class... As>
+	constexpr static auto _(priority<4> /**/, As&&... args) BOOST_MULTI_DECLRET(alloc_uninitialized_default_construct_n(std::forward<As>(args)...))
+	template<class T, class... As>
+	constexpr static auto _(priority<5> /**/, T&& arg, As&&... args) BOOST_MULTI_DECLRET(std::decay_t<T>::alloc_uninitialized_default_construct_n(std::forward<T>(arg), std::forward<As>(args)...))
+	template<class T, class... As>
+	constexpr static auto _(priority<6> /**/, T&& arg, As&&... args) BOOST_MULTI_DECLRET(std::forward<T>(arg).alloc_uninitialized_default_construct_n(std::forward<As>(args)...))
 
-			 public : template<class... As>
-					  constexpr auto operator()(As&&... args) const BOOST_MULTI_DECLRET(_(priority<6>(), std::forward<As>(args)...))
+ public:
+	template<class... As>
+	constexpr auto operator()(As&&... args) const BOOST_MULTI_DECLRET(_(priority<6>(), std::forward<As>(args)...))
 };
 inline constexpr adl_alloc_uninitialized_default_construct_n_t adl_alloc_uninitialized_default_construct_n;
 
