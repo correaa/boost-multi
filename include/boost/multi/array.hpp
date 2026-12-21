@@ -690,16 +690,16 @@ struct                                                                         /
 	/*mplct*/ dynamic_array(array_ref<TT, D, Args...> const& other)  // NOLINT(google-explicit-constructor,hicpp-explicit-conversions,cppcoreguidelines-explicit-constructor,misc-explicit-constructor)  // NOSONAR
 	: array_alloc{}, ref_{array_alloc::allocate(static_cast<typename multi::allocator_traits<allocator_type>::size_type>(other.num_elements())), other.extents()} {
 		assert(this->stride() != 0);
-#if defined(__cpp_exceptions) && (__cplusplus >= 202002L)
+		// #if defined(__cpp_exceptions) && (__cplusplus >= 202002L)
 		try {
 			dynamic_array::uninitialized_copy_elements(other.data_elements());
 		} catch(...) {
 			this->deallocate();
 			throw;
 		}
-#else
-		dynamic_array::uninitialized_copy_elements(other.data_elements());
-#endif
+		// #else
+		// dynamic_array::uninitialized_copy_elements(other.data_elements());
+		// #endif
 	}
 
 	template<class TT, class... Args, std::enable_if_t<!multi::detail::is_implicitly_convertible_v<decltype(*std::declval<array_ref<TT, D, Args...> const&>().base()), T>, int> = 0>  // NOLINT(modernize-use-constraints) TODO(correaa) for C++20

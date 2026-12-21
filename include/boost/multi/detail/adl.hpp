@@ -462,7 +462,7 @@ constexpr auto alloc_uninitialized_copy_n(std::allocator<T>& /*alloc*/, InputIt 
 #pragma clang diagnostic ignored "-Wunsafe-buffer-usage"  // TODO(correaa) use checked span
 #endif
 template<class Alloc, class InputIt, class Size, class ForwardIt, class = decltype(std::addressof(*ForwardIt{}))>
-auto alloc_uninitialized_copy_n(Alloc& alloc, InputIt first, Size count, ForwardIt d_first) {
+auto alloc_uninitialized_copy_n(Alloc& alloc, InputIt first, Size count, ForwardIt d_first) {  // TODO(correaa) write rollback version
 	ForwardIt current = d_first;
 	try {
 		for(; count > 0; ++first, ++current, --count) {  // NOLINT(altera-unroll-loops) TODO(correaa) consider using an algorithm
@@ -470,7 +470,7 @@ auto alloc_uninitialized_copy_n(Alloc& alloc, InputIt first, Size count, Forward
 		}
 		return current;
 	} catch(...) {
-		while(current != d_first) {  // NOLINT(altera-unroll-loops) destroy in reverse order of construction
+		while(current != d_first) {  // NOLINT(altera-id-dependent-backward-branch,altera-unroll-loops) destroy in reverse order of construction
 			--current;
 			std::allocator_traits<Alloc>::destroy(alloc, std::addressof(*current));
 		}
@@ -533,7 +533,7 @@ constexpr
 #pragma clang diagnostic ignored "-Wunsafe-buffer-usage"  // TODO(correaa) use checked span
 #endif
 template<class Alloc, class ForwardIt, class Size, class T>
-auto alloc_uninitialized_fill_n(Alloc& alloc, ForwardIt first, Size n, T const& value)
+auto alloc_uninitialized_fill_n(Alloc& alloc, ForwardIt first, Size n, T const& value)  // TODO(correaa) write rollback version
 	-> std::decay_t<decltype(std::allocator_traits<Alloc>::construct(alloc, std::addressof(*first), value), first)> {
 	ForwardIt current = first;  // using std::to_address;
 	try {
@@ -542,7 +542,7 @@ auto alloc_uninitialized_fill_n(Alloc& alloc, ForwardIt first, Size n, T const& 
 		}
 		return current;
 	} catch(...) {
-		while(current != first) {  // NOLINT(altera-unroll-loops) destroy in reverse order of construction
+		while(current != first) {  // NOLINT(altera-id-dependent-backward-branch,altera-unroll-loops) destroy in reverse order of construction
 			--current;
 			std::allocator_traits<Alloc>::destroy(alloc, std::addressof(*current));
 		}
