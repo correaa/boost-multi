@@ -69,6 +69,9 @@ SpacesBeforeTrailingComments: 2
 SpacesInLineCommentPrefix:
   Minimum: 1
 Standard: c++17
+StatementMacros:
+  - BOOST_MULTI_DECLRET
+  - BOOST_MULTI_JUSTRET
 TabWidth: 4
 UseTab: ForContinuationAndIndentation
 WhitespaceSensitiveMacros:

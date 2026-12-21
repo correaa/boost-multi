@@ -39,9 +39,9 @@
 #endif
 
 #include <thrust/copy.h>
-#include <thrust/detail/allocator/destroy_range.h>
 #include <thrust/detail/memory_algorithms.h>
 #include <thrust/equal.h>
+#include <thrust/for_each.h>
 #include <thrust/swap.h>
 #include <thrust/uninitialized_copy.h>
 
@@ -330,12 +330,12 @@ auto alloc_uninitialized_default_construct_n(Alloc& alloc, ForwardIt first, Size
 
 	try {
 		//  return std::for_each_n(first, count, [&](T& elem) { alloc_traits::construct(alloc, std::addressof(elem)); ++current; });
-		//  workadoung for gcc 8.3.1 in Lass
+		//  workaround for gcc 8.3.1 in Lass
 		std::for_each(first, first + count, [&](T& elem) -> void { alloc_traits::construct(alloc, std::addressof(elem)); ++current; });  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 		return first + count;                                   // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 	} catch(...) {
 		// LCOV_EXCL_START  // TODO(correaa) add test
-		std::for_each(first, current, [&](T& elem) -> void { alloc_traits::destroy(alloc, std::addressof(elem)); });
+		std::for_each(std::make_reverse_iterator(current), std::make_reverse_iterator(first), [&](T& elem) -> void { alloc_traits::destroy(alloc, std::addressof(elem)); });
 		throw;
 		// LCOV_EXCL_STOP
 	}
@@ -349,16 +349,6 @@ auto alloc_uninitialized_default_construct_n(Alloc& alloc, ForwardIt first, Size
 
 }  // end namespace xtd
 
-template<class BidirIt, class Size, class T = typename std::iterator_traits<BidirIt>::value_type>
-constexpr auto destroy_n(BidirIt first, Size count)
-	-> std::decay_t<decltype(std::addressof(*(first - 1)), first)> {  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-	first += count;
-	for(; count != 0; --first, --count) {    // NOLINT(altera-unroll-loops) TODO(correaa) consider using an algorithm
-		std::addressof(*(first - 1))->~T();  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-	}
-	return first;
-}
-
 #ifdef __clang__
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wunknown-warning-option"
@@ -368,9 +358,8 @@ constexpr auto destroy_n(BidirIt first, Size count)
 template<class Alloc, class BidirIt, class Size, class T = typename std::iterator_traits<BidirIt>::value_type>
 constexpr auto alloc_destroy_n(Alloc& alloc, BidirIt first, Size count)
 	-> std::decay_t<decltype(std::addressof(*(first - 1)), first)> {                 // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-	first += count;                                                                  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-	for(; count != 0; --first, --count) {                                            // NOLINT(altera-unroll-loops,cppcoreguidelines-pro-bounds-pointer-arithmetic) TODO(correaa) consider using an algorithm
-		std::allocator_traits<Alloc>::destroy(alloc, std::addressof(*(first - 1)));  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+	for(; count != 0; ++first, --count) {                                            // NOLINT(altera-unroll-loops,cppcoreguidelines-pro-bounds-pointer-arithmetic) TODO(correaa) consider using an algorithm
+		std::allocator_traits<Alloc>::destroy(alloc, std::addressof(*first));  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 	}
 	return first;
 }
@@ -382,7 +371,6 @@ constexpr auto alloc_destroy_n(Alloc& alloc, BidirIt first, Size count)
 class adl_uninitialized_copy_t {
 	template<class InIt, class FwdIt, class = decltype(std::addressof(*FwdIt{}))>                 // sfinae friendy std::uninitialized_copy
 	[[nodiscard]] constexpr auto _(priority<1> /**/, InIt first, InIt last, FwdIt d_first) const  // N_O_L_I_N_T(performance-unnecessary-value-param) bug in clang-tidy
-	// BOOST_MULTI_DECLRET(       std::uninitialized_copy(first, last, d_first))
 	{
 #if (__cplusplus >= 202002L || (defined(_MSVC_LANG) && _MSVC_LANG >= 202002L) && !defined(__CUDA_ARCH__))
 		using ValueType = typename std::iterator_traits<FwdIt>::value_type;
@@ -461,17 +449,18 @@ inline constexpr auto adl_uninitialized_move_n = adl_uninitialized_move_n_t{};
 
 namespace xtd {
 
-template<class T, class InputIt, class Size, class ForwardIt>
+template<class T, class InputIt, class Size, class ForwardIt, class = std::enable_if_t<std::is_trivially_destructible_v<T>>>  // NOLINT(modernize-use-constraints) for C++20
 constexpr auto alloc_uninitialized_copy_n(std::allocator<T>& /*alloc*/, InputIt first, Size count, ForwardIt d_first) {
 	// a std::allocator unambiguously denotes host memory, so never route through thrust's
 	// __host__ __device__ path (which fails to compile for host-only types like std::string)
 	return std::uninitialized_copy_n(first, count, d_first);
 }
 
-// template<class T, class InputIt, class Size, class ForwardIt>
-// constexpr auto alloc_uninitialized_move_n(std::allocator<T>& /*alloc*/, InputIt first, Size count, ForwardIt d_first) {
-//  return adl_uninitialized_move_n(first, count, d_first);}
-
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wunknown-warning-option"
+#pragma clang diagnostic ignored "-Wunsafe-buffer-usage"  // TODO(correaa) use checked span
+#endif
 template<class Alloc, class InputIt, class Size, class ForwardIt, class = decltype(std::addressof(*ForwardIt{}))>
 auto alloc_uninitialized_copy_n(Alloc& alloc, InputIt first, Size count, ForwardIt d_first) {
 	ForwardIt current = d_first;
@@ -481,21 +470,15 @@ auto alloc_uninitialized_copy_n(Alloc& alloc, InputIt first, Size count, Forward
 		}
 		return current;
 	} catch(...) {
-		for(; d_first != current; ++d_first) {  // NOLINT(altera-unroll-loops) TODO(correaa) consider using an algorithm
-			std::allocator_traits<Alloc>::destroy(alloc, std::addressof(*d_first));
+		while(current != d_first) {  // NOLINT(altera-unroll-loops) destroy in reverse order of construction
+			--current;
+			std::allocator_traits<Alloc>::destroy(alloc, std::addressof(*current));
 		}
 		throw;
 	}
 }
 
-#ifdef __clang__
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wunknown-warning-option"
-#pragma clang diagnostic ignored "-Wunsafe-buffer-usage"  // TODO(correaa) use checked span
-#endif
-
 template<class Alloc, class InputIt, class Size, class ForwardIt>
-// [[deprecated("check")]]
 auto alloc_uninitialized_move_n(Alloc& alloc, InputIt first, Size count, ForwardIt d_first) {
 	ForwardIt current = d_first;  // mull-ignore: cxx_init_const
 	try {
@@ -517,7 +500,7 @@ auto alloc_uninitialized_move_n(Alloc& alloc, InputIt first, Size count, Forward
 #endif
 
 template<class T, class InputIt, class ForwardIt>
-constexpr auto alloc_uninitialized_copy(std::allocator<T>& /*allocator*/, InputIt const& first, InputIt const& last, ForwardIt d_first) {
+constexpr auto alloc_uninitialized_copy(std::allocator<T>& /*alloc*/, InputIt const& first, InputIt const& last, ForwardIt d_first) {
 	return adl_uninitialized_copy(first, last, d_first);
 }
 
@@ -544,6 +527,11 @@ constexpr
 	}
 }
 
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wunknown-warning-option"
+#pragma clang diagnostic ignored "-Wunsafe-buffer-usage"  // TODO(correaa) use checked span
+#endif
 template<class Alloc, class ForwardIt, class Size, class T>
 auto alloc_uninitialized_fill_n(Alloc& alloc, ForwardIt first, Size n, T const& value)
 	-> std::decay_t<decltype(std::allocator_traits<Alloc>::construct(alloc, std::addressof(*first), value), first)> {
@@ -554,12 +542,16 @@ auto alloc_uninitialized_fill_n(Alloc& alloc, ForwardIt first, Size n, T const& 
 		}
 		return current;
 	} catch(...) {
-		for(; first != current; ++first) {  // NOLINT(altera-unroll-loops) TODO(correaa) consider using an algorithm
-			std::allocator_traits<Alloc>::destroy(alloc, std::addressof(*first));
+		while(current != first) {  // NOLINT(altera-unroll-loops) destroy in reverse order of construction
+			--current;
+			std::allocator_traits<Alloc>::destroy(alloc, std::addressof(*current));
 		}
 		throw;
 	}
 }
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
 }  // end namespace xtd
 
 namespace adl {
@@ -693,20 +685,79 @@ class adl_alloc_uninitialized_default_construct_n_t {
 };
 inline constexpr adl_alloc_uninitialized_default_construct_n_t adl_alloc_uninitialized_default_construct_n;
 
-class adl_destroy_n_t {
- template<class... As> constexpr static auto _(priority<1> /**/, As&&... args) BOOST_MULTI_DECLRET(multi::destroy_n(std::forward<As>(args)...)) template<class... As> constexpr static auto _(priority<2> /**/, As&&... args) BOOST_MULTI_DECLRET(destroy_n(std::forward<As>(args)...)) template<class T, class... As> constexpr static auto _(priority<3> /**/, T&& arg, As&&... args) BOOST_MULTI_DECLRET(std::decay_t<T>::destroy_n(std::forward<T>(arg), std::forward<As>(args)...)) template<class T, class... As> constexpr static auto _(priority<4> /**/, T&& arg, As&&... args) BOOST_MULTI_DECLRET(std::forward<T>(arg).destroy_n(std::forward<As>(args)...))
+#ifdef BOOST_MULTI_ADL_HAS_THRUST
+namespace detail {
+struct destroy_element {  // at namespace scope because nvcc rejects private nested types in kernels
+#ifdef __NVCC__
+#pragma nv_exec_check_disable
+#endif
+	template<class T>
+#if defined(__CUDACC__) || defined(__CUDA__) || defined(__HIP__) || defined(__HIPCC__)
+	__host__ __device__
+#endif
+	void operator()(T& elem) const { elem.~T(); }
+};
+}  // end namespace detail
+#endif
 
-	 public : template<class... As>
-			  constexpr auto operator()(As&&... args) const BOOST_MULTI_DECLRET(_(priority<4>(), std::forward<As>(args)...))
+class adl_destroy_n_t {
+	template<class... As>
+	constexpr static auto _(priority<1> /**/, As&&... args) BOOST_MULTI_DECLRET(std::destroy_n(std::forward<As>(args)...))
+	#ifdef BOOST_MULTI_ADL_HAS_THRUST  // CLANG_FORMAT_OFF
+	template<class It, class Size>
+	// cppcheck-suppress functionStatic ; TODO(correaa) consider making these functions static
+	constexpr auto _(priority<2> /**/, It first, Size n) const -> decltype(thrust::for_each_n(first, n, detail::destroy_element{})) {
+		if constexpr(std::is_trivially_destructible_v<typename std::iterator_traits<It>::value_type>) {
+			return first + n;  // nothing to destroy, avoids launching a kernel  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+		} else {
+			return thrust::for_each_n(first, n, detail::destroy_element{});  // runs in the system of the iterator, in unspecified order
+		}
+	}
+	#endif  // DO_NOT_FORMAT
+	template<class... As>
+	constexpr static auto _(priority<2> /**/, As&&... args) BOOST_MULTI_DECLRET(destroy_n(std::forward<As>(args)...))
+	template<class T, class... As>
+	constexpr static auto _(priority<3> /**/, T&& arg, As&&... args) BOOST_MULTI_DECLRET(std::decay_t<T>::destroy_n(std::forward<T>(arg), std::forward<As>(args)...))
+	template<class T, class... As>
+	constexpr static auto _(priority<4> /**/, T&& arg, As&&... args) BOOST_MULTI_DECLRET(std::forward<T>(arg).destroy_n(std::forward<As>(args)...))
+
+ public:
+	template<class... As>
+	constexpr auto operator()(As&&... args) const BOOST_MULTI_DECLRET(_(priority<4>(), std::forward<As>(args)...))
 };
 inline constexpr adl_destroy_n_t adl_destroy_n;
+
+#ifdef BOOST_MULTI_ADL_HAS_THRUST
+namespace detail {
+template<class Alloc>
+struct alloc_destroy_element {  // at namespace scope because nvcc rejects private nested types in kernels
+Alloc alloc;
+#ifdef __NVCC__
+#pragma nv_exec_check_disable
+#endif
+	template<class T>
+#if defined(__CUDACC__) || defined(__CUDA__) || defined(__HIP__) || defined(__HIPCC__)
+	__host__ __device__
+#endif
+	void operator()(T& elem) {
+#if THRUST_VERSION >= 300304  // the 13.3 headers, first ones here without the Thrust traits
+	::cuda::std::allocator_traits<Alloc>::destroy(alloc, &elem);  // needs <cuda/std/memory>
+#else
+	::thrust::detail::allocator_traits<Alloc>::destroy(alloc, &elem);
+#endif		
+	}
+};
+}  // end namespace detail
+#endif
 
 class adl_alloc_destroy_n_t {
 	template<class Alloc, class... As> constexpr auto _(priority<1> /**/, Alloc&& /*unused*/, As&&... args) const BOOST_MULTI_DECLRET(adl_destroy_n(std::forward<As>(args)...))  // NOLINT(cppcoreguidelines-missing-std-forward)
 	#ifdef BOOST_MULTI_ADL_HAS_THRUST  // CLANG_FORMAT_OFF
 	template<class Alloc, class It, class Size>
 	// cppcheck-suppress functionStatic ; TODO(correaa) consider making these functions static
-	constexpr auto _(priority<2> /**/, Alloc& alloc, It first, Size n) const BOOST_MULTI_DECLRET((thrust::detail::destroy_range(alloc, first, first + n)))  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+	constexpr auto _(priority<2> /**/, Alloc& alloc, It first, Size n) const -> decltype(::thrust::for_each_n(first, n, detail::alloc_destroy_element{alloc})) {
+		return ::thrust::for_each_n(first, n, detail::alloc_destroy_element{alloc});  // runs in the system of the iterator, in unspecified order
+	}
 	#endif  // DO_NOT_FORMAT
 	template<class... As>
 	constexpr auto _(priority<3> /**/, As&&... args) const BOOST_MULTI_DECLRET(multi::alloc_destroy_n(std::forward<As>(args)...))  // TODO(correaa) use boost alloc_X functions?
@@ -730,6 +781,10 @@ class adl_alloc_uninitialized_copy_t {
 inline constexpr adl_alloc_uninitialized_copy_t adl_alloc_uninitialized_copy;
 
 class adl_alloc_uninitialized_copy_n_t {
+	// std::uninitialized_* do not guarantee reverse destruction if a construction throws
+	template<class T, class... As, class = std::enable_if_t<!std::is_trivially_destructible_v<T>>>  // NOLINT(modernize-use-constraints) for C++20
+	constexpr auto _(priority<7> /**/, std::allocator<T>& alloc, As&&... args) const BOOST_MULTI_DECLRET(xtd::alloc_uninitialized_copy_n(alloc, std::forward<As>(args)...))
+
  template<class Alloc, class... As> constexpr auto _(priority<1> /**/, Alloc&& /*alloc*/, As&&... args) const BOOST_MULTI_DECLRET(adl_uninitialized_copy_n(std::forward<As>(args)...))  // NOLINT(cppcoreguidelines-missing-std-forward)
 	 template<class... As>
 	 constexpr auto _(priority<2> /**/, As&&... args) const BOOST_MULTI_DECLRET(alloc_uninitialized_copy_n(std::forward<As>(args)...))
@@ -741,7 +796,7 @@ class adl_alloc_uninitialized_copy_n_t {
 	 constexpr auto _(priority<5> /**/, T&& arg, As&&... args) const BOOST_MULTI_DECLRET(std::decay_t<T>::alloc_uninitialized_copy_n(std::forward<T>(arg), std::forward<As>(args)...)) template<class T, class... As> constexpr auto _(priority<6> /**/, T&& arg, As&&... args) const BOOST_MULTI_DECLRET(std::forward<T>(arg).alloc_uninitialized_copy_n(std::forward<As>(args)...))
 
 		 public : template<class... As>
-				  constexpr auto operator()(As&&... args) const { return _(priority<6>(), std::forward<As>(args)...); }
+				  constexpr auto operator()(As&&... args) const { return _(priority<7>(), std::forward<As>(args)...); }
 };
 inline constexpr adl_alloc_uninitialized_copy_n_t adl_alloc_uninitialized_copy_n;
 
@@ -769,12 +824,16 @@ class uninitialized_fill_n_t {
 inline constexpr uninitialized_fill_n_t adl_uninitialized_fill_n;
 
 class alloc_uninitialized_fill_n_t {
+	// std::uninitialized_* do not guarantee reverse destruction if a construction throws
+	template<class T, class... As, class = std::enable_if_t<!std::is_trivially_destructible_v<T>>>  // NOLINT(modernize-use-constraints) for C++20
+	constexpr auto _(priority<5> /**/, std::allocator<T>& alloc, As&&... args) const BOOST_MULTI_DECLRET(xtd::alloc_uninitialized_fill_n(alloc, std::forward<As>(args)...))
+
  template<class... As> constexpr auto _(priority<1> /**/, As&&... args) const BOOST_MULTI_DECLRET(xtd::alloc_uninitialized_fill_n(std::forward<As>(args)...)) template<class Alloc, class... As> constexpr auto _(priority<2> /**/, Alloc&& /*alloc*/, As&&... args) const BOOST_MULTI_DECLRET(adl_uninitialized_fill_n(std::forward<As>(args)...))  // NOLINT(cppcoreguidelines-missing-std-forward)
 	 template<class... As>
 	 constexpr auto _(priority<3> /**/, As&&... args) const BOOST_MULTI_DECLRET(alloc_uninitialized_fill_n(std::forward<As>(args)...)) template<class Alloc, class... As> constexpr auto _(priority<4> /**/, Alloc&& alloc, As&&... args) const BOOST_MULTI_DECLRET(std::forward<Alloc>(alloc).alloc_uninitialized_fill_n(std::forward<As>(args)...))
 
 		 public : template<class T1, class... As>
-				  constexpr auto operator()(T1&& arg, As&&... args) const BOOST_MULTI_DECLRET(_(priority<4>{}, std::forward<T1>(arg), std::forward<As>(args)...))
+				  constexpr auto operator()(T1&& arg, As&&... args) const BOOST_MULTI_DECLRET(_(priority<5>{}, std::forward<T1>(arg), std::forward<As>(args)...))
 };
 inline constexpr alloc_uninitialized_fill_n_t adl_alloc_uninitialized_fill_n;
 

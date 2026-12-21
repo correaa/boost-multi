@@ -219,7 +219,9 @@ struct                                                                         /
 
 	constexpr void destroy() {  // NOLINT(readability-identifier-naming) make private name
 		if constexpr(!(std::is_trivially_destructible_v<typename dynamic_array::element> || multi::detail::force_element_trivial_destruction<typename dynamic_array::element>)) {
-			array_alloc::destroy_n(this->data_elements(), this->num_elements());
+			using std::make_reverse_iterator;
+			using std::next;
+			array_alloc::destroy_n(make_reverse_iterator(next(this->data_elements(), this->num_elements())), this->num_elements());
 		}
 	}
 

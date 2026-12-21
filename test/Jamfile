@@ -67,6 +67,7 @@ run conor.cpp ;
 run constructors.cpp ;
 run conversions.cpp ;
 run cursor.cpp ;
+run destruction_order.cpp ;
 run diagonal.cpp ;
 run drop.cpp ;
 run element_access.cpp ;
