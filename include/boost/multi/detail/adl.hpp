@@ -754,7 +754,7 @@ Alloc alloc;
 	__host__ __device__
 #endif
 	void operator()(T& elem) {
-#if THRUST_VERSION >= 300304  // the 13.3 headers, first ones here without the Thrust traits
+#if THRUST_VERSION >= 300300  // the 13.3 headers, first ones here without the Thrust traits
 	::cuda::std::allocator_traits<Alloc>::destroy(alloc, &elem);  // needs <cuda/std/memory>
 #else
 	::thrust::detail::allocator_traits<Alloc>::destroy(alloc, &elem);
