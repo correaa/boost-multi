@@ -118,7 +118,8 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape)
 		reset(10);
 		next_id = 6;
 		try {
-			multi::array<logged, 2> const arr(source);
+			multi::array<logged, 2> const arr(source);  // NOLINT(performance-unnecessary-copy-initialization)
+			(void)arr;
 			BOOST_TEST( false );                // not reached
 		} catch(std::runtime_error const&) {  // NOLINT(bugprone-empty-catch) expected
 		}
@@ -126,22 +127,6 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape)
 		BOOST_TEST( destroyed_in_reverse() );
 		reset();  // source is destroyed after this point, untracked
 	}
-
-	// // construction from a range of rows that throws in the second row, the completed first row must be destroyed too
-	// {
-	// 	reset();
-	// 	multi::array<logged, 2> const source({2, 3});  // ids 0 to 5
-	// 	reset(10);
-	// 	next_id = 6;
-	// 	try {
-	// 		multi::array<logged, 2> const arr(source.begin(), source.end());
-	// 		BOOST_TEST( false );                // not reached
-	// 	} catch(std::runtime_error const&) {  // NOLINT(bugprone-empty-catch) expected
-	// 	}
-	// 	BOOST_TEST( constructed.size() == 4 );
-	// 	BOOST_TEST( destroyed_in_reverse() );
-	// 	reset();  // source is destroyed after this point, untracked
-	// }
 
 	return boost::report_errors();
 }

@@ -465,13 +465,13 @@ template<class Alloc, class InputIt, class Size, class ForwardIt, class = declty
 auto alloc_uninitialized_copy_n(Alloc& alloc, InputIt first, Size count, ForwardIt d_first) {  // TODO(correaa) write rollback version
 	ForwardIt current = d_first;
 	try {
-		for(; count > 0; ++first, ++current, --count) {  // NOLINT(altera-unroll-loops) TODO(correaa) consider using an algorithm
+		for(; count > 0; ++first, ++current, --count) {  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic,altera-unroll-loops) TODO(correaa) consider using an algorithm
 			std::allocator_traits<Alloc>::construct(alloc, std::addressof(*current), *first);
 		}
 		return current;
 	} catch(...) {
 		while(current != d_first) {  // NOLINT(altera-id-dependent-backward-branch,altera-unroll-loops) destroy in reverse order of construction
-			--current;
+			--current;               // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 			std::allocator_traits<Alloc>::destroy(alloc, std::addressof(*current));
 		}
 		throw;
@@ -537,13 +537,13 @@ auto alloc_uninitialized_fill_n(Alloc& alloc, ForwardIt first, Size n, T const& 
 	-> std::decay_t<decltype(std::allocator_traits<Alloc>::construct(alloc, std::addressof(*first), value), first)> {
 	ForwardIt current = first;  // using std::to_address;
 	try {
-		for(; n > 0; ++current, --n) {  // NOLINT(altera-unroll-loops) TODO(correaa) consider using an algorithm
+		for(; n > 0; ++current, --n) {  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic,altera-unroll-loops) TODO(correaa) consider using an algorithm
 			std::allocator_traits<Alloc>::construct(alloc, std::addressof(*current), value);
 		}
 		return current;
 	} catch(...) {
 		while(current != first) {  // NOLINT(altera-id-dependent-backward-branch,altera-unroll-loops) destroy in reverse order of construction
-			--current;
+			--current;  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 			std::allocator_traits<Alloc>::destroy(alloc, std::addressof(*current));
 		}
 		throw;
