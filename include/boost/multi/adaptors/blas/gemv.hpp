@@ -231,11 +231,18 @@ struct scaled_matrix {
 };
 
 namespace operators {
+#ifdef __INTEL_COMPILER  // icpc 2021.4 cannot use the deduced return types of gemv and of its operator+ for SFINAE
+template<class M, class V, std::enable_if_t<(M::dimensionality == 2) && (V::dimensionality == 1), int> = 0>  // NOLINT(modernize-use-constraints) TODO(correaa) for C++20
+auto operator%(M const& m, V const& v) {  // NOLINT(readability-identifier-length) BLAS naming
+	return +blas::gemv(1.0, m, v);
+}
+#else
 template<class M, class V>
 auto operator%(M const& m, V const& v)  // NOLINT(readability-identifier-length) BLAS naming
 	-> decltype(+blas::gemv(1.0, m, v)) {
 	return +blas::gemv(1.0, m, v);
 }
+#endif
 
 template<class Matrix, std::enable_if_t<Matrix::dimensionality == 2, int> = 0>  // NOLINT(modernize-use-constraints) TODO(correaa) for C++20
 auto operator*(typename Matrix::element aa, Matrix const& A) {                  // NOLINT(readability-identifier-length) BLAS naming

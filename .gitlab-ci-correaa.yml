@@ -1368,12 +1368,13 @@ inq cuda:
     #- rm -f cmake/FindNCCL.cmake  # disable NCCL workaround
     - mkdir build && cd build
     - /usr/local/cuda/bin/nvcc --version
-    - CUDACXX=/usr/local/cuda/bin/nvcc cmake .. --install-prefix=$PREFIX -DENABLE_CUDA=1 -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_ARCHITECTURES=70 -DCMAKE_CUDA_FLAGS="-DFMT_USE_NONTYPE_TEMPLATE_ARGS=0"  # native doesn't work in this version of cmake # =75  # =80  # nvcc's EDG frontend rejects bundled fmt's C++20 literal-operator-template UDL (fixed_string NTTP); force the pre-C++20 fallback
+    - CUDACXX=/usr/local/cuda/bin/nvcc cmake .. --install-prefix=$PREFIX -DENABLE_CUDA=1 -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_ARCHITECTURES="75;80" -DCMAKE_CUDA_FLAGS="-DFMT_USE_NONTYPE_TEMPLATE_ARGS=0"  # as in inq cunvhpc: 75 for Turing cards behind arch75, 80 for the A30s (the RTX A2000, sm_86, runs the sm_80 code). Not 70: that left the driver to JIT ~2000 kernels (mostly piece8) in every test process, which timed the job out, and piece8 compiles empty tensor core kernels below sm_72. `native` doesn't work in this version of cmake # nvcc's EDG frontend rejects bundled fmt's C++20 literal-operator-template UDL (fixed_string NTTP); force the pre-C++20 fallback
     - time (cmake --build . --parallel $(( ($(nproc) + 1) / 2 )) || cmake --build . --parallel 1)
     - apt-get -qq --no-install-recommends -y install python3-numpy
     - cmake --install .
     # 2 MPI ranks per test (matches the passing upstream npneq/inq job); ranks share a GPU fine, inq supports multi-rank-per-GPU
     - export NP=2
+    - export CUDA_MODULE_LOADING=LAZY  # load (and JIT, if ever needed) only the kernels that run; CUDA 12.0 loads every kernel of the binary at startup by default
     # run 3 tests concurrently only when >=2 GPUs are visible, otherwise 1 to avoid piling 6 processes onto a single GPU (OOM risk)
     - 'if [ -n "$CUDA_VISIBLE_DEVICES" ]; then NVIS=$(( $(echo "$CUDA_VISIBLE_DEVICES" | tr -cd , | wc -c) + 1 )); else NVIS=$(nvidia-smi --list-gpus | wc -l); fi; export JOBS=$(( NVIS >= 2 ? 3 : 1 ))'
     - echo "NP=${NP} JOBS=${JOBS}"

@@ -258,9 +258,17 @@ struct array_iterator;
 template<class Element, dimensionality_type D, typename ElementPtr, bool IsConst = false, bool IsMove = false, typename Stride = typename std::iterator_traits<ElementPtr>::difference_type, class SubLayout = detail::layout_t<D - 1>>
 using array_iterator [[deprecated]] = typename detail::array_iterator<Element, D, ElementPtr, IsConst, IsMove, Stride, SubLayout>;
 
+// icpc (classic Intel) reports SFINAE failures (e.g. extent, num_elements) for members reached through a private base,
+// even when re-exported with using-declarations; fall back to public inheritance there
+#ifdef __INTEL_COMPILER
+#define BOOST_MULTI_LAYOUT_ACCESS public
+#else
+#define BOOST_MULTI_LAYOUT_ACCESS private
+#endif
+
 namespace detail {
 template<typename T, dimensionality_type D, typename ElementPtr = T*, class Layout = detail::layout_t<D, std::make_signed_t<typename std::pointer_traits<ElementPtr>::size_type>>>
-struct array_types : private Layout {  // cppcheck-suppress syntaxError ; false positive in cppcheck
+struct array_types : BOOST_MULTI_LAYOUT_ACCESS Layout {  // cppcheck-suppress syntaxError ; false positive in cppcheck
 	using element                                      = T;
 	using element_type [[deprecated("use ::element")]] = element;  // this follows more closely https://en.cppreference.com/w/cpp/memory/pointer_traits
 
@@ -1442,9 +1450,9 @@ struct dynamic_array;  // this might be needed by MSVC 14.3 in c++17 mode
 #pragma clang diagnostic ignored "-Wpadded"
 #endif
 
-// nvcc < 12.4 and nvc++ < 23 (EDG front end; verified fixed in nvc++ 23.11) report SFINAE failures (e.g. has_extents, size) for members reached through a private base,
+// nvcc < 12.4, nvc++ < 23 (EDG front end; verified fixed in nvc++ 23.11) and icpc (classic Intel, also EDG) report SFINAE failures (e.g. has_extents, size) for members reached through a private base,
 // even when re-exported with using-declarations; fall back to public inheritance there
-#if (defined(__NVCC__) && (__CUDACC_VER_MAJOR__ < 12 || (__CUDACC_VER_MAJOR__ == 12 && __CUDACC_VER_MINOR__ < 4))) || (defined(__NVCOMPILER) && __NVCOMPILER_MAJOR__ < 23)
+#if (defined(__NVCC__) && (__CUDACC_VER_MAJOR__ < 12 || (__CUDACC_VER_MAJOR__ == 12 && __CUDACC_VER_MINOR__ < 4))) || (defined(__NVCOMPILER) && __NVCOMPILER_MAJOR__ < 23) || defined(__INTEL_COMPILER)
 #define BOOST_MULTI_ARRAY_TYPES_ACCESS public
 #else
 #define BOOST_MULTI_ARRAY_TYPES_ACCESS private
