@@ -809,5 +809,27 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape,readability-function-c
 		BOOST_TEST( lin == x3d.num_elements() );
 	}
 
+	// sizes of a 1D extents
+	{
+		multi::extents_t<1> const xs(10);
+
+		auto const [n] = xs.sizes();
+		BOOST_TEST( n == 10 );
+	}
+
+	// values of a partitioned restriction (restrictions.cpp tests more, but only in C++23)
+	{
+		auto iota = [](multi::index i) { return i; } ^ multi::extents_t<1>(6);
+		auto mat  = iota.partitioned(2);
+
+		BOOST_TEST( mat.size() == 2 );
+		BOOST_TEST( mat[0].size() == 3 );
+
+		BOOST_TEST( mat[0][0] == 0 );
+		BOOST_TEST( mat[0][1] == 1 );
+		BOOST_TEST( mat[1][0] == 3 );
+		BOOST_TEST( mat[1][2] == 5 );
+	}
+
 	return boost::report_errors();
 }

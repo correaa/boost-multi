@@ -275,5 +275,21 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 		multi::array<int, 2> arr({2, 3}, vec.begin());
 		BOOST_TEST( arr[1][0] == 4 );
 	}
+#if defined(__cpp_lib_ranges) && (__cpp_lib_ranges >= 201911L)
+	// construction from a range of ranges (C++20)
+	{
+		std::vector<std::vector<int>> const vv = {{1, 2, 3}, {4, 5, 6}};
+
+		multi::array<int, 2> const arr(vv);
+
+		BOOST_TEST( arr.size() == 2 );
+		BOOST_TEST( arr[0].size() == 3 );
+
+		BOOST_TEST( arr[0][0] == 1 );  // first row
+		BOOST_TEST( arr[0][2] == 3 );
+		BOOST_TEST( arr[1][0] == 4 );  // other rows
+		BOOST_TEST( arr[1][2] == 6 );
+	}
+#endif
 	return boost::report_errors();
 }
