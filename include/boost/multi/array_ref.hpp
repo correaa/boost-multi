@@ -1952,10 +1952,17 @@ class const_subarray : BOOST_MULTI_ARRAY_TYPES_ACCESS detail::array_types<T, D, 
 
 		auto const square_size = (std::min)(get<0>(this->sizes()), get<1>(this->sizes()));  // paren for MSVC macros
 
-		multi::detail::layout_t<D - 1> new_layout{(*this)({0, square_size}, {0, square_size}).layout().sub()};
+		auto const square_layout = (*this)({0, square_size}, {0, square_size}).layout();
+		auto const sub_layout    = square_layout.sub();
 
-		new_layout.nelems() += (*this)({0, square_size}, {0, square_size}).layout().nelems();  // TODO(correaa) : don't use mutation
-		new_layout.stride() += (*this)({0, square_size}, {0, square_size}).layout().stride();  // TODO(correaa) : don't use mutation
+		// one step along the diagonal is one step in each of the two leading dimensions
+		multi::detail::layout_t<D - 1> const new_layout{
+			sub_layout.sub(),
+			sub_layout.stride() + square_layout.stride(),
+			sub_layout.offset(),
+			sub_layout.nelems() + square_layout.nelems()
+		};
+
 		return subarray<T, D - 1, typename const_subarray::element_ptr>(new_layout, types::base_);
 	}
 
