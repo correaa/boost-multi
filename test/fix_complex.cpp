@@ -24,18 +24,17 @@
 
 #include <type_traits>  // for is_trivially_default_cons...  // IWYU pragma: keep
 
-namespace multi = boost::multi;
-
-#ifdef __NVCC__
-template<>
-inline constexpr bool multi::force_element_trivial_default_construction<std::complex<double>> = true;
-template<>
-inline constexpr bool multi::force_element_trivial_default_construction<std::complex<float>> = true;
-#else
-// vvv nvcc (12.1?) doesn't tolerate this kind of customization: "error: expected initializer before ‘<’"
+#if !defined(__NVCC__) || (__CUDACC_VER_MAJOR__ * 100 + __CUDACC_VER_MINOR__ >= 1203)  // nvcc 12.0 and older (fixed by 12.3) cannot parse this out-of-namespace form: "error: expected initializer before '<'"
 template<class T>
-inline constexpr bool multi::force_element_trivial_default_construction<std::complex<T>> = std::is_trivially_default_constructible_v<T>;
+inline constexpr bool boost::multi::force_element_trivial_default_construction<std::complex<T>> = std::is_trivially_default_constructible_v<T>;
+#else
+namespace boost::multi {
+template<class T>
+inline constexpr bool force_element_trivial_default_construction<std::complex<T>> = std::is_trivially_default_constructible_v<T>;
+}  // end namespace boost::multi
 #endif
+
+namespace multi = boost::multi;
 
 auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugprone-exception-escape)
 	// BOOST_AUTO_TEST_CASE(pmr_double)

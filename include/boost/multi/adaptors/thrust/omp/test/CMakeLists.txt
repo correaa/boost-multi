@@ -44,7 +44,7 @@ else()
             FetchContent_Declare(
                 cccl-cmake
                 GIT_REPOSITORY https://github.com/NVIDIA/cccl.git
-                GIT_TAG main  # or v3.6.0
+                GIT_TAG v3.5.0  # not main: main (after NVIDIA/cccl#13197) breaks MSVC C++17 with /permissive-
                 GIT_SHALLOW ON
             )
             FetchContent_MakeAvailable(cccl-cmake)

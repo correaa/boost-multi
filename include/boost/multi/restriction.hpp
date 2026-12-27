@@ -312,7 +312,7 @@ class restriction_elements_iterator : ra_iterable<restriction_elements_iterator<
 	}
 
 	/// Difference operator
-	friend constexpr auto operator-(restriction_elements_iterator const& self, restriction_elements_iterator const& other) { return self.it_ - other.it_; }
+	friend constexpr auto operator-(restriction_elements_iterator const& self, restriction_elements_iterator const& other) -> std::ptrdiff_t { return self.it_ - other.it_; }  // not deduced: icpc 2021.4 cannot use a deduced type in ra_iterable::difference_type_t for operator+
 
 	/// Tag to deduce system of the function (compute space), for compatibility with CUDA
 	using system = typename detail::function_system<std::decay_t<Proj>>::type;
