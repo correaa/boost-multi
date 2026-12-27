@@ -312,7 +312,8 @@ clang++-19 mull-19 deb:  # installs mull from the GitHub releases .deb instead o
     - ls -all `which mull-runner-19`
     - file `which mull-runner-19`
     - mull-runner-19 --version
-    - CXX=clang++-19 cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-O3 -DNDEBUG -DMULL=1 -fpass-plugin=/usr/lib/mull-ir-frontend-19 -g -grecord-command-line"
+    # C++20: some tests (e.g. destruction_order.cpp, which kills the rollback mutants in detail/adl.hpp) are C++20 only
+    - CXX=clang++-19 cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=20 -DCMAKE_CXX_FLAGS="-O3 -DNDEBUG -DMULL=1 -fpass-plugin=/usr/lib/mull-ir-frontend-19 -g -grecord-command-line"
     - cmake --build . --parallel $(( ($(nproc) + 1) / 2 ))
     - ctest --timeout 120
     - cd test
@@ -395,7 +396,8 @@ emscripten:
         add_library(Boost::boost ALIAS Boost::headers)
       endif()
       EOF
-    - emcmake cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=20 -DDISABLE_MPI=1 -DCMAKE_FIND_ROOT_PATH=/opt/boost-only
+    # -fexceptions at compile and link time: Emscripten disables exception catching by default, so a throw aborts the program (e.g. in destruction_order.cpp)
+    - emcmake cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=20 -DDISABLE_MPI=1 -DCMAKE_FIND_ROOT_PATH=/opt/boost-only -DCMAKE_CXX_FLAGS="-fexceptions" -DCMAKE_EXE_LINKER_FLAGS="-fexceptions"
     - cmake --build build || cmake --build build --parallel 1 --verbose
     # Run directly via node rather than `ctest`: CMake's automatic CROSSCOMPILING_EMULATOR wrapping of
     # add_test(... COMMAND $<TARGET_FILE:tgt>) did not reliably apply for this toolchain in testing, so
