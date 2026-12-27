@@ -819,7 +819,7 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape,readability-function-c
 
 	// values of a partitioned restriction (restrictions.cpp tests more, but only in C++23)
 	{
-		auto iota = [](multi::index i) { return i; } ^ multi::extents_t<1>(6);
+		auto iota = [](multi::index ii) { return ii; } ^ multi::extents_t<1>(6);
 		auto mat  = iota.partitioned(2);
 
 		BOOST_TEST( mat.size() == 2 );
