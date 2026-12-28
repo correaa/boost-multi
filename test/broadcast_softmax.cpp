@@ -177,8 +177,8 @@ auto main() -> int {
 	// lazy matrix shape and values: iota(6) partitioned into 2 rows of 3
 	BOOST_TEST( lazy_matrix.size() == 2 );
 	BOOST_TEST( lazy_matrix[0].size() == 3 );
-	BOOST_TEST( lazy_matrix[0][0] == 0.0F );
-	BOOST_TEST( lazy_matrix[1][2] == 5.0F );
+	BOOST_TEST( std::abs(lazy_matrix[0][0] - 0.0F) < 1e-15F );
+	BOOST_TEST( std::abs(lazy_matrix[1][2] - 5.0F) < 1e-15F );
 
 	// materialize
 #ifndef BOOST_MULTI_STDRANGES_TRANSFORM_BROKEN
