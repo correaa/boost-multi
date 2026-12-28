@@ -813,8 +813,8 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape,readability-function-c
 	{
 		multi::extents_t<1> const xs(10);
 
-		auto const [n] = xs.sizes();
-		BOOST_TEST( n == 10 );
+		auto const [size1] = xs.sizes();
+		BOOST_TEST( size1 == 10 );
 	}
 
 	// values of a partitioned restriction (restrictions.cpp tests more, but only in C++23)

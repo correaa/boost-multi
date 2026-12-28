@@ -3639,7 +3639,7 @@ class const_subarray<T, 1, ElementPtr, Layout>  // NOLINT(misc-multiple-inherita
 	using detail::array_types<T, 1, ElementPtr, Layout>::extents;
 	using detail::array_types<T, 1, ElementPtr, Layout>::extent;
 	using detail::array_types<T, 1, ElementPtr, Layout>::num_elements;
-	using detail::array_types<T, 1, ElementPtr, Layout>::dimensionality;
+	using types::dimensionality;  // via the alias: FTLC 0.4.26 misparses later uses of `subarray::dimensionality` when this is spelled `detail::array_types<...>::dimensionality`
 	using detail::array_types<T, 1, ElementPtr, Layout>::stride;
 	using detail::array_types<T, 1, ElementPtr, Layout>::strides;
 	using detail::array_types<T, 1, ElementPtr, Layout>::nelems;
