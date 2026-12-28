@@ -174,14 +174,29 @@ auto main() -> int {
 #endif
 	printR2("softmax2 of alloc array", softmax2(alloc_matrix));
 
+	// lazy matrix shape and values: iota(6) partitioned into 2 rows of 3
+	BOOST_TEST( lazy_matrix.size() == 2 );
+	BOOST_TEST( lazy_matrix[0].size() == 3 );
+	BOOST_TEST( lazy_matrix[0][0] == 0.0F );
+	BOOST_TEST( lazy_matrix[1][2] == 5.0F );
+
 	// materialize
 #ifndef BOOST_MULTI_STDRANGES_TRANSFORM_BROKEN
 	multi::array<float, 2> const sofmax_copy(softmax(alloc_matrix));
+
+	BOOST_TEST( sofmax_copy.size() == 2 );
+	BOOST_TEST( sofmax_copy[0].size() == 3 );
+
+	// both rows are {x, x + 1, x + 2}, so both have the same softmax: exp(j - 2) / sum_k exp(k - 2)
+	{
+		float const den = std::exp(-2.0F) + std::exp(-1.0F) + 1.0F;
+		for(multi::index i = 0; i != 2; ++i) {      // NOLINT(altera-unroll-loops)
+			for(multi::index j = 0; j != 3; ++j) {  // NOLINT(altera-unroll-loops)
+				BOOST_TEST( std::abs(sofmax_copy[i][j] - (std::exp(static_cast<float>(j) - 2.0F) / den)) < 1e-6F );
+			}
+		}
+	}
 #endif
-
-	// printR2("materialized softmax", sofmax_copy);
-
-	//    assert(std::abs(sumR1(sofmax_copy[1]) - 1.0F) < 1e-12F);
 
 	return boost::report_errors();
 }
