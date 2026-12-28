@@ -13,10 +13,9 @@
 #include "boost/multi/detail/static_allocator.hpp"  // IWYU pragma: export
 #include "boost/multi/restriction.hpp"
 
-#include <algorithm>  // for std::ranges::copy
-#include <iterator>  // for std::sentinel_for
-#include <memory>    // for std::allocator_traits
-// #include <stdexcept>
+#include <algorithm>    // for std::ranges::copy
+#include <iterator>     // for std::sentinel_for
+#include <memory>       // for std::allocator_traits
 #include <type_traits>  // for std::common_reference
 #include <utility>      // for std::move
 
