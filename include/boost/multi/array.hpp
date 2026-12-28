@@ -13,6 +13,7 @@
 #include "boost/multi/detail/static_allocator.hpp"  // IWYU pragma: export
 #include "boost/multi/restriction.hpp"
 
+#include <algorithm>  // for std::ranges::copy
 #include <iterator>  // for std::sentinel_for
 #include <memory>    // for std::allocator_traits
 // #include <stdexcept>
@@ -368,26 +369,15 @@ struct                                                                         /
 		auto        common_size = static_cast<size_type>(outer_ref.size());
 		extent_({static_cast<size_type>(rng.size()), common_size});
 
-		auto [is, js] = this->extents();
-		{
-			index const i        = 0;
-			auto        inner_it = std::ranges::begin(outer_ref);
-			for(auto j : js) {              // NOLINT(altera-unroll-loops) TODO(correa) change to algorithm applied on elements
-				(*this)[i][j] = *inner_it;  // rng[i][j];
-				++inner_it;
-			}
-			++outer_it;
-		}
+		// the first row is already dereferenced (for common_size), dereferencing it again would recompute a lazy row
+		std::ranges::copy(outer_ref, (*this)[0].begin());
+		++outer_it;
 
-		for(index i = 1; i != is.last(); ++i) {
+		for(index i = 1; i != this->size(); ++i) {  // NOLINT(altera-unroll-loops)
 			auto const& outer_ref2 = *outer_it;
 			assert(static_cast<multi::ssize_t>(outer_ref2.size()) == common_size);
 
-			auto inner_it = std::ranges::begin(outer_ref2);
-			for(auto j : js) {              // NOLINT(altera-unroll-loops) TODO(correa) change to algorithm applied on elements
-				(*this)[i][j] = *inner_it;  // rng[i][j];
-				++inner_it;
-			}
+			std::ranges::copy(outer_ref2, (*this)[i].begin());
 			++outer_it;
 		}
 	}
