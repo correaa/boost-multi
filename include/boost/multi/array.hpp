@@ -368,15 +368,14 @@ struct                                                                         /
 		auto        common_size = static_cast<size_type>(outer_ref.size());
 		extent_({static_cast<size_type>(rng.size()), common_size});
 
-		// the first row is already dereferenced (for common_size), dereferencing it again would recompute a lazy row
-		std::ranges::copy(outer_ref, (*this)[0].begin());
+		adl_copy(outer_ref.begin(), outer_ref.end(), (*this)[0].begin());
 		++outer_it;
 
 		for(index i = 1; i != this->size(); ++i) {  // NOLINT(altera-unroll-loops)
 			auto const& outer_ref2 = *outer_it;
 			assert(static_cast<multi::ssize_t>(outer_ref2.size()) == common_size);
 
-			std::ranges::copy(outer_ref2, (*this)[i].begin());
+			adl_copy(outer_ref2.begin(), outer_ref2.end(), (*this)[i].begin());
 			++outer_it;
 		}
 	}

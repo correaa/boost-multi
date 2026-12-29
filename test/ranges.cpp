@@ -50,6 +50,26 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 		static_assert(std::ranges::random_access_range<multi::array<int, 3>>);
 		static_assert(std::ranges::random_access_range<multi::array<int, 2> const>);
 	}
+
+	// std::ranges::copy from a (lazy) restriction into an array and into a row of an array
+	{
+		auto const rst = [](multi::index idx) { return static_cast<int>(idx * 10); } ^ multi::extents_t<1>(4);
+		static_assert(std::ranges::input_range<decltype(rst)>);
+
+		multi::array<int, 1> arr(multi::extents_t<1>(4), 0);
+		std::ranges::copy(rst, arr.begin());
+
+		BOOST_TEST( arr[0] == 0 );
+		BOOST_TEST( arr[3] == 30 );
+
+		multi::array<int, 2> mat({2, 4}, 0);
+		std::ranges::copy(rst, mat[1].begin());
+
+		BOOST_TEST( mat[0][2] == 0 );  // other rows untouched
+		BOOST_TEST( mat[1][0] == 0 );
+		BOOST_TEST( mat[1][2] == 20 );
+		BOOST_TEST( mat[1][3] == 30 );
+	}
 #endif
 
 	// range accumulate
