@@ -3,13 +3,15 @@
 // Distributed under the Boost Software License, Version 1.0.
 // https://www.boost.org/LICENSE_1_0.txt
 
-#include <boost/multi/array.hpp>  // for array, subarray, static_array  // IWYU pragma: keep
+#include <boost/multi/array.hpp>        // for array, subarray, static_array  // IWYU pragma: keep
+#include <boost/multi/restriction.hpp>  // for operator-, operator^
 
 #include <boost/core/lightweight_test.hpp>
 
 #include <algorithm>   // for std::ran  // IWYU pragma: keep  //  NOLINT(misc-include-cleaner)
 #include <functional>  // for plus<>  // IWYU pragma: keep  // NOLINT(misc-include-cleaner)
 #include <memory>      // for allocator  // IWYU pragma: keep  // NOLINT(misc-include-cleaner)
+#include <utility>     // IWYU pragma: keep  // for move
 #include <version>     // IWYU pragma: keep  // for __cpp_lib_ranges, __cpp_lib_ranges_fold
 
 #if defined(__cplusplus) && (__cplusplus >= 202002L) && __has_include(<ranges>)
@@ -49,6 +51,26 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 		static_assert(std::ranges::random_access_range<multi::array<int, 2>>);
 		static_assert(std::ranges::random_access_range<multi::array<int, 3>>);
 		static_assert(std::ranges::random_access_range<multi::array<int, 2> const>);
+	}
+
+	// std::ranges::copy from a (lazy) restriction into an array and into a row of an array
+	{
+		auto const rst = [](multi::index idx) { return static_cast<int>(idx * 10); } ^ multi::extents_t<1>(4);
+		static_assert(std::ranges::input_range<decltype(rst)>);
+
+		multi::array<int, 1> arr(multi::extents_t<1>(4), 0);
+		std::ranges::copy(rst, arr.begin());
+
+		BOOST_TEST( arr[0] == 0 );
+		BOOST_TEST( arr[3] == 30 );
+
+		multi::array<int, 2> mat({2, 4}, 0);
+		std::ranges::copy(rst, mat[1].begin());
+
+		BOOST_TEST( mat[0][2] == 0 );  // other rows untouched
+		BOOST_TEST( mat[1][0] == 0 );
+		BOOST_TEST( mat[1][2] == 20 );
+		BOOST_TEST( mat[1][3] == 30 );
 	}
 #endif
 

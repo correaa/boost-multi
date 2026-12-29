@@ -84,6 +84,26 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 	// 	multi::array<multi::index, 2, thrust::cuda::allocator<multi::index>> const arr = [](multi::index i, multi::index j) { return i + j; } ^ multi::extents_t(10, 10);
 	// 	BOOST_TEST( arr[3][4] == 3 + 4 );
 	// }
+#if defined(__cpp_lib_ranges) && (__cpp_lib_ranges >= 201911L)
+	// device array from a range of rows, here a 1D restriction whose elements are 1D restrictions
+	// (this used to fail to compile when the rows were copied with std::ranges::copy, because
+	// thrust::device_ptr does not model std::indirectly_writable)
+	{
+		auto const rows = [](multi::index i) {
+			return [i](multi::index j) { return (i * 10) + j; } ^ multi::extents_t<1>(4);
+		} ^ multi::extents_t<1>(3);
+
+		multi::array<multi::index, 2, thrust::cuda::allocator<multi::index>> const arr(rows);
+
+		BOOST_TEST( arr.size() == 3 );
+		BOOST_TEST( arr[0].size() == 4 );
+
+		BOOST_TEST( arr[0][0] == 0 );  // first row
+		BOOST_TEST( arr[0][3] == 3 );
+		BOOST_TEST( arr[1][0] == 10 );  // other rows
+		BOOST_TEST( arr[2][3] == 23 );
+	}
+#endif
 
 	// multi::thrust::universal_array<thrust::complex<double>, 2> arr_gold({50, 70});
 
