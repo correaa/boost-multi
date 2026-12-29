@@ -3,13 +3,15 @@
 // Distributed under the Boost Software License, Version 1.0.
 // https://www.boost.org/LICENSE_1_0.txt
 
-#include <boost/multi/array.hpp>  // for array, subarray, static_array  // IWYU pragma: keep
+#include <boost/multi/array.hpp>        // for array, subarray, static_array  // IWYU pragma: keep
+#include <boost/multi/restriction.hpp>  // for operator-, operator^
 
 #include <boost/core/lightweight_test.hpp>
 
 #include <algorithm>   // for std::ran  // IWYU pragma: keep  //  NOLINT(misc-include-cleaner)
 #include <functional>  // for plus<>  // IWYU pragma: keep  // NOLINT(misc-include-cleaner)
 #include <memory>      // for allocator  // IWYU pragma: keep  // NOLINT(misc-include-cleaner)
+#include <utility>     // for move
 #include <version>     // IWYU pragma: keep  // for __cpp_lib_ranges, __cpp_lib_ranges_fold
 
 #if defined(__cplusplus) && (__cplusplus >= 202002L) && __has_include(<ranges>)
