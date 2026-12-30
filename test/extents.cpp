@@ -811,7 +811,8 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape,readability-function-c
 
 	// sizes of a 1D extents
 	{
-		multi::extents_t<1> const xs(10);
+		multi::ssize_t const volatile ten = 10;  // NOLINT(cppcoreguidelines-avoid-volatile) volatile: otherwise the compiler computes sizes() at compile time and mutation testing cannot reach it
+		multi::extents_t<1> const xs(ten);
 
 		auto const [size1] = xs.sizes();
 		BOOST_TEST( size1 == 10 );

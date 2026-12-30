@@ -848,7 +848,7 @@ class extents_t<1> {
 		return get<0>(impl_);
 	}
 
-	constexpr auto sizes() const { return sizes_type{this->size()}; }  // using std::get; return get<0>(static_cast<base_ const&>(*this)); }
+	BOOST_MULTI_HD constexpr auto sizes() const -> sizes_type { return {this->size()}; }
 
 	BOOST_MULTI_HD constexpr auto sub() const { return extents_t<0>{this->base().tail()}; }
 
