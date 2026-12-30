@@ -245,8 +245,8 @@ auto operator%(M const& m, V const& v)  // NOLINT(readability-identifier-length)
 #endif
 
 template<class Matrix, std::enable_if_t<Matrix::dimensionality == 2, int> = 0>  // NOLINT(modernize-use-constraints) TODO(correaa) for C++20
-auto operator*(typename Matrix::element aa, Matrix const& A) {                  // NOLINT(readability-identifier-length) BLAS naming
-	return scaled_matrix<typename Matrix::element, Matrix const&>{aa, A};
+auto operator*(typename Matrix::element aa, Matrix const& AA) {
+	return scaled_matrix<typename Matrix::element, Matrix const&>{aa, AA};
 }
 
 }  // end namespace operators
