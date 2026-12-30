@@ -721,16 +721,14 @@ class restriction : std::conditional_t<std::is_reference_v<Proj>, detail::non_co
 
 		friend constexpr auto operator-(iterator const& self, iterator const& other) { return self.it_ - other.it_; }
 		template<class = void>
-		friend BOOST_MULTI_HD constexpr auto operator+(iterator const& self, difference_type n) {
-			iterator ret{self};  // mull-ignore: cxx_init_const
-			return ret += n;
+		friend BOOST_MULTI_HD constexpr auto operator+(iterator const& self, difference_type n) -> iterator {
+			return iterator{self} += n;
 		}
-		friend constexpr auto operator-(iterator const& self, difference_type n) {
-			iterator ret{self};
-			return ret -= n;
+		friend BOOST_MULTI_HD constexpr auto operator-(iterator const& self, difference_type n) -> iterator {
+			return iterator{self} -= n;
 		}
 
-		friend constexpr auto operator+(difference_type n, iterator const& self) { return self + n; }
+		friend constexpr auto operator+(difference_type n, iterator const& self) -> iterator { return self + n; }
 
 		friend constexpr auto operator==(iterator const& self, iterator const& other) noexcept -> bool { return self.it_ == other.it_; }
 		friend constexpr auto operator!=(iterator const& self, iterator const& other) noexcept -> bool { return self.it_ != other.it_; }
