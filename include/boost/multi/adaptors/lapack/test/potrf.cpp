@@ -1,20 +1,19 @@
-// Copyright 2019-2024 Alfredo A. Correa
+// Copyright 2019-2026 Alfredo A. Correa
 // Distributed under the Boost Software License, Version 1.0.
 // https://www.boost.org/LICENSE_1_0.txt
 
-#include <boost/multi/adaptors/lapack/filling.hpp>  // for filling, filling...
-#include <boost/multi/adaptors/lapack/potrf.hpp>    // for potrf
+#include "boost/multi/adaptors/lapack/filling.hpp"  // for filling, filling...
+#include "boost/multi/adaptors/lapack/potrf.hpp"    // for potrf
+
+// IWYU pragma: no_include "boost/multi/adaptors/blas/complex_traits.hpp"  // for blas
+#include "boost/multi/adaptors/blas/gemm.hpp"  // for gemm
+#include "boost/multi/adaptors/blas/herk.hpp"  // for herk
+// IWYU pragma: no_include "boost/multi/adaptors/blas/numeric.hpp"     // for underlying
+#include "boost/multi/adaptors/blas/operations.hpp"  // for H, (anonymous)
+#include "boost/multi/array.hpp"                     // for array, subarray
 
 #include <boost/core/lightweight_test.hpp>
 
-// IWYU pragma: no_include "boost/multi/adaptors/blas/complex_traits.hpp"  // for blas
-#include <boost/multi/adaptors/blas/gemm.hpp>  // for gemm
-#include <boost/multi/adaptors/blas/herk.hpp>  // for herk
-// IWYU pragma: no_include "boost/multi/adaptors/blas/numeric.hpp"     // for underlying
-#include <boost/multi/adaptors/blas/operations.hpp>  // for H, (anonymous)
-#include <boost/multi/array.hpp>                     // for array, subarray
-
-#include <cassert>
 #include <cmath>    // for abs  // IWYU pragma: keep
 #include <complex>  // for operator*, complex
 // IWYU pragma: no_include <cstdlib>                                   // for abs
