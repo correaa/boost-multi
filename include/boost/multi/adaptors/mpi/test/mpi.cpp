@@ -95,14 +95,12 @@ void test_1d(MPI_Comm comm) {  // NOLINT(readability-function-cognitive-complexi
 	{
 		if(world_rank == 0) {
 			auto const AA = multi::array<int, 2>(
-				{
-					{1, 88},
-					{2, 88},
-					{3, 88},
-					{4, 88},
-					{5, 88},
-					{6, 88}
-            }
+				{{1, 88},
+				 {2, 88},
+				 {3, 88},
+				 {4, 88},
+				 {5, 88},
+				 {6, 88},}
 			);
 			auto const& BB = AA.strided(2);
 			BOOST_TEST(( BB == multi::array<int, 2>({
@@ -189,10 +187,7 @@ void test_2d(MPI_Comm comm) {
 
 	{
 		if(world_rank == 0) {
-			auto const AA = multi::array<int, 2>({
-				{1, 2, 3},
-				{4, 5, 6}
-			});
+			auto const AA = multi::array<int, 2>({{1, 2, 3}, {4, 5, 6}});
 
 			auto const& BB = AA({0, 2}, {1, 3});
 			BOOST_TEST(( BB == multi::array<int, 2>({{2, 3}, {5, 6}}) ));
@@ -214,10 +209,7 @@ void test_2d(MPI_Comm comm) {
 	}
 	{
 		if(world_rank == 0) {
-			auto const AA = multi::array<int, 2>({
-				{1, 2, 3},
-				{4, 5, 6}
-			});
+			auto const AA = multi::array<int, 2>({{1, 2, 3}, {4, 5, 6}});
 
 			auto const& BB = AA({0, 2}, {1, 3});
 			BOOST_TEST(( BB == multi::array<int, 2>({{2, 3}, {5, 6}}) ));
@@ -242,8 +234,8 @@ void test_2d(MPI_Comm comm) {
 			auto const AA = multi::array<int, 2>(
 				{
 					{1, 2, 3},
-					{4, 5, 6}
-            }
+					{4, 5, 6},
+				}
 			);
 			auto const& BB = AA({0, 2}, {1, 3});
 			BOOST_TEST(( BB[1][1] == multi::array<int, 2>({{2, 3}, {5, 6}})[1][1] ));
@@ -275,10 +267,7 @@ void test_2d_int(MPI_Comm comm) {
 
 	{
 		if(world_rank == 0) {
-			auto const AA = multi::array<int, 2>({
-				{1, 2, 3},
-				{4, 5, 6}
-			});
+			auto const AA = multi::array<int, 2>({{1, 2, 3}, {4, 5, 6}});
 
 			auto const& BB = AA({0, 2}, {1, 3});
 			BOOST_TEST(( BB == multi::array<int, 2>({{2, 3}, {5, 6}}) ));
@@ -310,7 +299,7 @@ void test_2d_double(MPI_Comm comm) {
 		if(world_rank == 0) {
 			auto const AA = multi::array<double, 2>({
 				{1.0, 2.0, 3.0},
-				{4.0, 5.0, 6.0}
+				{4.0, 5.0, 6.0},
 			});
 
 			auto const& BB = AA({0, 2}, {1, 3});
@@ -365,7 +354,7 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape,readability-function-c
 		if(world_rank == 0) {
 			auto const AA = multi::array<int, 2>({
 				{1, 2, 3},
-				{4, 5, 6}
+				{4, 5, 6},
 			});
 
 			auto const& BB = AA({0, 2}, {1, 3});
@@ -397,8 +386,8 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape,readability-function-c
 
 		multi::array<int, 1> local_arr2(world_size, 99);
 
-		auto local_arr_it  = multi::mpi::begin(local_arr);
-		auto local_arr2_it = multi::mpi::begin(local_arr2);
+		auto const local_arr_it  = multi::mpi::begin(local_arr);
+		auto const local_arr2_it = multi::mpi::begin(local_arr2);
 
 		MPI_Alltoall(
 			local_arr_it.buffer(), 1, local_arr_it.datatype(),
@@ -415,7 +404,7 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape,readability-function-c
 
 		multi::array<int, 1> in_place_arr = local_arr;
 
-		auto in_place_arr_it = multi::mpi::begin(in_place_arr);
+		auto const in_place_arr_it = multi::mpi::begin(in_place_arr);
 
 		MPI_Alltoall(
 			MPI_IN_PLACE, 1, in_place_arr_it.datatype(),
@@ -430,16 +419,17 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape,readability-function-c
 		{
 			multi::array<int, 3> arr = {
 				{
-                 {1, 2},
-                 {3, 4},
-				 }
+					{1, 2},
+					{3, 4},
+				},
 			};
 
 			multi::array<int, 3> brr(arr.extents(), 666);
-			auto                 arr_begin = multi::mpi::begin(arr);
-			auto                 brrt      = brr.rotated().transposed().unrotated();
 
-			auto brrt_begin = multi::mpi::begin(brrt);
+			auto const arr_begin = multi::mpi::begin(arr);
+			auto const brrt      = brr.rotated().transposed().unrotated();
+
+			auto const brrt_begin = multi::mpi::begin(brrt);
 
 			MPI_Alltoall(
 				arr_begin.buffer(), 1, arr_begin.datatype(),
@@ -457,15 +447,15 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape,readability-function-c
 		{
 			multi::array<int, 3> arr = {
 				{
-                 {1, 2},
-                 {3, 4},
-				 }
+					{1, 2},
+					{3, 4},
+				},
 			};
 
 			auto&& trr = arr.rotated().transposed().unrotated();
 
-			auto arr_begin = multi::mpi::begin(arr);
-			auto trr_begin = multi::mpi::begin(trr);
+			auto const arr_begin = multi::mpi::begin(arr);
+			auto const trr_begin = multi::mpi::begin(trr);
 
 			BOOST_TEST( arr_begin.buffer() == trr_begin.buffer() );
 
@@ -486,12 +476,12 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape,readability-function-c
 			multi::array<int, 3> arr({1, 2, 2}, 666);
 			std::iota(arr.elements().begin(), arr.elements().end(), 1);
 
-			auto Tarr = +arr.transposed();
+			auto const Tarr = +arr.transposed();
 
 			auto&& trr = arr.rotated().transposed().unrotated();
 
-			auto arr_begin = multi::mpi::begin(arr);
-			auto trr_begin = multi::mpi::begin(trr);
+			auto const arr_begin = multi::mpi::begin(arr);
+			auto const trr_begin = multi::mpi::begin(trr);
 
 			BOOST_TEST( arr_begin.buffer() == trr_begin.buffer() );
 
@@ -515,13 +505,13 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape,readability-function-c
 			{(world_rank * 10) + 0, (world_rank * 10) + 0},
 			{(world_rank * 10) + 1, (world_rank * 10) + 1},
 			{(world_rank * 10) + 2, (world_rank * 10) + 2},
-			{(world_rank * 10) + 3, (world_rank * 10) + 3}
+			{(world_rank * 10) + 3, (world_rank * 10) + 3},
 		};
 
 		multi::array<int, 2> local_arr2({4, 2}, 99);
 
-		auto local_arr_it  = multi::mpi::begin(local_arr);
-		auto local_arr2_it = multi::mpi::begin(local_arr2);
+		auto const local_arr_it  = multi::mpi::begin(local_arr);
+		auto const local_arr2_it = multi::mpi::begin(local_arr2);
 
 		MPI_Alltoall(
 			local_arr_it.buffer(), 1, local_arr_it.datatype(),
@@ -557,15 +547,15 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape,readability-function-c
 			switch(sub_rank) {
 			/****/ case 0:
 				A = multi::array<int, 2>{
-					{ 1,  2,  3},
-					{ 7,  8,  9},
+					{1, 2, 3},
+					{7, 8, 9},
 					{13, 14, 15},
 					{19, 20, 21},
 				};
 				break;
 			case 1:
 				A = multi::array<int, 2>{
-					{ 4,  5,  6},
+					{4, 5, 6},
 					{10, 11, 12},
 					{16, 17, 18},
 					{22, 23, 24},
@@ -582,8 +572,8 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape,readability-function-c
 			auto&& Bp2 = B.partitioned(2).rotated().transposed().unrotated();
 			BOOST_TEST( Bp2.size() == 2 );
 
-			auto A_it = multi::mpi::begin(Ap2);
-			auto B_it = multi::mpi::begin(Bp2);
+			auto const A_it = multi::mpi::begin(Ap2);
+			auto const B_it = multi::mpi::begin(Bp2);
 
 			MPI_Alltoall(
 				A_it.buffer(), 1, A_it.datatype(),
@@ -633,15 +623,15 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape,readability-function-c
 			switch(sub_rank) {
 			case 0:
 				A_local = multi::array<int, 2>{
-					{ 1,  2,  3},
-					{ 7,  8,  9},
+					{1, 2, 3},
+					{7, 8, 9},
 					{13, 14, 15},
 					{19, 20, 21},
 				};
 				break;
 			case 1:
 				A_local = multi::array<int, 2>{
-					{ 4,  5,  6},
+					{4, 5, 6},
 					{10, 11, 12},
 					{16, 17, 18},
 					{22, 23, 24},
@@ -655,8 +645,8 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape,readability-function-c
 			// auto&& B_local = multi::array_ref<int, 2>({6, 2}, A_local.data_elements());  // NOLINT(readability-identifier-length) conventional name
 			multi::array<int, 2> B_local({6, 2}, 99);  // this one would do out-of-place // NOLINT(readability-identifier-length) conventional name
 
-			auto A_local_it = multi::mpi::begin(A_local.partitioned(2));                                     // magic way to compute the datatype
-			auto B_local_it = multi::mpi::begin(B_local.partitioned(2).rotated().transposed().unrotated());  // magic way to compute the datatype
+			auto const A_local_it = multi::mpi::begin(A_local.partitioned(2));                                     // magic way to compute the datatype
+			auto const B_local_it = multi::mpi::begin(B_local.partitioned(2).rotated().transposed().unrotated());  // magic way to compute the datatype
 
 			BOOST_TEST( A_local_it.buffer() != B_local_it.buffer() );
 
@@ -704,20 +694,20 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape,readability-function-c
 
 			BOOST_TEST( sub_size == 2 );
 
-			auto block_n = 20L;
-			auto block_m = 30L;
+			auto const block_n = 20L;
+			auto const block_m = 30L;
 
 			multi::array<int, 2> A_local({block_n * sub_size, block_m});
 			std::iota(A_local.elements().begin(), A_local.elements().end(), sub_rank);
 
-			// B's memmory completelly aliases A's memory
+			// B's memory completelly aliases A's memory
 			// auto&& B_local = multi::array_ref<int, 2>({block_m*sub_size, block_n}, A_local.data_elements());
 			// multi::array<int, 2> B_local({6, 2}, 99);  // this one would do out-of-place
 			auto G_local = multi::array<int, 2>({block_m * sub_size, block_n});
 
-			auto A_local_it = multi::mpi::begin(A_local.partitioned(sub_size));  // magic way to compute the datatype
+			auto const A_local_it = multi::mpi::begin(A_local.partitioned(sub_size));  // magic way to compute the datatype
 			// auto B_local_it = multi::mpi::begin(B_local.partitioned(sub_size).rotated().transposed().unrotated());  // magic way to compute the datatype
-			auto G_local_it = multi::mpi::begin(G_local.partitioned(sub_size).rotated().transposed().unrotated());  // magic way to compute the datatype
+			auto const G_local_it = multi::mpi::begin(G_local.partitioned(sub_size).rotated().transposed().unrotated());  // magic way to compute the datatype
 
 			BOOST_TEST( G_local_it.buffer() != A_local_it.buffer() );
 

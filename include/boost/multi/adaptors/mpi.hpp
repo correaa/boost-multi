@@ -64,7 +64,7 @@ template<typename T>
 struct datatype_t {
 	static const_MPI_Datatype const value;  // = datatype<T>;
 	auto operator()() const -> decltype(datatype<T>) { return datatype<T>; }
-	operator const_MPI_Datatype() const { return datatype<T>; }  // NOLINT(google-explicit-constructor,hicpp-explicit-conversions,readability-const-return-type)
+	/*explict*/ operator const_MPI_Datatype() const { return datatype<T>; }  // NOLINT(google-explicit-constructor,hicpp-explicit-conversions,readability-const-return-type,*-explicit-constructor)
 };
 
 template<typename T>
@@ -152,7 +152,7 @@ class skeleton {
 
  public:
 	template<class Stride, class SubLayout>
-	skeleton(Stride stride, SubLayout const& sublyt, MPI_Datatype dt, Size subcount) : count_{1} {
+	skeleton(Stride strd, SubLayout const& sublyt, MPI_Datatype dt, Size subcount) : count_{1} {
 		MPI_Datatype              sub_type;  // NOLINT(cppcoreguidelines-init-variables)
 		[[maybe_unused]] skeleton sk;        // NOLINT(misc-const-correctness)
 		if constexpr(SubLayout::dimensionality == 0) {
@@ -170,11 +170,11 @@ class skeleton {
 			MPI_Datatype vector_datatype;  // NOLINT(cppcoreguidelines-init-variables)
 			MPI_Type_create_hvector(
 				subcount, 1,
-				stride * dt_size,
+				strd * dt_size,
 				sub_type, &vector_datatype
 			);
 
-			MPI_Type_create_resized(vector_datatype, 0, stride * dt_size, &datatype_);
+			MPI_Type_create_resized(vector_datatype, 0, strd * dt_size, &datatype_);
 			MPI_Type_free(&vector_datatype);
 		}
 	}
@@ -213,8 +213,8 @@ class skeleton {
 	: count_{other.count_}, datatype_{std::exchange(other.datatype_, MPI_DATATYPE_NULL)} {}
 
 	template<class Stride, class SubLayout>
-	skeleton(Stride stride, SubLayout const& sublyt, MPI_Datatype dt)
-	: skeleton{stride, sublyt, dt, 1} {
+	skeleton(Stride strd, SubLayout const& sublyt, MPI_Datatype dt)
+	: skeleton{strd, sublyt, dt, 1} {
 		MPI_Type_commit(&datatype_);
 	}
 
@@ -284,11 +284,11 @@ class message : skeleton<void, DatatypeT, Size> {
 
 	template<class ArrayElements>
 	explicit message(ArrayElements const& arrelems)
-	: message{
+	: message(
 		const_cast<void*>(static_cast<void const*>(arrelems.base())),  // NOLINT(cppcoreguidelines-pro-type-const-cast)
 		arrelems.layout(),
 		DatatypeT<typename ArrayElements::value_type>{}  // value_type>
-	} {}
+	) {}
 
 	message(message const& other) = delete;
 	message(message&&)            = delete;
@@ -324,25 +324,25 @@ class iterator : skeleton<void, DatatypeT, Size> {
 	iterator(void* buf, skeleton_type&& sk) : skeleton_type{std::move(sk)}, buf_{buf} {}
 
 	template<class Stride, class SubLayout>
-	iterator(void* buf, Stride stride, SubLayout const& sublyt, MPI_Datatype dt) : skeleton_type{stride, sublyt, dt}, buf_{buf} {}
+	iterator(void* buf, Stride strd, SubLayout const& sublyt, MPI_Datatype dt) : skeleton_type{strd, sublyt, dt}, buf_{buf} {}
 
 	template<class ArrayIterator, std::enable_if_t<ArrayIterator::rank_v != 1, int> =0>  // NOLINT(modernize-use-constraints) for C++20
 	explicit iterator(ArrayIterator const& it)
-	: iterator{
+	: iterator(
 		const_cast<void*>(static_cast<void const*>(it.base())),  // NOLINT(cppcoreguidelines-pro-type-const-cast)
 		it.stride(),
 		it->layout(),
 		DatatypeT<typename ArrayIterator::element>{}
-	} {}
+	) {}
 
 	template<class ArrayIterator, std::enable_if_t<ArrayIterator::rank_v == 1, int> =0>  // NOLINT(modernize-use-constraints) for C++20
 	explicit iterator(ArrayIterator const& it)
-	: iterator{
+	: iterator(
 		const_cast<void*>(static_cast<void const*>(it.base())),  // NOLINT(cppcoreguidelines-pro-type-const-cast)
 		it.stride(),
 		multi::detail::layout_t<0>{},
 		DatatypeT<typename ArrayIterator::element>{}
-	} {}
+	 ) {}
 
 	iterator(iterator const& other) = delete;
 	iterator(iterator&&)            = delete;

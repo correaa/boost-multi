@@ -13,7 +13,8 @@
 namespace boost::multi::blas {
 
 enum class filling : char {
-	lower = 'U', upper = 'L'
+	lower = 'U',
+	upper = 'L',
 };
 
 #ifdef __clang__
