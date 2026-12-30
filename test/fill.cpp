@@ -269,6 +269,10 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 		{
 			multi::array<double, 2> vel({5, 5});
 
+			// the writable flattened view covers the whole array, not only its beginning
+			BOOST_TEST( vel.flatted().size() == vel.num_elements() );
+			BOOST_TEST( &*(vel.flatted().end() - 1) == &vel[4][4] );
+
 			// using std::norm;
 			std::transform(
 				olap.flatted().begin(), olap.flatted().end(),
