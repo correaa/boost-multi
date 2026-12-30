@@ -271,6 +271,9 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 
 			// the writable flattened view covers the whole array, not only its beginning
 			BOOST_TEST( vel.flatted().size() == vel.num_elements() );
+			BOOST_TEST( vel.flatted().num_elements() == vel.num_elements() );
+			BOOST_TEST( vel.flatted().extent().first() == 0 );
+			BOOST_TEST( vel.flatted().extent().last() == 25 );
 			BOOST_TEST( &*(vel.flatted().end() - 1) == &vel[4][4] );
 
 			// using std::norm;
