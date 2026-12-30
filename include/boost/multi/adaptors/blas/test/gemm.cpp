@@ -2045,12 +2045,12 @@ auto main() -> int {
 		BOOST_TEST( std::abs( (C[1][0]) - (105.0) ) < 1e-12 );
 	}
 	{
-		float a_data[6]  = {1.0F, 2.0F, 3.0F, 4.0F, 5.0F, 6.0F};  // NOLINT(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays)
+		float const a_data[6]  = {1.0F, 2.0F, 3.0F, 4.0F, 5.0F, 6.0F};  // NOLINT(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays)
 		float b_data[6]  = {1.0F, 0.0F, 0.0F, 1.0F, 0.0F, 0.0F};  // NOLINT(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays)
 		float c1_data[9] = {};                                    // NOLINT(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays)
 		float c2_data[9] = {};                                    // NOLINT(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays)
 
-		auto const& A = multi::array_ref<float, 2>(std::data(a_data), {3, 2});  // NOLINT(readability-identifier-length)
+		auto const& A = multi::array_cref<float, 2>(std::data(a_data), {3, 2});  // NOLINT(readability-identifier-length)
 		auto const& B = multi::array_ref<float, 2>(std::data(b_data), {2, 3});  // NOLINT(readability-identifier-length)
 
 		auto&& C1 = multi::array_ref<float, 2>(std::data(c1_data), {3, 3});
