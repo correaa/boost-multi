@@ -180,6 +180,22 @@ auto main() -> int {
 	BOOST_TEST( std::abs(lazy_matrix[0][0] - 0.0F) < 1e-15F );
 	BOOST_TEST( std::abs(lazy_matrix[1][2] - 5.0F) < 1e-15F );
 
+	// a lazy row has the sizes of its extents
+	{
+		using std::get;
+		BOOST_TEST( get<0>(lazy_matrix[0].sizes()) == 3 );
+	}
+
+	// a scalar on the left is repeated as many times as the row has elements: the result takes its extents
+	{
+		using multi::elementwise::operator-;
+		auto const flipped = 10.0F - lazy_matrix[1];
+
+		BOOST_TEST( flipped.size() == 3 );
+		BOOST_TEST( std::abs(flipped[0] - 7.0F) < 1e-6F );
+		BOOST_TEST( std::abs(flipped[2] - 5.0F) < 1e-6F );
+	}
+
 	// materialize
 #ifndef BOOST_MULTI_STDRANGES_TRANSFORM_BROKEN
 	multi::array<float, 2> const sofmax_copy(softmax(alloc_matrix));
