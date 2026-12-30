@@ -8,10 +8,6 @@ project(
 
 add_library(multi-lapack INTERFACE)
 
-# if(DEFINED ENABLE_CIRCLE)  # circle: "mangle of arg not implemented" in lapack adaptors
-# 	return()
-# endif()
-
 find_package(LAPACK REQUIRED)
 
 foreach(lib ${LAPACK_LIBRARIES})
@@ -19,11 +15,6 @@ foreach(lib ${LAPACK_LIBRARIES})
 	if(${lib} MATCHES "mkl")
 		message("Some LAPACK found matches MKL")
 		target_compile_definitions(multi-lapack INTERFACE _MULTI_USING_LAPACK_MKL)
-		# SET(CMAKE_SKIP_BUILD_RPATH  FALSE)
-		# SET(CMAKE_BUILD_WITH_INSTALL_RPATH FALSE)
-		# SET(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib64")
-		# SET(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
-		# SET(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib64")
 	endif()
 	if(${lib} MATCHES "hpc_sdk")
 		message("Some LAPACK found matches hpc_sdk (nvhpc)")  # nvhpc may still use a different version of BLAS
@@ -32,13 +23,22 @@ foreach(lib ${LAPACK_LIBRARIES})
 	endif()
 	if(${lib} MATCHES "Accelerate")
 		message("Some LAPACK found matches Accelerate (Apple) [beware of sdot and snrm2 bugs]")
-		# message(WARNING "Apple Accelerate BLAS is known to have bugs in single precission function `sdot` and `smrm2`, be careful: https://stackoverflow.com/a/77017238/225186, https://fortran-lang.discourse.group/t/how-many-blas-libraries-have-this-error/4454/23, https://forums.developer.apple.com/forums/thread/717757")
-		# add_definitions(-DBLAS_DOT_RETURNS_VOID)
-		# target_compile_definitions(multi INTERFACE BLAS_DOT_RETURNS_VOID)
 	endif()
 endforeach()
 
 
 target_link_libraries(multi-lapack INTERFACE multi LAPACK::LAPACK)
+
+# target_compile_options(multi-lapack INTERFACE
+# $<$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:AppleClang>,$<CUDA_COMPILER_ID:Clang>>:
+# 	-Wno-c++17-extensions
+# 	-Wno-c++98-compat -Wno-c++98-compat-bind-to-temporary-copy
+# 	-Wno-padded
+# 	$<$<VERSION_GREATER_EQUAL:$<CXX_COMPILER_VERSION>,21>:-Wno-nrvo>
+# 	$<$<VERSION_GREATER_EQUAL:$<CXX_COMPILER_VERSION>,21>:-Wno-unsafe-buffer-usage-in-libc-call>
+# 	$<$<VERSION_GREATER_EQUAL:$<CXX_COMPILER_VERSION>,12>:-Wno-pre-c++17-compat>
+# >
+# )
+
 
 add_subdirectory(./test)
