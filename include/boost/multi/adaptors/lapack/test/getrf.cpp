@@ -236,7 +236,7 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape)
 		};
 		lu_solve_one(AA, PP, VV);
 
-		using multi::blas::operators::operator%;
+		using multi::blas::operators::operator%;  // cppcheck-suppress constStatement
 		BOOST_TEST( std::abs((Aconst % VV)[2] - Vconst[2]) < 1e-10 );
 	}
 

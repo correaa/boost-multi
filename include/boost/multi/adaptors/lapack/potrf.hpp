@@ -40,21 +40,21 @@ auto potrf(filling uplo, Iterator first, Iterator last)
 
 template<class A2D>
 BOOST_MULTI_NODISCARD("result has information of order of minor through .size() member")
-auto potrf(filling uplo, A2D&& A)  // NOLINT(readability-identifier-length) conventional lapack name
-->decltype(potrf(uplo, A.begin(), A.end()), A(multi::index_range(0, 1)))  // not A({0, 1}): Circle (build 246) cannot mangle a braced list in a signature
+auto potrf(filling uplo, A2D&& AA)  // NOLINT(readability-identifier-length) conventional lapack name
+->decltype(potrf(uplo, AA.begin(), AA.end()), AA(multi::index_range(0, 1)))  // not A({0, 1}): Circle (build 246) cannot mangle a braced list in a signature
 {
 	using lapack::flip;
 
 	// iterator subtraction instead of unqualified distance(...): for thrust-based arrays
 	// ADL would find both std::distance and thrust::distance, making the call ambiguous
-	if(A.stride() == 1) {
-		auto const count = potrf(flip(uplo), A.rotated().begin(), A.rotated().end()) - A.rotated().begin();
-		return A({0, count}, {0, count});
+	if(AA.layout().stride() == 1) {
+		auto const count = potrf(flip(uplo), AA.rotated().begin(), AA.rotated().end()) - AA.rotated().begin();
+		return AA({0, count}, {0, count});
 	}
 
-	auto const count = potrf(uplo, A.begin(), A.end()) - A.begin();
+	auto const count = potrf(uplo, AA.begin(), AA.end()) - AA.begin();
 
-	return std::forward<A2D>(A)({0, count});
+	return std::forward<A2D>(AA)({0, count});
 }
 
 template<class A>
