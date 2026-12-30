@@ -9,10 +9,10 @@
 #define NOMINMAX  // workaround for CCCL's OMP backend (CCCL 3.3+) on Windows
 #endif
 
+#include <boost/multi/adaptors/thrust/fix_pointer_traits.hpp>  // const rebind of thrust::omp::pointer (std::pointer_traits keeps the mutable reference)
 #include <boost/multi/array.hpp>
 
 #include <thrust/system/omp/memory.h>  // for ::thrust::omp::allocator
-#include <boost/multi/adaptors/thrust/fix_pointer_traits.hpp>  // const rebind of thrust::omp::pointer (std::pointer_traits keeps the mutable reference)
 
 // thrust::transform/for_each pick a backend via ADL on the iterators' tag type, found only among
 // overloads already declared in the translation unit. The OpenMP-tagged overloads live in
@@ -21,10 +21,12 @@
 // thrust::transform on a multi::thrust::omp::array with no explicit execution policy silently
 // resolves to the generic (serial) overload instead of the OpenMP one, with no error or warning.
 #include <thrust/system/omp/execution_policy.h>
+
 #include <type_traits>
 
 namespace boost::multi::thrust::omp {
-	template<class T, multi::dimensionality_type D> using array = multi::array<T, D, ::thrust::omp::allocator<T>>;
+template<class T, multi::dimensionality_type D>
+using array = multi::array<T, D, ::thrust::omp::allocator<T>>;
 }  // end namespace boost::multi::thrust::omp
 
 #endif  // BOOST_MULTI_ADAPTORS_THRUST_OMP_HPP

@@ -1,0 +1,14 @@
+---
+# Copyright 2026 Alfredo A. Correa
+
+# The configuration of the project, plus these options for the Thrust adaptors and their tests
+InheritParentConfig: true
+
+CheckOptions:
+  misc-include-cleaner.IgnoreHeaders: 'thrust/detail/execution_policy\.h;thrust/detail/pointer\.h;thrust/execution_policy\.h;thrust/memory\.h'
+
+## Explanation of the options above:
+#  misc-include-cleaner.IgnoreHeaders: CCCL < 3.7 (3.5.0 in the OpenMP tests) lacks the IWYU export pragmas of
+#    <thrust/execution_policy.h> and <thrust/memory.h>, so the check asks for <thrust/detail/...> instead and calls the
+#    public headers unused. Remove when those tests use CCCL 3.7 or later.
+...

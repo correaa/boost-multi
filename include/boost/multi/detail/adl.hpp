@@ -24,7 +24,7 @@
 #if !defined(__NVCC__) && !defined(__CUDACC__) && !defined(__CUDA__) && \
     !defined(__HIPCC__) && !defined(__HIP_PLATFORM_AMD__) && !defined(__HIP_PLATFORM_NVIDIA__) && \
     !(defined(__has_include) && (__has_include(<cuda_runtime.h>) || __has_include(<hip/hip_runtime.h>)))
-#if !defined(THRUST_DEVICE_SYSTEM)
+#ifndef THRUST_DEVICE_SYSTEM
 #define THRUST_DEVICE_SYSTEM THRUST_DEVICE_SYSTEM_CPP  // fallback: Thrust present but no GPU runtime detected
 #endif
 #endif

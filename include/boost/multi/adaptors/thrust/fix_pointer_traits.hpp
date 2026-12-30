@@ -2,7 +2,7 @@
 
 #ifndef BOOST_MULTI_ADAPTORS_THRUST_FIX_POINTER_TRAITS_HPP
 #define BOOST_MULTI_ADAPTORS_THRUST_FIX_POINTER_TRAITS_HPP
-#pragma once
+// #pragma once
 
 #include <thrust/memory.h>
 

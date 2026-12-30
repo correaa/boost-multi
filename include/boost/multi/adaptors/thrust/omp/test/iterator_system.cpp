@@ -15,6 +15,7 @@
 
 #include <iterator>     // for std::iterator_traits, std::random_access_iterator_tag
 #include <type_traits>  // for std::is_same_v, std::is_base_of_v
+#include <utility>      // for std::declval
 
 namespace {
 

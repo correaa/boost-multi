@@ -31,5 +31,7 @@
     { "include": ["@<pstl/glue_execution_defs.h>", "private", "<execution>", "public"] },
     { "include": ["@<pstl/glue_numeric_impl.h>", "private", "<numeric>", "public"] },
     { "include": ["@<pstl/numeric_impl.h>", "private", "<numeric>", "public"] },
-    { "include": ["@<pstl/parallel_backend_serial.h>", "private", "<numeric>", "public"] }
+    { "include": ["@<pstl/parallel_backend_serial.h>", "private", "<numeric>", "public"] },
+    { "include": ["<thrust/detail/execution_policy.h>", "private", "<thrust/execution_policy.h>", "public"] },
+    { "include": ["<thrust/detail/pointer.h>", "private", "<thrust/memory.h>", "public"] }
 ]
