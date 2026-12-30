@@ -2,37 +2,34 @@
 // Distributed under the Boost Software License, Version 1.0.
 // https://www.boost.org/LICENSE_1_0.txt
 
-#include <boost/core/lightweight_test.hpp>
-
 #include <boost/multi/adaptors/lapack/filling.hpp>  // for filling, filling...
 #include <boost/multi/adaptors/lapack/potrf.hpp>    // for potrf
 
+#include <boost/core/lightweight_test.hpp>
+
 // IWYU pragma: no_include "boost/multi/adaptors/blas/complex_traits.hpp"  // for blas
-#include <boost/multi/adaptors/blas/gemm.hpp>        // for gemm
-#include <boost/multi/adaptors/blas/herk.hpp>        // for herk
+#include <boost/multi/adaptors/blas/gemm.hpp>  // for gemm
+#include <boost/multi/adaptors/blas/herk.hpp>  // for herk
 // IWYU pragma: no_include "boost/multi/adaptors/blas/numeric.hpp"     // for underlying
 #include <boost/multi/adaptors/blas/operations.hpp>  // for H, (anonymous)
-
 #include <boost/multi/array.hpp>                     // for array, subarray
 
-// #include <algorithm>  // for for_each, generate  // IWYU pragma: keep
-#include <cmath>                                     // for abs  // IWYU pragma: keep
-#include <complex>    // for operator*, complex
+#include <cassert>
+#include <cmath>    // for abs  // IWYU pragma: keep
+#include <complex>  // for operator*, complex
 // IWYU pragma: no_include <cstdlib>                                   // for abs
-#include <iostream>   // for operator<<, ostream
+#include <iostream>  // for operator<<, ostream
 // IWYU pragma: no_include <iterator>                                  // for size, distance  // NOLINT(misc-include-cleaner)
-#include <limits>     // for numeric_limits
+#include <limits>  // for numeric_limits
 // #include <random>     // for uniform_real_dis...
-#include <string>     // for allocator, opera...
+#include <string>  // for allocator, opera...
 // IWYU pragma: no_include <tuple>
 // IWYU pragma: no_include <type_traits>  // for add_const<>::type
 #include <utility>  // IWYU pragma: keep
 
-
-
 namespace multi = boost::multi;
 // namespace lapack = multi::lapack;
-namespace blas = multi::blas;
+namespace blas  = multi::blas;
 
 using complex = std::complex<double>;
 
@@ -42,14 +39,15 @@ auto operator<<(std::ostream& os, std::complex<double> const& cx) -> std::ostrea
 }
 
 // template<class M> auto print(M const& arr) -> decltype(auto) { return print(arr, ""); }
-template<class M> auto print(M const& arr, std::string const& msg) -> decltype(auto) {
+template<class M>
+auto print(M const& arr, std::string const& msg) -> decltype(auto) {
 	using multi::size;
 	using std::cout;
 	cout << msg << "\n"
 		 << '{';
 	for(int i = 0; i != arr.size(); ++i) {
 		cout << '{';
-		for(auto j : arr[i].extent()) {  // NOLINT(altera-unroll-loops)
+		for(auto const j : arr[i].extent()) {  // NOLINT(altera-unroll-loops)
 			cout << arr[i][j];
 			if(j + 1 != arr[i].size()) {
 				cout << ", ";
@@ -133,13 +131,13 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 	}*/
 
 	BOOST_AUTO_TEST_CASE(numericalalgorithmsgroup_define_both_sides) {  // }, *boost::unit_test::tolerance(0.0000001)) {
-		auto const   I   = complex{0.0, 1.0};  // NOLINT(readability-identifier-length)
+		auto const I = complex{0.0, 1.0};                               // NOLINT(readability-identifier-length)
 
 		multi::array<complex, 2> const A_gold = {
-			{3.23 + 0.00 * I,  1.51 - 1.92 * I,  1.90 + 0.84 * I,  0.42 + 2.50 * I},
-			{1.51 + 1.92 * I,  3.58 + 0.00 * I, -0.23 + 1.11 * I, -1.18 + 1.37 * I},
-			{1.90 - 0.84 * I, -0.23 - 1.11 * I,  4.09 + 0.00 * I,  2.33 - 0.14 * I},
-			{0.42 - 2.50 * I, -1.18 - 1.37 * I,  2.33 + 0.14 * I,  4.29 + 0.00 * I},
+			{3.23 + 0.00 * I, 1.51 - 1.92 * I, 1.90 + 0.84 * I, 0.42 + 2.50 * I},
+			{1.51 + 1.92 * I, 3.58 + 0.00 * I, -0.23 + 1.11 * I, -1.18 + 1.37 * I},
+			{1.90 - 0.84 * I, -0.23 - 1.11 * I, 4.09 + 0.00 * I, 2.33 - 0.14 * I},
+			{0.42 - 2.50 * I, -1.18 - 1.37 * I, 2.33 + 0.14 * I, 4.29 + 0.00 * I},
 		};
 
 		auto A = A_gold;  // NOLINT(readability-identifier-length) lapack conventional name
@@ -170,10 +168,10 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 		auto const   I   = complex{0.0, 1.0};  // NOLINT(readability-identifier-length)
 
 		multi::array<complex, 2> const A_gold = {
-			{3.23 + 0.00 * I, 1.51 - 1.92 * I,  1.90 + 0.84 * I,  0.42 + 2.50 * I},
-			{  nan + nan * I, 3.58 + 0.00 * I, -0.23 + 1.11 * I, -1.18 + 1.37 * I},
-			{  nan - nan * I,   nan - nan * I,  4.09 + 0.00 * I,  2.33 - 0.14 * I},
-			{  nan - nan * I,   nan - nan * I,    nan + nan * I,  4.29 + 0.00 * I},
+			{3.23 + 0.00 * I, 1.51 - 1.92 * I, 1.90 + 0.84 * I, 0.42 + 2.50 * I},
+			{nan + nan * I, 3.58 + 0.00 * I, -0.23 + 1.11 * I, -1.18 + 1.37 * I},
+			{nan - nan * I, nan - nan * I, 4.09 + 0.00 * I, 2.33 - 0.14 * I},
+			{nan - nan * I, nan - nan * I, nan + nan * I, 4.29 + 0.00 * I},
 		};
 
 		auto A = A_gold;  // NOLINT(readability-identifier-length) lapack conventional name
@@ -210,10 +208,10 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 		auto const   I   = complex{0.0, 1.0};  // NOLINT(readability-identifier-length)
 
 		multi::array<complex, 2> const A_gold = {
-			{3.23 + 0.00 * I, 1.51 - 1.92 * I,      1.90 + 0.84 * I,     0.42 + 2.50 * I},
-			{  nan + nan * I, 3.58 + 0.00 * I,     -0.23 + 1.11 * I,    -1.18 + 1.37 * I},
-			{  nan - nan * I,   nan - nan * I, -10000.00 + 0.00 * I,     0.00 - 0.00 * I},
-			{  nan - nan * I,   nan - nan * I,        nan + nan * I, -1000.00 + 0.00 * I},
+			{3.23 + 0.00 * I, 1.51 - 1.92 * I, 1.90 + 0.84 * I, 0.42 + 2.50 * I},
+			{nan + nan * I, 3.58 + 0.00 * I, -0.23 + 1.11 * I, -1.18 + 1.37 * I},
+			{nan - nan * I, nan - nan * I, -10000.00 + 0.00 * I, 0.00 - 0.00 * I},
+			{nan - nan * I, nan - nan * I, nan + nan * I, -1000.00 + 0.00 * I},
 		};
 
 		auto A = A_gold;  // NOLINT(readability-identifier-length) lapack conventional name
@@ -239,7 +237,7 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 
 		using std::get;
 
-		for(auto i = 0; i != AA.size(); ++i) {  // NOLINT(altera-id-dependent-backward-branch)
+		for(auto i = 0; i != AA.size(); ++i) {              // NOLINT(altera-id-dependent-backward-branch)
 			for(auto j = i; j != get<1>(C.sizes()); ++j) {  // NOLINT(altera-unroll-loops,altera-id-dependent-backward-branch)
 				BOOST_TEST_CLOSE(real(A_gold[i][j]), real(C[i][j]), 0.0000001);
 				// NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-array-to-pointer-decay,readability-simplify-boolean-exp) bug in clang-tidy 14
@@ -253,10 +251,10 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 		auto const   I   = complex{0.0, 1.0};  // NOLINT(readability-identifier-length)
 
 		multi::array<complex, 2> const A_gold = {
-			{1.00 + 0.00 * I, 0.00 - 0.00 * I,  0.00 + 0.00 * I,  0.00 + 0.00 * I},
-			{  nan + nan * I, 1.00 + 0.00 * I,  0.00 + 0.00 * I,  0.00 + 0.00 * I},
-			{  nan - nan * I,   nan - nan * I, -1.00 + 0.00 * I,  0.00 - 0.00 * I},
-			{  nan - nan * I,   nan - nan * I,    nan + nan * I, -1.00 + 0.00 * I},
+			{1.00 + 0.00 * I, 0.00 - 0.00 * I, 0.00 + 0.00 * I, 0.00 + 0.00 * I},
+			{nan + nan * I, 1.00 + 0.00 * I, 0.00 + 0.00 * I, 0.00 + 0.00 * I},
+			{nan - nan * I, nan - nan * I, -1.00 + 0.00 * I, 0.00 - 0.00 * I},
+			{nan - nan * I, nan - nan * I, nan + nan * I, -1.00 + 0.00 * I},
 		};
 
 		auto A = A_gold;  // NOLINT(readability-identifier-length) lapack conventional name
@@ -300,8 +298,8 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 			// NOLINTNEXTLINE(readability-identifier-length)
 			multi::array<complex, 2> A = {
 				{167.413 + 0.0 * I, 126.804 - 0.00143505 * I, 125.114 - 0.1485590 * I},
-				{    nan + nan * I,        167.381 + 0.0 * I, 126.746 + 0.0327519 * I},
-				{    nan + nan * I,            nan + nan * I,       167.231 + 0.0 * I},
+				{nan + nan * I, 167.381 + 0.0 * I, 126.746 + 0.0327519 * I},
+				{nan + nan * I, nan + nan * I, 167.231 + 0.0 * I},
 			};
 
 			print(A, "original A");
@@ -321,7 +319,8 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 			multi::array<complex, 2> AA = A;
 
 			auto const [is, js] = AA.extents();
-			for(auto i : is) {
+			BOOST_TEST(is.size() <= js.size());
+			for(auto const i : is) {
 				for(auto j = 0; j != i; ++j) {  // NOLINT(altera-unroll-loops,altera-id-dependent-backward-branch)
 					AA[i][j] = std::conj(A[j][i]);
 				}
@@ -331,31 +330,6 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 
 			print(C, "recovery");
 		}
-		// {
-		//  multi::cuda::managed::array<complex, 2> A = {
-		//      {167.413, 126.804 - 0.00143505 * I, 125.114 - 0.1485590 * I},
-		//      {    NAN,                  167.381, 126.746 + 0.0327519 * I},
-		//      {    NAN,                      NAN,                 167.231},
-		//  };
-		//  using lapack::filling;
-		//  using lapack::potrf;
-		//  potrf(filling::upper, A);  // A is hermitic in upper triangular (implicit below)
-		//  BOOST_TEST( real(A[1][2]) == 3.78646 );
-		//  BOOST_TEST( imag(A[1][2]) == 0.0170734 );
-		//  //  BOOST_TEST( A[2][1] != A[2][1] );
-		// }
-		// {
-		//  multi::cuda::array<complex, 2> A = {
-		//      {167.413, 126.804 - 0.00143505 * I, 125.114 - 0.1485590 * I},
-		//      {    NAN,                  167.381, 126.746 + 0.0327519 * I},
-		//      {    NAN,                      NAN,                 167.231},
-		//  };
-		//  using lapack::filling;
-		//  using lapack::potrf;
-		//  potrf(filling::upper, A);  // A is hermitic in upper triangular (implicit below)
-		//  multi::array<complex, 2> A_copy = A;
-		//  print(A_copy);
-		// }
 	}
 
 	return boost::report_errors();

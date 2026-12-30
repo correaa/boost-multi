@@ -128,7 +128,7 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape)
 			{-2.11, -3.30,  2.58,  2.71, -5.14},
 			{ 5.66,  5.36, -2.70,  4.35, -7.26},
 			{ 5.97, -4.44,  0.27, -7.17,  6.08},
-			{ 8.23,  1.08,  9.04,  2.14, -6.87}
+			{ 8.23,  1.08,  9.04,  2.14, -6.87},
 		};
 
 		multi::array<double, 2> const Bconst = {
@@ -136,7 +136,7 @@ auto main() -> int {  // NOLINT(bugprone-exception-escape)
 			{ 6.19,  4.00},
 			{-8.22, -8.67},
 			{-7.57,  1.75},
-			{-3.03,  2.86}
+			{-3.03,  2.86},
 		};
 
 		multi::array<multi::lapack::index, 1> PP({5}, 0.0);
