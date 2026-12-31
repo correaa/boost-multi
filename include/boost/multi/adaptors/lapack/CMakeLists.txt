@@ -29,6 +29,10 @@ endforeach()
 
 target_link_libraries(multi-lapack INTERFACE multi LAPACK::LAPACK)
 
+target_compile_options(multi-lapack INTERFACE
+	$<$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:AppleClang>,$<CUDA_COMPILER_ID:Clang>>:-Wno-c++98-compat-pedantic>  # e.g. trailing comma in enum (filling.hpp) under -Weverything
+)
+
 # target_compile_options(multi-lapack INTERFACE
 # $<$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:AppleClang>,$<CUDA_COMPILER_ID:Clang>>:
 # 	-Wno-c++17-extensions
