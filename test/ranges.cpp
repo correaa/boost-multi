@@ -39,7 +39,9 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 
 	// distance between iterators of 1D extents: (a - b) != (a + b) unless b is at index 0
 	{
-		auto const xs = multi::extents_t<1>(4);
+		// extents of an array (not a literal extents_t<1>(4)), otherwise clang folds the checks into constants and the operator is never called
+		multi::array<int, 1> const arr({4}, 0);
+		auto const                 xs = arr.extents();
 
 		BOOST_TEST( xs.end() - xs.begin() == 4 );
 		BOOST_TEST( xs.begin() - xs.end() == -4 );
