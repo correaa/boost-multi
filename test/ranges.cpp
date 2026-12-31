@@ -37,6 +37,15 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 		}
 	}
 
+	// distance between iterators of 1D extents: (a - b) != (a + b) unless b is at index 0
+	{
+		auto const xs = multi::extents_t<1>(4);
+
+		BOOST_TEST( xs.end() - xs.begin() == 4 );
+		BOOST_TEST( xs.begin() - xs.end() == -4 );
+		BOOST_TEST( (xs.begin() + 3) - (xs.begin() + 1) == 2 );
+	}
+
 #if defined(__cpp_lib_ranges) && (__cpp_lib_ranges >= 201911L)
 	// multi iterators must model the standard library ranges iterator/range concepts
 	{
