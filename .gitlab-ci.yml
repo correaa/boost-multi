@@ -67,10 +67,8 @@ visual-studio-windows:
   stage: build
   rules:
     - if: '$CI_COMMIT_BRANCH == "develop"'
-  allow_failure: true  # runner not always available
+  allow_failure: false
   variables:
-    # BOOST_INCLUDEDIR: ${CI_PROJECT_DIR}/vcpkg/installed/x64-windows/include
-    # BOOST_LIBRARYDIR: ${CI_PROJECT_DIR}/vcpkg/installed/x64-windows/lib
     VCPKG_ROOT: ${CI_PROJECT_DIR}/vcpkg
     CMAKE_GENERATOR: ""
   cache:
@@ -79,18 +77,13 @@ visual-studio-windows:
       - vcpkg/
   before_script: []  # override global before_script (bash commands don't work on Windows runner)
   script:
-    # vvv saas-windows-medium-amd64 runner comes with all this
-    # - choco --version
-    # - choco install poshgit -y
-    # - choco install visualstudio2019community -y --params "'--add Microsoft.VisualStudio.Workload.VCTools --includeRecommended'"
-    # - git clone --depth=1 https://github.com/microsoft/vcpkg.git
     - if (!(Test-Path vcpkg)) { git clone --depth=1 https://github.com/microsoft/vcpkg.git }
     - .\vcpkg\bootstrap-vcpkg.bat
     - .\vcpkg\vcpkg install boost-core  # boost-multi-array boost-timer pkgconf
     - mkdir build
     - $env:Path += ";${CI_PROJECT_DIR}/vcpkg/installed/x64-windows/bin"
     - cmake --version
-    - cmake -S . -B build -DCMAKE_CXX_FLAGS="/MP" -DCMAKE_CXX_STANDARD=23 -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+    - cmake -S . -B build -DCMAKE_CXX_FLAGS="/MP" -DCMAKE_CXX_STANDARD=20 -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
     - cmake --build build --config Release --parallel 2 --verbose
     - ctest --test-dir build --output-on-failure -C Release
   tags:

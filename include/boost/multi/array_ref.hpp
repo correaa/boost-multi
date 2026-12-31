@@ -3013,8 +3013,12 @@ class subarray : public const_subarray<T, D, ElementPtr, Layout> {
 
 	// cppcheck-suppress duplInheritedMember ; to overwrite
 	constexpr auto flatted() & {
-		multi::detail::layout_t<D - 1> new_layout{this->layout().sub()};
-		new_layout.nelems() *= this->size();  // TODO(correaa) : use immutable layout
+		multi::detail::layout_t<D - 1> const new_layout(
+			this->layout().sub().sub(),
+			this->layout().sub().stride(),
+			this->layout().sub().offset(),
+			this->layout().sub().nelems() * this->size()
+		);
 		return subarray<T, D - 1, ElementPtr>(new_layout, this->base_);
 	}
 
