@@ -798,7 +798,7 @@ struct layout_t
 	}
 
 	constexpr auto reverse() const {
-		auto ret = unrotate();
+		auto const ret = unrotate();
 		return layout_t(
 			ret.sub().reverse(),
 			ret.stride(),

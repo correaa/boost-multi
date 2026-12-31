@@ -361,7 +361,7 @@ struct                                                                         /
 		if(rng.size() == 0) {
 			return;
 		}
-		auto outer_it = std::ranges::begin(rng);
+		auto outer_it = std::ranges::begin(rng);  // class-type iterator, the mutation is a no-op  // mull-ignore: cxx_init_const
 		static_assert(D == 2);
 
 		auto const& outer_ref   = *outer_it;
