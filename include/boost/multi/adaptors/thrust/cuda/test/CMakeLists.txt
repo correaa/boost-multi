@@ -28,8 +28,10 @@ include(CTest)
 
 include_directories(${CMAKE_BINARY_DIR})
 
-set(TEST_SRCS)
+set(TEST_SRCS
+	assign.cu
 #	neighbor_list.cu)
+)
 
 foreach(TEST_FILE ${TEST_SRCS})
 	if(ENABLE_CUDA OR DEFINED CXXCUDA)
