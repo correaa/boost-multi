@@ -711,7 +711,7 @@ struct layout_t
 	// }
 
 	BOOST_MULTI_HD constexpr auto sort() const {
-		auto const ret = layout_t(
+		auto ret = layout_t(  // not const: reassigned below, and a single named return keeps NRVO (-Wnrvo); the class-type mutant is a no-op  // mull-ignore: cxx_init_const
 			this->sub().sort(),
 			this->stride(),
 			this->offset(),
@@ -726,12 +726,12 @@ struct layout_t
 				)
 			) {
 				auto const ret2 = ret.transpose();
-				return layout_t(
-					ret2.sub().sort(),
-					ret2.stride(),
-					ret2.offset(),
-					ret2.nelems()
-				);
+				ret             = layout_t(
+                    ret2.sub().sort(),
+                    ret2.stride(),
+                    ret2.offset(),
+                    ret2.nelems()
+                );
 			}
 		}
 
