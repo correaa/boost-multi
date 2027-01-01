@@ -39,6 +39,7 @@ foreach(TEST_FILE ${TEST_SRCS})
 		add_executable(${TEST_EXE} ${TEST_FILE})
 
 		target_compile_definitions(${TEST_EXE} PRIVATE ${Boost_DEFINITIONS})
+		target_include_directories(${TEST_EXE} SYSTEM PRIVATE ${Boost_INCLUDE_DIRS})  # Boost.Core LightweightTest; not in a default search path on Windows
 
 		# target_include_directories(${TEST_EXE}        PRIVATE ${PROJECT_SOURCE_DIR}/include)
 		target_include_directories(${TEST_EXE}        PRIVATE ${CUDA_INCLUDE_DIRS})
