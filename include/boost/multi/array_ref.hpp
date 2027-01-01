@@ -1464,81 +1464,81 @@ class const_subarray : BOOST_MULTI_ARRAY_TYPES_ACCESS detail::array_types<T, D, 
 
  public:
 	/// returns the size of the array in the leading dimension
-	using detail::array_types<T, D, ElementPtr, Layout>::size;
+	using types::size;
 
 	/// returns the sizes of the array
-	using detail::array_types<T, D, ElementPtr, Layout>::sizes;
+	using types::sizes;
 
 	/// returns the extents of the array
-	using detail::array_types<T, D, ElementPtr, Layout>::extent;
+	using types::extent;
 
 	/// returns the extents of the array
-	using detail::array_types<T, D, ElementPtr, Layout>::extents;
+	using types::extents;
 
 	/// returns the total number of elements in the array
-	using detail::array_types<T, D, ElementPtr, Layout>::num_elements;
+	using types::num_elements;
 
 	/// Number of dimensions of the array (`D`)
-	using detail::array_types<T, D, ElementPtr, Layout>::dimensionality;
+	using types::dimensionality;
 
 	/// returns the layout's stride (distance between elements in memory) in the leading dimension
-	using detail::array_types<T, D, ElementPtr, Layout>::stride;
+	using types::stride;
 
 	/// returns the nelems layout (convex hull data size) of the array
-	using detail::array_types<T, D, ElementPtr, Layout>::nelems;
+	using types::nelems;
 
 	/// Checks if the container has no elements
-	using detail::array_types<T, D, ElementPtr, Layout>::empty;
+	using types::empty;
 
 	/// Checks if the container has no elements
-	using detail::array_types<T, D, ElementPtr, Layout>::is_empty;
+	using types::is_empty;
 
 	/// returns the layout internal strides of an array as a tuple
-	using detail::array_types<T, D, ElementPtr, Layout>::strides;
+	using types::strides;
 
 	/// returns the base pointer of the array (arithmetic base of the layout, generally a pointer to the first element)
-	using detail::array_types<T, D, ElementPtr, Layout>::base;
+	using types::base;
 	/// (deprecated) for compatibility with Boost.MultiArray, use `base()`
-	using detail::array_types<T, D, ElementPtr, Layout>::origin;  // TODO(correaa) remove
+	using types::origin;  // TODO(correaa) remove
 
 	/// A type that stores the extents of the array or subarray (returned from `.extents()` and used for `array` constructors)
-	using typename detail::array_types<T, D, ElementPtr, Layout>::extents_type;
+	using typename types::extents_type;
 
 	/// The value type associated after binding the first index (generally multi::array<element, D ‐ 1>)
-	using typename detail::array_types<T, D, ElementPtr, Layout>::value_type;
+	using typename types::value_type;
 
 	/// Integer type to store dimensionality information (e.g. 1D, 2D, 3D)
-	using typename detail::array_types<T, D, ElementPtr, Layout>::dimensionality_type;
+	using typename types::dimensionality_type;
 
 	/// Stride type (generally `std::ptrdiff_t`)
-	using typename detail::array_types<T, D, ElementPtr, Layout>::stride_type;
+	using typename types::stride_type;
 
 	/// Type that describes the extents in the leading dimension
-	using typename detail::array_types<T, D, ElementPtr, Layout>::index_extension;
+	using typename types::index_extension;
 
 	/// Type that represents a range of indices
-	using typename detail::array_types<T, D, ElementPtr, Layout>::index_range;
+	using typename types::index_range;
 
 	/// Type that represents the layout strides (generally a D‐tuple)
-	using typename detail::array_types<T, D, ElementPtr, Layout>::strides_type;
+	using typename types::strides_type;
 
 	/// Signed integer type to represent difference between indices (usually std::ptrdiff_t)
-	using typename detail::array_types<T, D, ElementPtr, Layout>::difference_type;
+	using typename types::difference_type;
 
 	/// A type to store the extent of an array (the range of valid indices in the leading dimension), returned from `.extent()`
-	using typename detail::array_types<T, D, ElementPtr, Layout>::extent_type;
+	using typename types::extent_type;
 
 	/// A tuple type that allows storing `D` indices to locate an element in the array
-	using typename detail::array_types<T, D, ElementPtr, Layout>::indices_type;
+	using typename types::indices_type;
 
 	/// `D`-tuple type that stores the sizes of an array
-	using typename detail::array_types<T, D, ElementPtr, Layout>::sizes_type;
+	using typename types::sizes_type;
 
 	/// `D`-tuple type that stores the indices of an array
-	using typename detail::array_types<T, D, ElementPtr, Layout>::indexes;
+	using typename types::indexes;
 
 	/// Integer constant with the rank of the array
-	using detail::array_types<T, D, ElementPtr, Layout>::rank_v;
+	using types::rank_v;
 
 	friend class const_subarray<typename types::element, D + 1, typename types::element_ptr>;
 
@@ -1567,8 +1567,8 @@ class const_subarray : BOOST_MULTI_ARRAY_TYPES_ACCESS detail::array_types<T, D, 
 	: detail::array_types<T, D, ElementPtr, Layout>{layout, potr} {}
 
  protected:
-	using detail::array_types<T, D, ElementPtr, Layout>::base_;
-	using detail::array_types<T, D, ElementPtr, Layout>::layout_mutable;
+	using types::base_;
+	using types::layout_mutable;
 
 	template<typename, ::boost::multi::dimensionality_type, typename, class>
 	friend struct detail::array_types;
@@ -3396,38 +3396,38 @@ class const_subarray<T, 0, ElementPtr, Layout>
 	using types = detail::array_types<T, 0, ElementPtr, Layout>;
 	using types::types;
 
-	using detail::array_types<T, 0, ElementPtr, Layout>::size;
-	using detail::array_types<T, 0, ElementPtr, Layout>::sizes;
-	using detail::array_types<T, 0, ElementPtr, Layout>::extents;
-	using detail::array_types<T, 0, ElementPtr, Layout>::extent;
-	using detail::array_types<T, 0, ElementPtr, Layout>::num_elements;
-	using detail::array_types<T, 0, ElementPtr, Layout>::dimensionality;
-	using detail::array_types<T, 0, ElementPtr, Layout>::stride;
-	using detail::array_types<T, 0, ElementPtr, Layout>::strides;
-	using detail::array_types<T, 0, ElementPtr, Layout>::nelems;
-	using detail::array_types<T, 0, ElementPtr, Layout>::empty;
-	using detail::array_types<T, 0, ElementPtr, Layout>::is_empty;
-	using detail::array_types<T, 0, ElementPtr, Layout>::base;
-	using detail::array_types<T, 0, ElementPtr, Layout>::origin;
-	using detail::array_types<T, 0, ElementPtr, Layout>::layout;
-	using detail::array_types<T, 0, ElementPtr, Layout>::rank_v;
-	using typename detail::array_types<T, 0, ElementPtr, Layout>::index;
-	using typename detail::array_types<T, 0, ElementPtr, Layout>::extents_type;
-	using typename detail::array_types<T, 0, ElementPtr, Layout>::value_type;
-	using typename detail::array_types<T, 0, ElementPtr, Layout>::dimensionality_type;
-	using typename detail::array_types<T, 0, ElementPtr, Layout>::stride_type;
-	using typename detail::array_types<T, 0, ElementPtr, Layout>::index_extension;
-	using typename detail::array_types<T, 0, ElementPtr, Layout>::index_range;
-	using typename detail::array_types<T, 0, ElementPtr, Layout>::strides_type;
-	using typename detail::array_types<T, 0, ElementPtr, Layout>::difference_type;
-	using typename detail::array_types<T, 0, ElementPtr, Layout>::extent_type;
-	using typename detail::array_types<T, 0, ElementPtr, Layout>::indices_type;
-	using typename detail::array_types<T, 0, ElementPtr, Layout>::sizes_type;
-	using typename detail::array_types<T, 0, ElementPtr, Layout>::indexes;
+	using types::size;
+	using types::sizes;
+	using types::extents;
+	using types::extent;
+	using types::num_elements;
+	using types::dimensionality;
+	using types::stride;
+	using types::strides;
+	using types::nelems;
+	using types::empty;
+	using types::is_empty;
+	using types::base;
+	using types::origin;
+	using types::layout;
+	using types::rank_v;
+	using typename types::index;
+	using typename types::extents_type;
+	using typename types::value_type;
+	using typename types::dimensionality_type;
+	using typename types::stride_type;
+	using typename types::index_extension;
+	using typename types::index_range;
+	using typename types::strides_type;
+	using typename types::difference_type;
+	using typename types::extent_type;
+	using typename types::indices_type;
+	using typename types::sizes_type;
+	using typename types::indexes;
 
  protected:
-	using detail::array_types<T, 0, ElementPtr, Layout>::base_;
-	using detail::array_types<T, 0, ElementPtr, Layout>::layout_mutable;
+	using types::base_;
+	using types::layout_mutable;
 
 	template<typename, ::boost::multi::dimensionality_type, typename, class>
 	friend struct detail::array_types;
@@ -3638,36 +3638,36 @@ class const_subarray<T, 1, ElementPtr, Layout>  // NOLINT(misc-multiple-inherita
 	using types = detail::array_types<T, dimensionality_type{1}, ElementPtr, Layout>;
 	using types::types;
 
-	using detail::array_types<T, 1, ElementPtr, Layout>::size;
-	using detail::array_types<T, 1, ElementPtr, Layout>::sizes;
-	using detail::array_types<T, 1, ElementPtr, Layout>::extents;
-	using detail::array_types<T, 1, ElementPtr, Layout>::extent;
-	using detail::array_types<T, 1, ElementPtr, Layout>::num_elements;
-	using types::dimensionality;  // via the alias: FTLC 0.4.26 misparses later uses of `subarray::dimensionality` when this is spelled `detail::array_types<...>::dimensionality`
-	using detail::array_types<T, 1, ElementPtr, Layout>::stride;
-	using detail::array_types<T, 1, ElementPtr, Layout>::strides;
-	using detail::array_types<T, 1, ElementPtr, Layout>::nelems;
-	using detail::array_types<T, 1, ElementPtr, Layout>::empty;
-	using detail::array_types<T, 1, ElementPtr, Layout>::is_empty;
-	using detail::array_types<T, 1, ElementPtr, Layout>::base;
-	using detail::array_types<T, 1, ElementPtr, Layout>::origin;
-	using detail::array_types<T, 1, ElementPtr, Layout>::layout;
-	using typename detail::array_types<T, 1, ElementPtr, Layout>::index;
-	using typename detail::array_types<T, 1, ElementPtr, Layout>::extents_type;
-	using typename detail::array_types<T, 1, ElementPtr, Layout>::value_type;
-	using typename detail::array_types<T, 1, ElementPtr, Layout>::stride_type;
-	using typename detail::array_types<T, 1, ElementPtr, Layout>::index_extension;
-	using typename detail::array_types<T, 1, ElementPtr, Layout>::index_range;
-	using typename detail::array_types<T, 1, ElementPtr, Layout>::strides_type;
-	using typename detail::array_types<T, 1, ElementPtr, Layout>::difference_type;
-	using typename detail::array_types<T, 1, ElementPtr, Layout>::extent_type;
-	using typename detail::array_types<T, 1, ElementPtr, Layout>::indices_type;
-	using typename detail::array_types<T, 1, ElementPtr, Layout>::sizes_type;
-	using typename detail::array_types<T, 1, ElementPtr, Layout>::indexes;
+	using types::size;
+	using types::sizes;
+	using types::extents;
+	using types::extent;
+	using types::num_elements;
+	using types::dimensionality;
+	using types::stride;
+	using types::strides;
+	using types::nelems;
+	using types::empty;
+	using types::is_empty;
+	using types::base;
+	using types::origin;
+	using types::layout;
+	using typename types::index;
+	using typename types::extents_type;
+	using typename types::value_type;
+	using typename types::stride_type;
+	using typename types::index_extension;
+	using typename types::index_range;
+	using typename types::strides_type;
+	using typename types::difference_type;
+	using typename types::extent_type;
+	using typename types::indices_type;
+	using typename types::sizes_type;
+	using typename types::indexes;
 
  protected:
-	using detail::array_types<T, 1, ElementPtr, Layout>::base_;
-	using detail::array_types<T, 1, ElementPtr, Layout>::layout_mutable;
+	using types::base_;
+	using types::layout_mutable;
 
 	template<typename, ::boost::multi::dimensionality_type, typename, class>
 	friend struct detail::array_types;
@@ -3696,7 +3696,7 @@ class const_subarray<T, 1, ElementPtr, Layout>  // NOLINT(misc-multiple-inherita
 
 	using default_allocator_type = typename multi::pointer_traits<typename const_subarray::element_ptr>::default_allocator_type;
 
-	using typename detail::array_types<T, 1, ElementPtr, Layout>::size_type;
+	using typename types::size_type;
 
 	BOOST_MULTI_HD constexpr auto get_allocator() const -> default_allocator_type { return default_allocator_of(const_subarray::base()); }
 	// BOOST_MULTI_FRIEND_CONSTEXPR
