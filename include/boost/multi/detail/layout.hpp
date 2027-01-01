@@ -711,7 +711,7 @@ struct layout_t
 	// }
 
 	BOOST_MULTI_HD constexpr auto sort() const {
-		auto ret = layout_t(
+		auto const ret = layout_t(
 			this->sub().sort(),
 			this->stride(),
 			this->offset(),
@@ -725,13 +725,13 @@ struct layout_t
 					&& ret.sub().size() < ret.size()  // mull-ignore: cxx_lt_to_le
 				)
 			) {
-				auto ret2 = ret.transpose();
-				ret       = layout_t(
-                    ret2.sub().sort(),
-                    ret2.stride(),
-                    ret2.offset(),
-                    ret2.nelems()
-                );
+				auto const ret2 = ret.transpose();
+				return layout_t(
+					ret2.sub().sort(),
+					ret2.stride(),
+					ret2.offset(),
+					ret2.nelems()
+				);
 			}
 		}
 
