@@ -1264,7 +1264,9 @@ inq:
   # image: debian:stable
   tags:
     - non-shared
+    - docker  # not the macOS shell runner
     - large-memory-space
+    - debian
   script:
     - export CMAKE_GENERATOR="Unix Makefiles"  # "Ninja"
     - apt-get -qq install --no-install-recommends -y ca-certificates cmake g++ git gfortran libopenmpi-dev libblas-dev libboost-filesystem-dev libboost-iostreams-dev libboost-serialization-dev libfftw3-dev libhdf5-dev liblapack-dev make ninja-build pkg-config python3-dev libscalapack-mpich-dev
@@ -1292,7 +1294,9 @@ inq-debug:
   # image: debian:stable
   tags:
     - non-shared
+    - docker  # not the macOS shell runner
     - large-memory-space
+    - debian
   rules:
     - if: '$CI_COMMIT_BRANCH == "develop"'
   script:

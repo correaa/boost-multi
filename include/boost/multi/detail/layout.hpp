@@ -723,7 +723,8 @@ struct layout_t
 				)
 			) {
 				auto const ret2 = ret.transpose();
-				ret             = layout_t(
+
+				ret = layout_t(
                     ret2.sub().sort(),
                     ret2.stride(),
                     ret2.offset(),
