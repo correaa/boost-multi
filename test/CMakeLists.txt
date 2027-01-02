@@ -422,6 +422,11 @@ else()
 			add_test(NAME ${TEST_EXE} COMMAND $<TARGET_FILE:${TEST_EXE}>)
 		endforeach()
 
+		# this test writes through one class type and reads through another, unrelated one (see comments in the test)
+		if(NOT MSVC)  # also excludes clang-cl, MSVC doesn't do type-based alias analysis
+			target_compile_options(reinterpret_array_cast.cpp.x PRIVATE $<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang,AppleClang>:-fno-strict-aliasing>)
+		endif()
+
 		if(TBB_FOUND)
 			target_link_libraries     (for_each.cpp.x PRIVATE TBB::tbb)
 			target_compile_definitions(for_each.cpp.x PUBLIC TBB_FOUND=1)

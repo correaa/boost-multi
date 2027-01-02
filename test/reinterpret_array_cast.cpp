@@ -311,6 +311,9 @@ auto main() -> int {  // NOLINT(readability-function-cognitive-complexity,bugpro
 			multi::array<std::complex<double>, 1> arr(multi::extents_t<1>{multi::iextension{10}});
 			std::iota(begin(arr), end(arr), 1.0);
 			BOOST_TEST( std::abs( real(arr[8]) - 9.0 ) < 1E-6);
+
+			// writing as `complex_dummy` and reading as `std::complex` (unrelated types) violates strict aliasing,
+			// this may need `-fno-strict-aliasing` (set in test/CMakeLists.txt), otherwise optimized builds can read the old value
 			auto&& arr2  = arr.reinterpret_array_cast<complex_dummy<double>>();
 			arr2[8].real = 1000.0;
 			BOOST_TEST( std::abs( real(arr[8]) - 1000.0 ) < 1E-6 );
