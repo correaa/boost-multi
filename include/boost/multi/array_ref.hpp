@@ -4666,14 +4666,14 @@ class array_ref : public subarray<T, D, ElementPtr, Layout> {
 		return *this;
 	}
 
-	template<typename TT, dimensionality_type DD = D, class... As>
+	template<typename TT, ::boost::multi::dimensionality_type DD = D, class... As>
 	auto operator=(array_ref<TT, DD, As...> const& other) & -> array_ref& {
 		BOOST_MULTI_ASSERT(this->extents() == other.extents());
 		adl_copy_n(other.data_elements(), other.num_elements(), this->data_elements());
 		return *this;
 	}
 
-	template<typename TT, dimensionality_type DD = D, class... As>
+	template<typename TT, ::boost::multi::dimensionality_type DD = D, class... As>
 	constexpr auto operator=(array_ref<TT, DD, As...> const& other) && -> array_ref& {
 		this->operator=(other);
 		return *this;  // lints (cppcoreguidelines-c-copy-assignment-signature)
